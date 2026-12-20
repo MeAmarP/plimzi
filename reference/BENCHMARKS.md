@@ -1,0 +1,25 @@
+# Scalar pipeline measurements
+
+Run `cargo bench --bench pipeline --features gapi`. The benchmark uses one
+thread and the release profile. It creates a deterministic RGB ramp, checks
+the compiled graph against the allocating pipeline byte for byte, warms up
+five times, then times 31 frames at each size. Times cover RGB to gray,
+replicated 3×3 blur and half-size nearest resize. They exclude image creation,
+graph compilation, correctness checks, codecs and I/O. Throughput uses
+input pixels. The 30th sorted sample estimates p95.
+
+One Linux x86-64 run on an Intel Xeon W-11955M with Rust 1.85.1 produced
+the following results. These are observations on a shared host. CPU frequency
+and placement were uncontrolled.
+
+| Input | Median ms | p95 ms | MP/s |
+| --- | ---: | ---: | ---: |
+| 640×480 | 1.984 | 2.086 | 154.83 |
+| 1280×720 | 6.177 | 7.184 | 149.19 |
+| 1920×1080 | 13.885 | 14.256 | 149.34 |
+
+GNU time reported a peak RSS of 17,288 KiB for the benchmark executable,
+including the reference allocations and setup for all resolutions.
+The graph retains three output rasters across frames. The unit test checks
+reuse of the final buffer. Allocator call counts, device transfers, regression
+thresholds and additional hardware measurements remain open.

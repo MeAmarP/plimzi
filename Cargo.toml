@@ -70,3 +70,8 @@ required-features = ["formats"]
 [[example]]
 name = "playback"
 required-features = ["video"]
+
+[[bench]]
+name = "pipeline"
+harness = false
+required-features = ["gapi"]
