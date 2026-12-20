@@ -239,3 +239,6 @@ mod tests {
 }
 
 pub mod y4m;
+
+mod flow;
+pub use flow::{Flow, dense_flow};
