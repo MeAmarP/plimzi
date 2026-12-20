@@ -1,0 +1,80 @@
+//! Scalar image processing operations on owned buffers or borrowed views.
+#![forbid(unsafe_code)]
+
+use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
+
+/// Converts RGB to grayscale with rounded BT.601 luma weights, or copies grayscale input.
+pub fn grayscale(input: ImageView<'_>) -> Result<Image, ImageError> {
+    let mut output = Image::zeros(input.width(), input.height(), PixelFormat::Gray8)?;
+    for (y, dst) in output
+        .as_bytes_mut()
+        .chunks_exact_mut(input.width())
+        .enumerate()
+    {
+        let src = input.row(y).expect("row within input height");
+        match input.format() {
+            PixelFormat::Gray8 => dst.copy_from_slice(src),
+            PixelFormat::Rgb8 => {
+                for (pixel, rgb) in dst.iter_mut().zip(src.chunks_exact(3)) {
+                    let sum =
+                        299 * u32::from(rgb[0]) + 587 * u32::from(rgb[1]) + 114 * u32::from(rgb[2]);
+                    *pixel = ((sum + 500) / 1000) as u8;
+                }
+            }
+        }
+    }
+    Ok(output)
+}
+
+/// Averages each channel over a 3×3 window with replicated edges and nearest rounding.
+pub fn box_blur_3x3(input: ImageView<'_>) -> Result<Image, ImageError> {
+    let channels = input.format().channels();
+    let mut output = Image::zeros(input.width(), input.height(), input.format())?;
+    let row_len = input.width() * channels;
+    for (y, dst) in output.as_bytes_mut().chunks_exact_mut(row_len).enumerate() {
+        let above = y.saturating_sub(1);
+        let below = (y + 1).min(input.height() - 1);
+        let rows = [above, y, below].map(|row| input.row(row).expect("clamped row index"));
+        for (x, pixel) in dst.chunks_exact_mut(channels).enumerate() {
+            let left = x.saturating_sub(1) * channels;
+            let middle = x * channels;
+            let right = (x + 1).min(input.width() - 1) * channels;
+            for (channel, value) in pixel.iter_mut().enumerate() {
+                let sum: u16 = rows
+                    .iter()
+                    .map(|row| {
+                        u16::from(row[left + channel])
+                            + u16::from(row[middle + channel])
+                            + u16::from(row[right + channel])
+                    })
+                    .sum();
+                *value = ((sum + 4) / 9) as u8;
+            }
+        }
+    }
+    Ok(output)
+}
+
+/// Resizes by nearest neighbor, mapping each destination index using floor scaling.
+pub fn resize_nearest(
+    input: ImageView<'_>,
+    width: usize,
+    height: usize,
+) -> Result<Image, ImageError> {
+    let channels = input.format().channels();
+    let mut output = Image::zeros(width, height, input.format())?;
+    for (y, dst) in output
+        .as_bytes_mut()
+        .chunks_exact_mut(width * channels)
+        .enumerate()
+    {
+        let source_y = (y as u128 * input.height() as u128 / height as u128) as usize;
+        let src = input.row(source_y).expect("scaled row index");
+        for (x, pixel) in dst.chunks_exact_mut(channels).enumerate() {
+            let source_x = (x as u128 * input.width() as u128 / width as u128) as usize;
+            let start = source_x * channels;
+            pixel.copy_from_slice(&src[start..start + channels]);
+        }
+    }
+    Ok(output)
+}
