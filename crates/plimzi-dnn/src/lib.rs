@@ -6,7 +6,7 @@ use plimzi_core::{ImageError, ImageView, numeric::Tensor};
 use prost::Message;
 use std::collections::{HashMap, HashSet};
 
-/// Reorders packed or strided samples into [1,C,H,W], preserving channel order.
+/// Reorders packed or strided samples into `[1,C,H,W]`, preserving channel order.
 /// Each channel is normalized as (sample - mean) * scale.
 pub fn blob(input: ImageView<'_>, mean: &[f32], scale: f32) -> Result<Tensor<f32>, ImageError> {
     let (w, h, c) = (input.width(), input.height(), input.format().channels());
@@ -88,7 +88,7 @@ fn width(value: &wire::Value) -> Result<usize, ModelError> {
 
 impl Network {
     /// Loads a single-chain ONNX IR 7–9 graph using default-domain opset 13.
-    /// Static [1,N] float32 input/output, MatMul with constant RHS, vector Add,
+    /// Static `[1,N]` float32 input/output, MatMul with constant RHS, vector Add,
     /// Relu, Sigmoid and default-axis Softmax. No attributes or external files.
     /// Caps encoded bytes at 1 MiB, layers at 128 and vector width at 65536.
     pub fn from_onnx(bytes: &[u8]) -> Result<Self, ModelError> {
