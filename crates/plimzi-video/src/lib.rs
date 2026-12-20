@@ -237,3 +237,5 @@ mod tests {
         assert!((x - 30.).abs() < 0.01 && (v - 1.).abs() < 0.01);
     }
 }
+
+pub mod y4m;
