@@ -25,8 +25,8 @@ pub fn white_balance(input: ImageView<'_>) -> Result<Image, ImageError> {
     let total = sums.iter().sum::<u128>();
     for (i, v) in out.as_bytes_mut().iter_mut().enumerate() {
         let denom = 3 * sums[i % 3];
-        if denom != 0 {
-            *v = ((u128::from(*v) * total + denom / 2) / denom).min(255) as u8;
+        if let Some(value) = (u128::from(*v) * total + denom / 2).checked_div(denom) {
+            *v = value.min(255) as u8;
         }
     }
     Ok(out)
@@ -186,6 +186,8 @@ mod tests {
     fn balances_cast_and_preserves_alpha() {
         let src = ImageView::from_bytes(1, 1, PixelFormat::Rgb8, 3, &[10, 20, 30]).unwrap();
         assert_eq!(white_balance(src).unwrap().as_bytes(), [20; 3]);
+        let red = ImageView::from_bytes(1, 1, PixelFormat::Rgb8, 3, &[255, 0, 0]).unwrap();
+        assert_eq!(white_balance(red).unwrap().as_bytes(), [85, 0, 0]);
         let rgba = ImageView::from_bytes(1, 1, PixelFormat::Rgba8, 4, &[0, 128, 255, 42]).unwrap();
         assert_eq!(gamma(rgba, 2.).unwrap().as_bytes(), [0, 64, 255, 42]);
         assert!(gamma(rgba, f64::NAN).is_err());
