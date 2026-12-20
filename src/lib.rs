@@ -19,3 +19,6 @@ pub use plimzi_objdetect as objdetect;
 
 #[cfg(feature = "dnn")]
 pub use plimzi_dnn as dnn;
+
+#[cfg(feature = "photo")]
+pub use plimzi_photo as photo;

@@ -223,6 +223,7 @@ dependencies = [
  "plimzi-imgcodecs",
  "plimzi-imgproc",
  "plimzi-objdetect",
+ "plimzi-photo",
  "plimzi-video",
 ]
 
@@ -276,6 +277,15 @@ dependencies = [
  "plimzi-core",
  "qrcode",
  "quircs",
+]
+
+[[package]]
+name = "plimzi-photo"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-features",
+ "plimzi-imgproc",
 ]
 
 [[package]]

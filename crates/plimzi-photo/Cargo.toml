@@ -1,0 +1,12 @@
+[package]
+name = "plimzi-photo"
+description = "Scalar photo restoration, exposure fusion and translated panoramas."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+plimzi-core.workspace = true
+plimzi-imgproc.workspace = true
+plimzi-features.workspace = true
