@@ -9,6 +9,7 @@ rust-version = "1.85"
 publish = false
 
 [workspace.dependencies]
+plimzi-dnn = { path = "crates/plimzi-dnn", version = "0.1.0" }
 plimzi-objdetect = { path = "crates/plimzi-objdetect", version = "0.1.0" }
 plimzi-video = { path = "crates/plimzi-video", version = "0.1.0" }
 plimzi-geometry = { path = "crates/plimzi-geometry", version = "0.1.0" }
@@ -26,6 +27,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+plimzi-dnn = { workspace = true, optional = true }
 plimzi-objdetect = { workspace = true, optional = true }
 plimzi-video = { workspace = true, optional = true }
 plimzi-geometry = { workspace = true, optional = true }
@@ -35,6 +37,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+dnn = ["dep:plimzi-dnn"]
 objdetect = ["dep:plimzi-objdetect"]
 video = ["dep:plimzi-video"]
 geometry = ["dep:plimzi-geometry"]

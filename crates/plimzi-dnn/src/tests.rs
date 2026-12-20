@@ -1,0 +1,98 @@
+use super::*;
+use wire::*;
+fn fixture() -> Model {
+    let value = |name: &str| Value {
+        name: name.into(),
+        kind: Some(Type {
+            tensor: Some(TensorType {
+                dtype: 1,
+                shape: Some(Shape {
+                    dims: [1, 2]
+                        .map(|size| Dimension {
+                            size,
+                            symbol: String::new(),
+                        })
+                        .to_vec(),
+                }),
+            }),
+        }),
+    };
+    let node = |op: &str, inputs: &[&str], output: &str| Node {
+        op: op.into(),
+        inputs: inputs.iter().map(|s| s.to_string()).collect(),
+        outputs: vec![output.into()],
+        ..Default::default()
+    };
+    Model {
+        ir: 7,
+        opsets: vec![Opset {
+            version: 13,
+            domain: String::new(),
+        }],
+        graph: Some(Graph {
+            name: "classifier".into(),
+            inputs: vec![value("x")],
+            outputs: vec![value("y")],
+            nodes: vec![
+                node("MatMul", &["x", "w"], "a"),
+                node("Add", &["a", "b"], "c"),
+                node("Relu", &["c"], "d"),
+                node("Softmax", &["d"], "y"),
+            ],
+            weights: vec![
+                Weight {
+                    name: "w".into(),
+                    dtype: 1,
+                    dims: vec![2, 2],
+                    values: vec![1., 0., -1., 2.],
+                    ..Default::default()
+                },
+                Weight {
+                    name: "b".into(),
+                    dtype: 1,
+                    dims: vec![2],
+                    raw: [0f32, -3.].into_iter().flat_map(f32::to_le_bytes).collect(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        }),
+    }
+}
+#[test]
+fn predicts_known_class_and_rejects_bad_data() {
+    let bytes = fixture().encode_to_vec();
+    let model = Network::from_onnx(&bytes).unwrap();
+    let result = model.run(&[1., 2.]).unwrap();
+    assert!((result[1] - 0.7310586).abs() < 1e-6);
+    assert_eq!(model.run(&[1.]), Err(InvalidInput));
+    assert_eq!(model.run(&[1., f32::NAN]), Err(NonFinite));
+    for end in 0..bytes.len() {
+        assert!(Network::from_onnx(&bytes[..end]).is_err());
+    }
+    assert!(matches!(
+        Network::from_onnx(&vec![0; 1_048_577]),
+        Err(LimitExceeded)
+    ));
+    let mut bad = fixture();
+    bad.opsets[0].version = 14;
+    assert!(matches!(
+        Network::from_onnx(&bad.encode_to_vec()),
+        Err(Unsupported)
+    ));
+    let mut bad = fixture();
+    bad.graph.as_mut().unwrap().weights[0].dims[1] = i64::MAX;
+    assert!(matches!(
+        Network::from_onnx(&bad.encode_to_vec()),
+        Err(InvalidModel)
+    ));
+}
+
+#[test]
+fn normalizes_interleaved_input_to_channel_planes() {
+    let view = ImageView::from_bytes(2, 1, plimzi_core::PixelFormat::Rgb8, 6, &[1, 2, 3, 4, 5, 6])
+        .unwrap();
+    let x = blob(view, &[1., 2., 3.], 2.).unwrap();
+    assert_eq!(x.shape(), [1, 3, 1, 2]);
+    assert_eq!(x.data(), [0., 6., 0., 6., 0., 6.]);
+}

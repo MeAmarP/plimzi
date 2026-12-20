@@ -16,3 +16,6 @@ pub use plimzi_video as video;
 
 #[cfg(feature = "objdetect")]
 pub use plimzi_objdetect as objdetect;
+
+#[cfg(feature = "dnn")]
+pub use plimzi_dnn as dnn;
