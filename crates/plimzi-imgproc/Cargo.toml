@@ -1,4 +1,5 @@
 [package]
+description = "Scalar image processing for Plimzi"
 name = "plimzi-imgproc"
 version.workspace = true
 edition.workspace = true

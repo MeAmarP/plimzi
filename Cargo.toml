@@ -16,6 +16,7 @@ plimzi-imgproc = { path = "crates/plimzi-imgproc", version = "0.1.0" }
 plimzi-imgcodecs = { path = "crates/plimzi-imgcodecs", version = "0.1.0" }
 
 [package]
+description = "Native Rust computer vision workflows"
 name = "plimzi"
 version.workspace = true
 edition.workspace = true

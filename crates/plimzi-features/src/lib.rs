@@ -26,7 +26,7 @@ pub enum Detector {
 
 impl Detector {
     /// Extracts positive 3×3 local maxima in descending response order.
-    /// Quality is a fraction of the strongest response in [0,1].
+    /// Quality is a fraction of the strongest response in `[0, 1]`.
     /// Equal peaks retain the first raster position in each neighborhood.
     pub fn detect(
         self,
