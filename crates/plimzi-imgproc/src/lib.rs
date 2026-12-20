@@ -105,3 +105,6 @@ fn filled<T: Clone>(len: usize, value: T) -> Result<Vec<T>, ImageError> {
 
 mod edges;
 pub use edges::{canny, sobel};
+
+mod transform;
+pub use transform::{TemplateMatch, match_template, remap_nearest, warp_perspective};
