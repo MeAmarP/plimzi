@@ -231,3 +231,5 @@ pub use descriptors::{hausdorff, hog};
 pub mod datasets;
 
 pub mod imaging;
+
+pub mod regions;

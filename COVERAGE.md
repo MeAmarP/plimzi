@@ -51,6 +51,7 @@ scalar graph and threaded grayscale conversion.
 | gapi | computation graphs | `gapi::{Graph, Op, Shape}` | Fixed shape DAG with persistent node buffers for gray, threshold, blur and resize. Pointer reuse and streamed PNG mask tests. |
 | ximgproc, xphoto, intensity_transform, img_hash | thinning, white balance, gamma, image hash | `contrib::{thin, white_balance, gamma, difference_hash}` | Zhang–Suen, RGB gray-world, per-channel gamma, 64-bit horizontal differences. Synthetic skeleton, missing channel and ramp tests. |
 | quality | PSNR, SSIM | `photo::psnr` or `contrib::global_ssim` | All-channel PSNR and single-window Gray8 SSIM. Identity and altered inputs tested. |
+| hfs | Hierarchical segmentation | `contrib::regions::hierarchy` | Nested single-linkage partitions over Gray8 contrast edges. Padded and diagonal cases tested. No learned HFS boundary model. |
 | alphamat, bioinspired, fuzzy, saliency | Alpha matting, retinal processing, fuzzy smoothing, visual saliency | `contrib::imaging::{matte, Retina, fuzzy_smooth, saliency}` | Gray8 weighted trimap diffusion, center-surround and temporal adaptation, triangular membership, normalized contrast. Synthetic edge, uniform image and adaptation tests. |
 | shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
 | structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
@@ -64,7 +65,6 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
-| hfs | Hierarchical segmentation |
 | ccalib, mcc, rapid, sfm, xstereo | Additional camera models, color calibration, reconstruction and stereo costs, including 4.x contrib stereo |
 | line_descriptor, videostab, superres | Line matching, stabilization and multi-frame reconstruction |
 | cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
