@@ -23,3 +23,19 @@ including the reference allocations and setup for all resolutions.
 The graph retains three output rasters across frames. The unit test checks
 reuse of the final buffer. Allocator call counts, device transfers, regression
 thresholds and additional hardware measurements remain open.
+
+## Threaded grayscale
+
+Run `cargo bench --bench grayscale --features parallel` to compare CPU
+worker counts. The 1920×1080 RGB ramp, host, compiler, warmup and sampling
+rules are the same as above. Each worker count must match scalar output
+before timing. These times include output allocation and scoped thread
+creation on each call. The one-worker case uses the scalar implementation.
+The host reported 16 logical CPUs available.
+
+| Requested workers | Median ms | p95 ms |
+| ---: | ---: | ---: |
+| 1 | 2.097 | 2.394 |
+| 2 | 1.119 | 1.401 |
+| 4 | 0.638 | 0.829 |
+| 8 | 0.481 | 0.647 |

@@ -47,6 +47,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+parallel = ["plimzi-imgproc/parallel"]
 contrib = ["dep:plimzi-contrib"]
 gapi = ["dep:plimzi-gapi"]
 ml = ["dep:plimzi-ml"]
@@ -75,3 +76,8 @@ required-features = ["video"]
 name = "pipeline"
 harness = false
 required-features = ["gapi"]
+
+[[bench]]
+name = "grayscale"
+harness = false
+required-features = ["parallel"]

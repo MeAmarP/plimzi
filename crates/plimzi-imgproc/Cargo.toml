@@ -8,3 +8,6 @@ publish.workspace = true
 
 [dependencies]
 plimzi-core.workspace = true
+
+[features]
+parallel = []

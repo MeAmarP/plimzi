@@ -12,6 +12,15 @@ can move or contain only support files. For example, the 5.1.0 main
 `ml` directory contains performance files while the implementation lives
 in contrib. Plimzi uses one estimator crate for both versions.
 
+## Execution policy
+
+The default operators run scalar code. Enable `parallel` and pass
+`imgproc::backend::ThreadedCpu` to `imgproc::backend::grayscale` to request
+row-parallel conversion. Each worker uses the reference kernel and reads
+host memory directly. The backend trait exposes device and transfer estimates.
+Only `Fallback::ScalarIfUnsupported` retries unsupported inputs on the CPU.
+Other backend errors propagate. There are no GPU implementations.
+
 ## Migration map
 
 Rows apply to the tags that contain the listed directories. Rust paths
@@ -20,7 +29,8 @@ unless specified otherwise. The default facade enables core, imgproc and
 Netpbm. All computational paths are CPU implementations. Each crate's
 manifest lists internal dependencies. Tests are beside each implementation
 or in [integration tests](tests/). Only the first image pipeline has a
-pinned OpenCV comparison and [published benchmark](reference/BENCHMARKS.md).
+pinned OpenCV comparison. [Benchmarks](reference/BENCHMARKS.md) cover the
+scalar graph and threaded grayscale conversion.
 
 | Upstream directories | Reference workflow or symbols | Rust entry points and supported subset | Evidence and limitations |
 | --- | --- | --- | --- |
