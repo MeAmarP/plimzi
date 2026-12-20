@@ -233,3 +233,6 @@ pub mod datasets;
 pub mod imaging;
 
 pub mod regions;
+
+mod color;
+pub use color::ColorCorrection;
