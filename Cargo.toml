@@ -31,3 +31,7 @@ formats = ["plimzi-imgcodecs/formats"]
 [[example]]
 name = "transcode"
 required-features = ["formats"]
+
+[[example]]
+name = "measure"
+required-features = ["formats"]
