@@ -102,3 +102,6 @@ fn filled<T: Clone>(len: usize, value: T) -> Result<Vec<T>, ImageError> {
     data.resize(len, value);
     Ok(data)
 }
+
+mod edges;
+pub use edges::{canny, sobel};
