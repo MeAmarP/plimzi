@@ -1,0 +1,39 @@
+# Learn Plimzi
+
+Start with three pixels you can check by hand. By the last lesson you will be processing a stream with a compiled graph and checking where its buffers are reused. Each lesson has a complete program, a result you can verify and an experiment.
+
+## Set up once
+
+Use Rust 1.85 or newer. Run `rustc --version` and `cargo --version` to check your installation. Start in the root of this checkout. These commands create a sibling project so you can experiment without editing the library.
+
+```sh
+cargo new ../plimzi-lab
+cd ../plimzi-lab
+cargo add plimzi --path ../plimzi
+```
+
+This assumes your checkout is named `plimzi`. Adjust the path if you cloned it elsewhere. Plimzi is unpublished, so keep the path dependency. You can run the first lessons without a camera, external files, OpenCV or a GPU.
+
+For each lesson, replace the contents of **plimzi-lab/src/main.rs** with its Rust block. Run `cargo run` in the lab. Optional lessons show a `cargo add` command that enables the features they use. Running that command again can add more features to the same dependency.
+
+## Choose a lesson
+
+| Level | Lesson | What you will check |
+| --- | --- | --- |
+| Beginner | [1. Your first image](tutorials/01-first-image.md) | RGB ordering, grayscale and a binary file round trip |
+| Beginner | [2. Crop a padded image](tutorials/02-views.md) | Borrowing, byte strides and safe in-place edits |
+| Beginner | [3. Count bright objects](tutorials/03-measure.md) | Thresholds, connected regions and centroids |
+| Intermediate | [4. Work with PNG](tutorials/04-codecs.md) | Decoding limits, alpha and lossless encoding |
+| Intermediate | [5. Estimate a soft mask](tutorials/05-matting.md) | Foreground seeds, uncertain pixels and contrast |
+| Advanced | [6. Process a frame stream](tutorials/06-streaming.md) | Graph scheduling, shape checks and reuse |
+
+## Troubleshooting
+
+* **Unresolved import** — check the feature command in the lesson and run `cargo tree -e features` in the lab. Features on the Plimzi dependency are separate from features defined by your application.
+* **InvalidBufferLength** — check byte count, channels and any row padding. Lesson 2 shows how to compute the last accessible byte.
+* **UnsupportedFormat** — many analysis operators expect Gray8. Call `grayscale` before passing RGB or RGBA into one of them.
+* **ShapeMismatch** — compare width, height and format. A graph compiled for one camera resolution needs recompilation after a resolution change.
+
+## Verify the lessons
+
+From the **Plimzi checkout**, run `cargo test -p plimzi --doc --all-features` to execute the programs as documentation tests. Use `cargo doc --workspace --all-features --no-deps --open` to browse the Rust API. See the [support matrix](../COVERAGE.md) for limitations and [benchmarks](../reference/BENCHMARKS.md) for measurement details.

@@ -1,0 +1,17 @@
+//! Follow these lessons in order or select one by subject.
+//! Enable all features to see the complete series.
+#[doc = include_str!("../docs/tutorials/01-first-image.md")]
+pub mod first_image {}
+#[doc = include_str!("../docs/tutorials/02-views.md")]
+pub mod views {}
+#[doc = include_str!("../docs/tutorials/03-measure.md")]
+pub mod measure {}
+#[cfg(feature = "formats")]
+#[doc = include_str!("../docs/tutorials/04-codecs.md")]
+pub mod codecs {}
+#[cfg(feature = "contrib")]
+#[doc = include_str!("../docs/tutorials/05-matting.md")]
+pub mod matting {}
+#[cfg(all(feature = "gapi", feature = "video"))]
+#[doc = include_str!("../docs/tutorials/06-streaming.md")]
+pub mod streaming {}

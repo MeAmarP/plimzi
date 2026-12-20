@@ -34,3 +34,5 @@ pub use plimzi_gapi as gapi;
 
 #[cfg(feature = "contrib")]
 pub use plimzi_contrib as contrib;
+
+pub mod tutorials;
