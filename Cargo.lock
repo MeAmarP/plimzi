@@ -302,6 +302,8 @@ name = "plimzi-objdetect"
 version = "0.1.0"
 dependencies = [
  "plimzi-core",
+ "plimzi-geometry",
+ "plimzi-imgproc",
  "qrcode",
  "quircs",
 ]

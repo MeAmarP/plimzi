@@ -8,6 +8,8 @@ publish.workspace = true
 
 [dependencies]
 plimzi-core.workspace = true
+plimzi-geometry.workspace = true
+plimzi-imgproc.workspace = true
 
 quircs = "0.10"
 

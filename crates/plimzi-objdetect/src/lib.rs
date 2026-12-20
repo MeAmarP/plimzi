@@ -120,3 +120,5 @@ mod tests {
         assert_eq!(ean13(&bits), None);
     }
 }
+
+pub mod markers;
