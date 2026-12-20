@@ -10,3 +10,6 @@ pub use plimzi_features as features;
 
 #[cfg(feature = "geometry")]
 pub use plimzi_geometry as geometry;
+
+#[cfg(feature = "video")]
+pub use plimzi_video as video;
