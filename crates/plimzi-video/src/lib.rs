@@ -242,3 +242,6 @@ pub mod y4m;
 
 mod flow;
 pub use flow::{Flow, dense_flow};
+
+mod alignment;
+pub use alignment::{Stabilized, stabilize, super_resolution_2x, track_silhouette};
