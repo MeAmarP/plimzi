@@ -216,6 +216,7 @@ dependencies = [
 name = "plimzi"
 version = "0.1.0"
 dependencies = [
+ "plimzi-contrib",
  "plimzi-core",
  "plimzi-dnn",
  "plimzi-features",
@@ -228,6 +229,14 @@ dependencies = [
  "plimzi-photo",
  "plimzi-ptcloud",
  "plimzi-video",
+]
+
+[[package]]
+name = "plimzi-contrib"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-imgproc",
 ]
 
 [[package]]
