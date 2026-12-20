@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run from the workspace root with matching opencv and opencv_contrib clones.
+set -euo pipefail
+tag=${1:?expected version}
+work=$(realpath "${2:?expected scratch directory}")
+main="$work/opencv-$tag"
+contrib="$work/opencv_contrib-$tag"
+build="$work/build-$tag"
+
+python3 - "$tag" "$work" <<'PY'
+import json, pathlib, subprocess, sys
+tag, work = sys.argv[1:]
+with open("reference/inventory.json") as f:
+    pinned = json.load(f)[tag]
+for repo in ("opencv", "opencv_contrib", "opencv_extra"):
+    path = pathlib.Path(work, repo + "-" + tag)
+    if repo == "opencv_extra" and not path.exists():
+        continue  # This synthetic fixture needs no external data.
+    head = subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"], text=True).strip()
+    if head != pinned[repo]:
+        sys.exit(f"Unexpected {repo} revision {head}")
+    if repo != "opencv_extra":
+        modules = sorted(p.name for p in (path / "modules").iterdir() if p.is_dir())
+        if modules != pinned[repo + "_modules"]:
+            sys.exit(f"Module inventory mismatch for {repo}")
+PY
+
+cmake -S "$main" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DOPENCV_EXTRA_MODULES_PATH="$contrib/modules" -DBUILD_LIST=core,imgproc \
+    -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF \
+    -DWITH_IPP=OFF -DWITH_OPENCL=OFF -DWITH_ITT=OFF -DWITH_ADE=OFF \
+    -DCPU_DISPATCH= -DBUILD_SHARED_LIBS=ON
+cmake --build "$build" --target opencv_imgproc --parallel "${JOBS:-2}"
+c++ -std=c++17 reference/pipeline.cpp -I"$main/modules/core/include" \
+    -I"$main/modules/imgproc/include" -I"$build" -L"$build/lib" \
+    -Wl,-rpath,"$build/lib" -lopencv_imgproc -lopencv_core -o "$build/reference"
+(cd "$build" && ./reference)
+cargo run --locked --example pipeline -- "$build/input.ppm" "$build/actual.pgm"
+cmp "$build/expected.pgm" "$build/actual.pgm"
