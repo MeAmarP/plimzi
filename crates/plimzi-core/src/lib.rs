@@ -345,3 +345,5 @@ mod tests {
         assert_eq!(target.as_bytes(), [0, 0]);
     }
 }
+
+pub mod numeric;
