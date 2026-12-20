@@ -145,3 +145,6 @@ pub use edges::{canny, sobel};
 
 mod transform;
 pub use transform::{TemplateMatch, match_template, remap_nearest, warp_perspective};
+
+mod drawing;
+pub use drawing::{bitmap_text, contours, line};
