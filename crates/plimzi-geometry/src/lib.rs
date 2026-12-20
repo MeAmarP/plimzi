@@ -232,3 +232,6 @@ mod tests {
         );
     }
 }
+
+mod pose;
+pub use pose::{Pose, planar_pose};
