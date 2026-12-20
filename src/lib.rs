@@ -7,3 +7,6 @@ pub use plimzi_imgproc as imgproc;
 
 #[cfg(feature = "features")]
 pub use plimzi_features as features;
+
+#[cfg(feature = "geometry")]
+pub use plimzi_geometry as geometry;

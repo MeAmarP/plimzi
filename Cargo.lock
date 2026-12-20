@@ -180,6 +180,7 @@ version = "0.1.0"
 dependencies = [
  "plimzi-core",
  "plimzi-features",
+ "plimzi-geometry",
  "plimzi-imgcodecs",
  "plimzi-imgproc",
 ]
@@ -190,6 +191,14 @@ version = "0.1.0"
 
 [[package]]
 name = "plimzi-features"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-imgproc",
+]
+
+[[package]]
+name = "plimzi-geometry"
 version = "0.1.0"
 dependencies = [
  "plimzi-core",
