@@ -227,3 +227,5 @@ mod tests {
 
 mod descriptors;
 pub use descriptors::{hausdorff, hog};
+
+pub mod datasets;
