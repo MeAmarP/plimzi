@@ -219,6 +219,7 @@ dependencies = [
  "plimzi-core",
  "plimzi-dnn",
  "plimzi-features",
+ "plimzi-gapi",
  "plimzi-geometry",
  "plimzi-imgcodecs",
  "plimzi-imgproc",
@@ -243,6 +244,14 @@ dependencies = [
 
 [[package]]
 name = "plimzi-features"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-imgproc",
+]
+
+[[package]]
+name = "plimzi-gapi"
 version = "0.1.0"
 dependencies = [
  "plimzi-core",

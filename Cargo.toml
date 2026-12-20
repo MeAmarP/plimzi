@@ -9,6 +9,7 @@ rust-version = "1.85"
 publish = false
 
 [workspace.dependencies]
+plimzi-gapi = { path = "crates/plimzi-gapi", version = "0.1.0" }
 plimzi-ml = { path = "crates/plimzi-ml", version = "0.1.0" }
 plimzi-ptcloud = { path = "crates/plimzi-ptcloud", version = "0.1.0" }
 plimzi-photo = { path = "crates/plimzi-photo", version = "0.1.0" }
@@ -30,6 +31,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+plimzi-gapi = { workspace = true, optional = true }
 plimzi-ml = { workspace = true, optional = true }
 plimzi-ptcloud = { workspace = true, optional = true }
 plimzi-photo = { workspace = true, optional = true }
@@ -43,6 +45,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+gapi = ["dep:plimzi-gapi"]
 ml = ["dep:plimzi-ml"]
 ptcloud = ["dep:plimzi-ptcloud"]
 photo = ["dep:plimzi-photo"]

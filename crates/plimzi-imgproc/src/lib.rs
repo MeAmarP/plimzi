@@ -1,16 +1,29 @@
 //! Scalar image processing operations on owned buffers or borrowed views.
 #![forbid(unsafe_code)]
 
-use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
+use plimzi_core::{Image, ImageError, ImageView, ImageViewMut, PixelFormat};
 
 /// Converts RGB to grayscale with rounded BT.601 luma weights, ignoring alpha, or copies grayscale input.
 pub fn grayscale(input: ImageView<'_>) -> Result<Image, ImageError> {
     let mut output = Image::zeros(input.width(), input.height(), PixelFormat::Gray8)?;
-    for (y, dst) in output
-        .as_bytes_mut()
-        .chunks_exact_mut(input.width())
-        .enumerate()
+    grayscale_into(input, output.view_mut())?;
+    Ok(output)
+}
+
+/// Writes the result of [grayscale] into an existing strided view.
+pub fn grayscale_into(
+    input: ImageView<'_>,
+    mut output: ImageViewMut<'_>,
+) -> Result<(), ImageError> {
+    let dst = output.view();
+    if (dst.width(), dst.height(), dst.format())
+        != (input.width(), input.height(), PixelFormat::Gray8)
     {
+        return Err(ImageError::ShapeMismatch);
+    }
+
+    for y in 0..output.view().height() {
+        let dst = output.row_mut(y).unwrap();
         let src = input.row(y).expect("row within input height");
         match input.format() {
             PixelFormat::Gray8 => dst.copy_from_slice(src),
@@ -26,15 +39,29 @@ pub fn grayscale(input: ImageView<'_>) -> Result<Image, ImageError> {
             }
         }
     }
-    Ok(output)
+    Ok(())
 }
 
 /// Averages each channel over a 3×3 window with replicated edges and nearest rounding.
 pub fn box_blur_3x3(input: ImageView<'_>) -> Result<Image, ImageError> {
-    let channels = input.format().channels();
     let mut output = Image::zeros(input.width(), input.height(), input.format())?;
-    let row_len = input.width() * channels;
-    for (y, dst) in output.as_bytes_mut().chunks_exact_mut(row_len).enumerate() {
+    box_blur_3x3_into(input, output.view_mut())?;
+    Ok(output)
+}
+
+/// Writes the result of [box_blur_3x3] into an existing strided view.
+pub fn box_blur_3x3_into(
+    input: ImageView<'_>,
+    mut output: ImageViewMut<'_>,
+) -> Result<(), ImageError> {
+    let dst = output.view();
+    if (dst.width(), dst.height(), dst.format()) != (input.width(), input.height(), input.format())
+    {
+        return Err(ImageError::ShapeMismatch);
+    }
+    let channels = input.format().channels();
+    for y in 0..output.view().height() {
+        let dst = output.row_mut(y).unwrap();
         let above = y.saturating_sub(1);
         let below = (y + 1).min(input.height() - 1);
         let rows = [above, y, below].map(|row| input.row(row).expect("clamped row index"));
@@ -55,7 +82,7 @@ pub fn box_blur_3x3(input: ImageView<'_>) -> Result<Image, ImageError> {
             }
         }
     }
-    Ok(output)
+    Ok(())
 }
 
 /// Resizes by nearest neighbor, mapping each destination index using floor scaling.
@@ -64,13 +91,23 @@ pub fn resize_nearest(
     width: usize,
     height: usize,
 ) -> Result<Image, ImageError> {
-    let channels = input.format().channels();
     let mut output = Image::zeros(width, height, input.format())?;
-    for (y, dst) in output
-        .as_bytes_mut()
-        .chunks_exact_mut(width * channels)
-        .enumerate()
-    {
+    resize_nearest_into(input, output.view_mut())?;
+    Ok(output)
+}
+
+/// Writes the result of [resize_nearest] into an existing strided view.
+pub fn resize_nearest_into(
+    input: ImageView<'_>,
+    mut output: ImageViewMut<'_>,
+) -> Result<(), ImageError> {
+    let (width, height) = (output.view().width(), output.view().height());
+    if output.view().format() != input.format() {
+        return Err(ImageError::ShapeMismatch);
+    }
+    let channels = input.format().channels();
+    for y in 0..output.view().height() {
+        let dst = output.row_mut(y).unwrap();
         let source_y = (y as u128 * input.height() as u128 / height as u128) as usize;
         let src = input.row(source_y).expect("scaled row index");
         for (x, pixel) in dst.chunks_exact_mut(channels).enumerate() {
@@ -79,7 +116,7 @@ pub fn resize_nearest(
             pixel.copy_from_slice(&src[start..start + channels]);
         }
     }
-    Ok(output)
+    Ok(())
 }
 
 mod segmentation;
