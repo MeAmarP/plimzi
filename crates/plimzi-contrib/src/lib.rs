@@ -224,3 +224,6 @@ mod tests {
         assert_eq!(gray_coordinate(&[(20, 15)], 10), None);
     }
 }
+
+mod descriptors;
+pub use descriptors::{hausdorff, hog};
