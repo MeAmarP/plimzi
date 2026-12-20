@@ -23,3 +23,37 @@ Use RGB or RGBA for GIF and WebP output.
 cargo run --features formats --example transcode -- input.jpg gray.png
 cargo test --workspace --all-features
 ```
+
+## Additional workflows
+
+See the [coverage table](COVERAGE.md) for supported types, model limits,
+test evidence and gaps. Optional domains are additive Cargo features.
+Enable only the ones your application uses. For example, use
+`features = ["features", "geometry"]` for corner detection and planar pose.
+The repository is pre-alpha and Cargo publication is disabled.
+
+```sh
+cargo run --features formats --example measure -- input.jpg
+cargo run --features video --example playback < input.y4m
+cargo bench --features gapi --bench pipeline
+cargo doc --workspace --all-features --no-deps
+```
+
+The measurement example converts to Gray8, applies Otsu thresholding and a
+3×3 morphological opening, then reports eight-connected region statistics.
+Playback accepts progressive 8-bit YUV4MPEG2 on stdin. It previews luma in
+an ANSI terminal or prints frame numbers and nanosecond timestamps when
+redirected. FFmpeg can supply a video stream if installed separately.
+
+```sh
+ffmpeg -loglevel error -i input.mp4 -pix_fmt yuv420p -f yuv4mpegpipe - | cargo run --features video --example playback
+```
+
+## Validation
+
+Run `cargo fmt --all --check`, `cargo test --workspace` and
+`cargo clippy --workspace --all-features --all-targets -- -D warnings`.
+Use `bash reference/package.sh` on a clean Linux checkout to verify archives
+against unpublished sibling crates. CI checks Rust 1.85.1 and stable on
+Linux, Windows and macOS. The isolated OpenCV comparison runs on pull
+requests or manual dispatch. No system OpenCV installation is required.

@@ -1,0 +1,90 @@
+# Plimzi workflow coverage
+
+This is a pre-alpha implementation. All entries are experimental. Module
+owners are unassigned. No capability has completed the release gates in
+[ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
+point. Only the listed operations are implemented.
+
+[The inventory](reference/inventory.json) records the exact upstream commits
+and directory names for OpenCV 5.1.0 (23 main and 62 contrib) and 4.14.0
+(21 main and 62 contrib), plus matching test-data revisions. A directory
+can move or contain only support files. For example, the 5.1.0 main
+`ml` directory contains performance files while the implementation lives
+in contrib. Plimzi uses one estimator crate for both versions.
+
+## Migration map
+
+Rows apply to the tags that contain the listed directories. Rust paths
+are relative to `plimzi`. Use the feature named after the first Rust module
+unless specified otherwise. The default facade enables core, imgproc and
+Netpbm. All computational paths are CPU implementations. Each crate's
+manifest lists internal dependencies. Tests are beside each implementation
+or in [integration tests](tests/). Only the first image pipeline has a
+pinned OpenCV comparison and [published benchmark](reference/BENCHMARKS.md).
+
+| Upstream directories | Reference workflow or symbols | Rust entry points and supported subset | Evidence and limitations |
+| --- | --- | --- | --- |
+| core | Mat, ROI, add, mean, solve, dft | `core::{Image, ImageView, ImageViewMut, add, statistics}` and `core::numeric::{Tensor, Matrix, fft}` | Padded mutable regions, masked Gray8 statistics, saturating addition, trailing-axis broadcasting, fixed f64 solves and 1D power-of-two FFT. No general Mat serialization. |
+| imgproc | cvtColor, blur, resize | `imgproc::{grayscale, box_blur_3x3, resize_nearest}` and their `_into` forms | Pinned 8×6 RGB fixture produces the same final 4×3 PGM on both tags. Other colors can differ by rounding. Alpha is ignored in grayscale. |
+| imgproc | threshold, calcHist, morphologyEx, connectedComponentsWithStats, findContours | `threshold`, `threshold_into`, `otsu_threshold`, `histogram`, `erode_3x3`, `dilate_3x3`, `connected_components`, `contours` in imgproc | Gray8. Four/eight connectivity and closed pixel-edge loops. Holes and diagonal contacts tested. No contour hierarchy. |
+| imgproc | Sobel, Canny, matchTemplate, remap, warpPerspective, line, putText | `imgproc::{sobel, canny, match_template, remap_nearest, warp_perspective, line, bitmap_text}` | Signed derivatives, L1 hysteresis, minimum SSD location, inverse nearest maps and caller-supplied bitmap glyphs. Step and translation tests. |
+| imgcodecs | imdecode, imencode | `imgcodecs::{decode_netpbm, encode_netpbm}` and `formats` feature for `decode`, `encode` | Binary P5/P6, PNG, JPEG, GIF, TIFF and WebP. First image only. Tests cover padded RGBA, lossy tolerance, byte limits and truncation. |
+| features, features2d, xfeatures2d, flann | FAST, goodFeaturesToTrack, cornerHarris, BRIEF, BFMatcher, indexed search | `features::{Detector, brief, nearest, Index}` | Gray8 FAST-9, Shi–Tomasi, Harris, custom BRIEF sampling and exact BK-tree Hamming search. Translated square and brute-force comparisons. No descriptor interchange, ORB, SIFT or MSER. |
+| geometry, calib, calib3d, stereo | findHomography, solvePnP, calibrateCamera, undistort, StereoBM, triangulatePoints | `geometry::{homography, robust_homography, planar_pose, Camera, stereo}` | Four-point fit, sampled consensus, planar pose, known camera-space calibration, two radial coefficients, rectified Gray8 integer disparities. Synthetic pose, outlier and reprojection tests. No general calibration or rectification. |
+| video, bgsegm, optflow, tracking | KalmanFilter, background subtraction, optical flow | `video::{Kalman, Background, track_patch, dense_flow}` | Independent scalar trackers and integer patch flow. Missing observation, padded motion and tie handling tested. No KCF or CSRT. |
+| videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No camera adapter, GUI event loop or hardware codecs. |
+| objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection | `objdetect::{qr_codes, ean13, markers}` | Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. No built-in dictionaries or ChArUco. |
+| dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
+| photo, stitching, reg | denoising, inpaint, exposure fusion, tone mapping, panorama registration | `photo::{median, inpaint, fuse, tonemap, stitching}` | Impulse restoration, nearest-seed fill, triangular exposure weighting, global luminance curve and integer translation. Exact reconstruction of overlapping crops. No general panorama optimizer. |
+| ptcloud, rgbd, surface_matching | RGB-D projection, filtering, registration and mesh export | `ptcloud::{rgbd, normal, voxel_filter, translation, read_xyz, write_ply}` | Registered RGB with depth in camera units, face normals, corresponding-point translation, XYZ text input and ASCII PLY output. Synthetic points only. No ICP, odometry or volumetric fusion. |
+| ml | KNearest, kmeans, regression | `ml::{Knn, kmeans, ridge}` | Fixed f64 vectors. Labeled clusters, vote ties and fitted lines tested. No saved-model interchange. |
+| gapi | computation graphs | `gapi::{Graph, Op, Shape}` | Fixed shape DAG with persistent node buffers for gray, threshold, blur and resize. Pointer reuse and streamed PNG mask tests. |
+| ximgproc, xphoto, intensity_transform, img_hash | thinning, white balance, gamma, image hash | `contrib::{thin, white_balance, gamma, difference_hash}` | Zhang–Suen, RGB gray-world, per-channel gamma, 64-bit horizontal differences. Synthetic skeleton, missing channel and ramp tests. |
+| quality | PSNR, SSIM | `photo::psnr` or `contrib::global_ssim` | All-channel PSNR and single-window Gray8 SSIM. Identity and altered inputs tested. |
+| shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
+| structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
+| datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
+| world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
+
+## Unsupported directories
+
+These are open work items. No exclusion, ownership or hardware support is implied.
+
+| Upstream directories | Remaining work |
+| --- | --- |
+| java, js, objc, python, julia, matlab | Language bindings and packaging |
+| alphamat, bioinspired, fuzzy, hfs, saliency | Specialized image algorithms |
+| ccalib, mcc, rapid, sfm, xstereo | Additional camera models, color calibration, reconstruction and stereo costs, including 4.x contrib stereo |
+| line_descriptor, videostab, superres | Line matching, stabilization and multi-frame reconstruction |
+| cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
+| dnns_easily_fooled | Research scope and ownership decision |
+| cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
+| cudaarithm, cudabgsegm, cudacodec, cudafeatures2d, cudafilters, cudaimgproc, cudalegacy, cudaobjdetect, cudaoptflow, cudastereo, cudawarping, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+
+## Models, dependencies and fixtures
+
+* The optional ONNX loader accepts a single default-domain opset 13 chain
+  in IR versions 7 through 9. Input and output must be static float32
+  `[1,N]` tensors. Supported nodes are MatMul with a constant right matrix,
+  Add with a constant vector, Relu, Sigmoid and default-axis Softmax.
+  Initializers are embedded and consumed once. The limits are 1 MiB of
+  encoded protobuf, 128 nodes, 128 initializers and 65,536 elements per
+  activation vector. Parser overhead is additional. Attributes, external
+  data, dynamic axes, convolution, ONNX Runtime and TFLite are unsupported.
+  The separate `blob` helper returns NCHW. Flatten or extract features
+  explicitly before using a compatible vector model.
+* `formats` uses the pure Rust codecs in `image`. `objdetect` uses `quircs`
+  for QR recognition and `qrcode` as a development-only fixture generator.
+  `dnn` uses `prost` with field numbers checked against the pinned
+  OpenCV ONNX protobuf schema. [Cargo.lock](Cargo.lock) records versions.
+  No pretrained weights or third-party images are distributed.
+* Fixtures are generated in tests. As a separate manual check, running
+  `measure` on `samples/data/fruits.jpg` in the pinned OpenCV 5.1.0 checkout
+  gave an Otsu cutoff of 82 and 71 eight-connected regions after opening.
+  The largest region contained 125,048 pixels. This is a reproducibility
+  observation for that image and decoder version.
+* Linux reference jobs use CMake, Ninja, Python 3 and a C++17 compiler.
+  Check out each pinned source under `$work/opencv-$tag` and
+  `$work/opencv_contrib-$tag`, then run
+  `bash reference/compare.sh "$tag" "$work"`. The synthetic pipeline
+  needs no test data. CI also verifies the matching opencv_extra revision.

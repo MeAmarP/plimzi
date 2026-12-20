@@ -15,6 +15,8 @@ jobs:
       - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal --component rustfmt,clippy
       - run: rustup override set ${{ matrix.toolchain }}
       - run: cargo fmt --all --check
+      - run: python3 reference/check_coverage.py
+        if: runner.os == 'Linux'
       - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace
       - run: cargo test --locked --workspace --all-features
