@@ -1,6 +1,6 @@
 # Learn Plimzi
 
-Start with three pixels you can check by hand. By the last lesson you will be processing a stream with a compiled graph and checking where its buffers are reused. Each lesson has a complete program, a result you can verify and an experiment.
+Start with three pixels you can check by hand. Later lessons cover reusable frame graphs, GPU execution and multi-camera geometry. Each lesson has a complete program, a result you can verify and an experiment.
 
 ## Set up once
 
@@ -27,6 +27,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with its Rus
 | Intermediate | [5. Estimate a soft mask](tutorials/05-matting.md) | Foreground seeds, uncertain pixels and contrast |
 | Advanced | [6. Process a frame stream](tutorials/06-streaming.md) | Graph scheduling, shape checks and reuse |
 | Advanced | [7. Choose a device](tutorials/07-cuda.md) | CUDA correctness, fallback and measured transfer costs |
+| Advanced | [8. Reconstruct a landmark](tutorials/08-reconstruction.md) | Camera conventions, parallax and reprojection error |
 
 ## Troubleshooting
 

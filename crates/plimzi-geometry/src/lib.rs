@@ -235,3 +235,6 @@ mod tests {
 
 mod pose;
 pub use pose::{Pose, planar_pose};
+
+mod reconstruction;
+pub use reconstruction::{Observation, OmniCamera, Reconstruction, reconstruct};

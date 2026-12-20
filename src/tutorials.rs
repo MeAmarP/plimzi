@@ -19,3 +19,7 @@ pub mod streaming {}
 #[cfg(all(feature = "cuda", target_os = "linux", target_arch = "x86_64"))]
 #[doc = include_str!("../docs/tutorials/07-cuda.md")]
 pub mod cuda {}
+
+#[cfg(feature = "geometry")]
+#[doc = include_str!("../docs/tutorials/08-reconstruction.md")]
+pub mod reconstruction {}
