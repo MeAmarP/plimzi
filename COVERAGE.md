@@ -45,6 +45,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | features, features2d, xfeatures2d, flann | FAST, goodFeaturesToTrack, cornerHarris, BRIEF, BFMatcher, indexed search | `features::{Detector, brief, nearest, Index}` | Gray8 FAST-9, Shi–Tomasi, Harris, custom BRIEF sampling and exact BK-tree Hamming search. Translated square and brute-force comparisons. No descriptor interchange, ORB, SIFT or MSER. |
 | mcc | Color correction | `contrib::ColorCorrection` | RGB affine fit from paired chart samples. Held-out colors, alpha and degenerate charts tested. No automatic chart localization. |
 | ccalib, sfm | Omnidirectional projection and multi-view triangulation | `geometry::{OmniCamera, Observation, reconstruct}` | Fixed mirror parameter calibration and known-pose least squares. Synthetic ray inversion, reprojection error and degeneracy tests. No pose discovery or bundle adjustment. |
+| xstereo | Census stereo, also 4.x contrib stereo | `geometry::census_stereo` | Rectified Gray8 pairs, 5×5 Hamming cost, ambiguous minima rejected. Tested with a shifted exposure ramp and flat patches. |
 | geometry, calib, calib3d, stereo | findHomography, solvePnP, calibrateCamera, undistort, StereoBM, triangulatePoints | `geometry::{homography, robust_homography, planar_pose, Camera, stereo}` | Four-point fit, sampled consensus, planar pose, known camera-space calibration, two radial coefficients, rectified Gray8 integer disparities. Synthetic pose, outlier and reprojection tests. No general calibration or rectification. |
 | video, bgsegm, optflow, tracking | KalmanFilter, background subtraction, optical flow | `video::{Kalman, Background, track_patch, dense_flow}` | Independent scalar trackers and integer patch flow. Missing observation, padded motion and tie handling tested. No KCF or CSRT. |
 | videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No camera adapter, GUI event loop or hardware codecs. |
@@ -71,7 +72,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
-| rapid, xstereo | Silhouette tracking and stereo costs, including 4.x contrib stereo |
+| rapid | Silhouette tracking |
 | line_descriptor, videostab, superres | Line matching, stabilization and multi-frame reconstruction |
 | cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
