@@ -222,6 +222,7 @@ dependencies = [
  "plimzi-geometry",
  "plimzi-imgcodecs",
  "plimzi-imgproc",
+ "plimzi-ml",
  "plimzi-objdetect",
  "plimzi-photo",
  "plimzi-ptcloud",
@@ -266,6 +267,13 @@ dependencies = [
 
 [[package]]
 name = "plimzi-imgproc"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+]
+
+[[package]]
+name = "plimzi-ml"
 version = "0.1.0"
 dependencies = [
  "plimzi-core",

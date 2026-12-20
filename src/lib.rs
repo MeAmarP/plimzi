@@ -25,3 +25,6 @@ pub use plimzi_photo as photo;
 
 #[cfg(feature = "ptcloud")]
 pub use plimzi_ptcloud as ptcloud;
+
+#[cfg(feature = "ml")]
+pub use plimzi_ml as ml;
