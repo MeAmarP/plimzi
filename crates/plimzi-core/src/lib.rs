@@ -3,6 +3,9 @@
 
 use std::fmt;
 
+mod ops;
+pub use ops::{Statistics, add, statistics};
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PixelFormat {
     Gray8,
@@ -27,6 +30,9 @@ pub enum ImageError {
     InvalidBufferLength,
     OutOfBounds,
     AllocationFailed,
+    ShapeMismatch,
+    UnsupportedFormat,
+    InvalidParameter,
 }
 
 impl fmt::Display for ImageError {
@@ -37,6 +43,9 @@ impl fmt::Display for ImageError {
             Self::InvalidStride => "row stride is shorter than the pixel row",
             Self::InvalidBufferLength => "buffer length does not match the image layout",
             Self::OutOfBounds => "image region is outside the image bounds",
+            Self::ShapeMismatch => "image dimensions or formats do not match",
+            Self::UnsupportedFormat => "unsupported pixel format",
+            Self::InvalidParameter => "invalid operation parameter",
             Self::AllocationFailed => "could not allocate the image buffer",
         })
     }
@@ -84,6 +93,7 @@ impl Image {
     pub fn byte_len(width: usize, height: usize, format: PixelFormat) -> Result<usize, ImageError> {
         row_bytes(width, height, format)?
             .checked_mul(height)
+            .filter(|&n| n <= isize::MAX as usize)
             .ok_or(ImageError::LayoutOverflow)
     }
 
@@ -103,6 +113,16 @@ impl Image {
             format: self.format,
             stride: self.width * self.format.channels(),
             data: &self.data,
+        }
+    }
+
+    pub fn view_mut(&mut self) -> ImageViewMut<'_> {
+        ImageViewMut {
+            width: self.width,
+            height: self.height,
+            format: self.format,
+            stride: self.width * self.format.channels(),
+            data: &mut self.data,
         }
     }
 
@@ -194,5 +214,131 @@ impl<'a> ImageView<'a> {
         }
         let start = y * self.stride + x * self.format.channels();
         Self::from_bytes(width, height, self.format, self.stride, &self.data[start..])
+    }
+}
+
+/// Exclusive strided image access. Only active pixels are exposed by row access.
+#[derive(Debug)]
+pub struct ImageViewMut<'a> {
+    width: usize,
+    height: usize,
+    format: PixelFormat,
+    stride: usize,
+    data: &'a mut [u8],
+}
+
+impl<'a> ImageViewMut<'a> {
+    /// Uses the same byte-stride and trailing padding rules as [ImageView].
+    pub fn from_bytes(
+        width: usize,
+        height: usize,
+        format: PixelFormat,
+        stride: usize,
+        data: &'a mut [u8],
+    ) -> Result<Self, ImageError> {
+        let len = ImageView::from_bytes(width, height, format, stride, data)?
+            .data
+            .len();
+        Ok(Self {
+            width,
+            height,
+            format,
+            stride,
+            data: &mut data[..len],
+        })
+    }
+
+    pub fn view(&self) -> ImageView<'_> {
+        ImageView {
+            width: self.width,
+            height: self.height,
+            format: self.format,
+            stride: self.stride,
+            data: self.data,
+        }
+    }
+
+    pub fn row_mut(&mut self, y: usize) -> Option<&mut [u8]> {
+        if y >= self.height {
+            return None;
+        }
+        let start = y * self.stride;
+        Some(&mut self.data[start..start + self.width * self.format.channels()])
+    }
+
+    /// Reborrows a nonempty region, retaining the parent stride.
+    pub fn crop(
+        &mut self,
+        x: usize,
+        y: usize,
+        width: usize,
+        height: usize,
+    ) -> Result<ImageViewMut<'_>, ImageError> {
+        let len = self.view().crop(x, y, width, height)?.data.len();
+        let start = y * self.stride + x * self.format.channels();
+        Ok(ImageViewMut {
+            width,
+            height,
+            format: self.format,
+            stride: self.stride,
+            data: &mut self.data[start..start + len],
+        })
+    }
+
+    /// Copies active rows after validating the entire destination.
+    pub fn copy_from(&mut self, source: ImageView<'_>) -> Result<(), ImageError> {
+        if (self.width, self.height, self.format) != (source.width, source.height, source.format) {
+            return Err(ImageError::ShapeMismatch);
+        }
+        for y in 0..self.height {
+            self.row_mut(y)
+                .unwrap()
+                .copy_from_slice(source.row(y).unwrap());
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn nested_mutable_crops_preserve_every_other_byte() {
+        for format in [PixelFormat::Gray8, PixelFormat::Rgb8] {
+            for w in 2..9 {
+                for padding in 0..5 {
+                    let c = format.channels();
+                    let stride = w * c + padding;
+                    let mut bytes = vec![42; stride * 3 - padding];
+                    let mut parent =
+                        ImageViewMut::from_bytes(w, 3, format, stride, &mut bytes).unwrap();
+                    assert!(parent.row_mut(3).is_none());
+                    assert!(matches!(
+                        parent.crop(usize::MAX, 0, 1, 1),
+                        Err(ImageError::OutOfBounds)
+                    ));
+                    let mut region = parent.crop(1, 1, w - 1, 2).unwrap();
+                    let mut pixel = region.crop(w - 2, 1, 1, 1).unwrap();
+                    pixel.row_mut(0).unwrap().fill(9);
+                    assert_eq!(pixel.view().row(0).unwrap(), vec![9; c]);
+                    assert!(bytes[..bytes.len() - c].iter().all(|&v| v == 42));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_layouts_and_copies_fail_before_writing() {
+        assert_eq!(
+            Image::byte_len(isize::MAX as usize, 2, PixelFormat::Gray8),
+            Err(ImageError::LayoutOverflow)
+        );
+        let mut target = Image::zeros(2, 1, PixelFormat::Gray8).unwrap();
+        let src = Image::from_vec(1, 1, PixelFormat::Gray8, vec![2]).unwrap();
+        assert_eq!(
+            target.view_mut().copy_from(src.view()),
+            Err(ImageError::ShapeMismatch)
+        );
+        assert_eq!(target.as_bytes(), [0, 0]);
     }
 }
