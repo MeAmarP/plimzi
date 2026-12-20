@@ -13,3 +13,6 @@ pub use plimzi_geometry as geometry;
 
 #[cfg(feature = "video")]
 pub use plimzi_video as video;
+
+#[cfg(feature = "objdetect")]
+pub use plimzi_objdetect as objdetect;
