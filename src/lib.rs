@@ -4,3 +4,6 @@
 pub use plimzi_core as core;
 pub use plimzi_imgcodecs as imgcodecs;
 pub use plimzi_imgproc as imgproc;
+
+#[cfg(feature = "features")]
+pub use plimzi_features as features;

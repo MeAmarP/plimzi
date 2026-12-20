@@ -179,6 +179,7 @@ name = "plimzi"
 version = "0.1.0"
 dependencies = [
  "plimzi-core",
+ "plimzi-features",
  "plimzi-imgcodecs",
  "plimzi-imgproc",
 ]
@@ -186,6 +187,14 @@ dependencies = [
 [[package]]
 name = "plimzi-core"
 version = "0.1.0"
+
+[[package]]
+name = "plimzi-features"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-imgproc",
+]
 
 [[package]]
 name = "plimzi-imgcodecs"

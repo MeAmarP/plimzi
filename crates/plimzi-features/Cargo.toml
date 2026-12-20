@@ -1,0 +1,11 @@
+[package]
+name = "plimzi-features"
+description = "Grayscale corners and binary descriptor matching."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+plimzi-core.workspace = true
+plimzi-imgproc.workspace = true
