@@ -3,7 +3,7 @@
 
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 
-/// Converts RGB to grayscale with rounded BT.601 luma weights, or copies grayscale input.
+/// Converts RGB to grayscale with rounded BT.601 luma weights, ignoring alpha, or copies grayscale input.
 pub fn grayscale(input: ImageView<'_>) -> Result<Image, ImageError> {
     let mut output = Image::zeros(input.width(), input.height(), PixelFormat::Gray8)?;
     for (y, dst) in output
@@ -14,8 +14,11 @@ pub fn grayscale(input: ImageView<'_>) -> Result<Image, ImageError> {
         let src = input.row(y).expect("row within input height");
         match input.format() {
             PixelFormat::Gray8 => dst.copy_from_slice(src),
-            PixelFormat::Rgb8 => {
-                for (pixel, rgb) in dst.iter_mut().zip(src.chunks_exact(3)) {
+            PixelFormat::Rgb8 | PixelFormat::Rgba8 => {
+                for (pixel, rgb) in dst
+                    .iter_mut()
+                    .zip(src.chunks_exact(input.format().channels()))
+                {
                     let sum =
                         299 * u32::from(rgb[0]) + 587 * u32::from(rgb[1]) + 114 * u32::from(rgb[2]);
                     *pixel = ((sum + 500) / 1000) as u8;

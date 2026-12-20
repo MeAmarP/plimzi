@@ -7,3 +7,7 @@ publish.workspace = true
 
 [dependencies]
 plimzi-core.workspace = true
+image = { version = "0.25.9", optional = true, default-features = false, features = ["png", "jpeg", "gif", "tiff", "webp"] }
+
+[features]
+formats = ["dep:image"]

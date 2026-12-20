@@ -1,5 +1,10 @@
-//! Binary Netpbm codec for single 8-bit PGM and PPM images.
+//! Binary Netpbm and optional pure Rust still image codecs.
 #![forbid(unsafe_code)]
+
+#[cfg(feature = "formats")]
+mod formats;
+#[cfg(feature = "formats")]
+pub use formats::{CodecError, DecodeLimits, Format, decode, encode};
 
 use std::{fmt, io::Write, str};
 
@@ -105,6 +110,12 @@ pub fn encode_netpbm(image: ImageView<'_>, mut writer: impl Write) -> std::io::R
     let magic = match image.format() {
         PixelFormat::Gray8 => "P5",
         PixelFormat::Rgb8 => "P6",
+        PixelFormat::Rgba8 => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "PGM and PPM cannot represent alpha",
+            ));
+        }
     };
     write!(
         writer,

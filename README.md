@@ -11,3 +11,15 @@ cargo test --workspace
 ```
 
 The [roadmap](ROADMAP.md) maps OpenCV's main and contrib modules to Rust implementation phases and defines the release criteria. The name and license are proposals for the eventual public release.
+
+Enable `formats` for pure Rust PNG, JPEG, TIFF, GIF and WebP via the
+`image` crate. Decode accepts the first frame as Gray8, RGB8 or straight
+RGBA8 and applies separate input and raster byte limits. Scratch and metadata
+allocations are codec-dependent. Orientation, profiles and animation are
+not applied. JPEG drops precision and rejects alpha. GIF can quantize colors.
+Use RGB or RGBA for GIF and WebP output.
+
+```sh
+cargo run --features formats --example transcode -- input.jpg gray.png
+cargo test --workspace --all-features
+```

@@ -10,6 +10,8 @@ pub use ops::{Statistics, add, statistics};
 pub enum PixelFormat {
     Gray8,
     Rgb8,
+    /// Straight (unassociated) alpha in the fourth byte.
+    Rgba8,
 }
 
 impl PixelFormat {
@@ -17,6 +19,7 @@ impl PixelFormat {
         match self {
             Self::Gray8 => 1,
             Self::Rgb8 => 3,
+            Self::Rgba8 => 4,
         }
     }
 }
@@ -304,7 +307,7 @@ mod tests {
     use super::*;
     #[test]
     fn nested_mutable_crops_preserve_every_other_byte() {
-        for format in [PixelFormat::Gray8, PixelFormat::Rgb8] {
+        for format in [PixelFormat::Gray8, PixelFormat::Rgb8, PixelFormat::Rgba8] {
             for w in 2..9 {
                 for padding in 0..5 {
                     let c = format.channels();
