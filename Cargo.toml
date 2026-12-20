@@ -9,6 +9,7 @@ rust-version = "1.85"
 publish = false
 
 [workspace.dependencies]
+plimzi-ptcloud = { path = "crates/plimzi-ptcloud", version = "0.1.0" }
 plimzi-photo = { path = "crates/plimzi-photo", version = "0.1.0" }
 plimzi-dnn = { path = "crates/plimzi-dnn", version = "0.1.0" }
 plimzi-objdetect = { path = "crates/plimzi-objdetect", version = "0.1.0" }
@@ -28,6 +29,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+plimzi-ptcloud = { workspace = true, optional = true }
 plimzi-photo = { workspace = true, optional = true }
 plimzi-dnn = { workspace = true, optional = true }
 plimzi-objdetect = { workspace = true, optional = true }
@@ -39,6 +41,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+ptcloud = ["dep:plimzi-ptcloud"]
 photo = ["dep:plimzi-photo"]
 dnn = ["dep:plimzi-dnn"]
 objdetect = ["dep:plimzi-objdetect"]

@@ -224,6 +224,7 @@ dependencies = [
  "plimzi-imgproc",
  "plimzi-objdetect",
  "plimzi-photo",
+ "plimzi-ptcloud",
  "plimzi-video",
 ]
 
@@ -286,6 +287,14 @@ dependencies = [
  "plimzi-core",
  "plimzi-features",
  "plimzi-imgproc",
+]
+
+[[package]]
+name = "plimzi-ptcloud"
+version = "0.1.0"
+dependencies = [
+ "plimzi-core",
+ "plimzi-geometry",
 ]
 
 [[package]]

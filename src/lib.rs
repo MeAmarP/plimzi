@@ -22,3 +22,6 @@ pub use plimzi_dnn as dnn;
 
 #[cfg(feature = "photo")]
 pub use plimzi_photo as photo;
+
+#[cfg(feature = "ptcloud")]
+pub use plimzi_ptcloud as ptcloud;
