@@ -9,6 +9,7 @@ rust-version = "1.85"
 publish = false
 
 [workspace.dependencies]
+plimzi-cuda = { path = "crates/plimzi-cuda", version = "0.1.0" }
 plimzi-contrib = { path = "crates/plimzi-contrib", version = "0.1.0" }
 plimzi-gapi = { path = "crates/plimzi-gapi", version = "0.1.0" }
 plimzi-ml = { path = "crates/plimzi-ml", version = "0.1.0" }
@@ -32,6 +33,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+plimzi-cuda = { workspace = true, optional = true }
 plimzi-contrib = { workspace = true, optional = true }
 plimzi-gapi = { workspace = true, optional = true }
 plimzi-ml = { workspace = true, optional = true }
@@ -47,6 +49,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+cuda = ["dep:plimzi-cuda", "plimzi-cuda/cuda"]
 parallel = ["plimzi-imgproc/parallel"]
 contrib = ["dep:plimzi-contrib"]
 gapi = ["dep:plimzi-gapi"]
@@ -81,3 +84,8 @@ required-features = ["gapi"]
 name = "grayscale"
 harness = false
 required-features = ["parallel"]
+
+[[bench]]
+name = "cuda"
+harness = false
+required-features = ["cuda"]

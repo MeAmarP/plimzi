@@ -25,6 +25,7 @@ pub enum BackendError {
     Image(ImageError),
     Spawn(std::io::Error),
     WorkerPanicked,
+    Device(String),
     InvalidOutput,
 }
 impl From<ImageError> for BackendError {
@@ -39,6 +40,7 @@ impl std::fmt::Display for BackendError {
             Self::Image(e) => e.fmt(f),
             Self::Spawn(e) => e.fmt(f),
             Self::WorkerPanicked => f.write_str("a conversion worker panicked"),
+            Self::Device(message) => f.write_str(message),
             Self::InvalidOutput => f.write_str("backend returned incompatible output"),
         }
     }

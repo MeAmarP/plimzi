@@ -15,3 +15,7 @@ pub mod matting {}
 #[cfg(all(feature = "gapi", feature = "video"))]
 #[doc = include_str!("../docs/tutorials/06-streaming.md")]
 pub mod streaming {}
+
+#[cfg(all(feature = "cuda", target_os = "linux", target_arch = "x86_64"))]
+#[doc = include_str!("../docs/tutorials/07-cuda.md")]
+pub mod cuda {}

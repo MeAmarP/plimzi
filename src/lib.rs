@@ -36,3 +36,6 @@ pub use plimzi_gapi as gapi;
 pub use plimzi_contrib as contrib;
 
 pub mod tutorials;
+
+#[cfg(all(feature = "cuda", target_os = "linux", target_arch = "x86_64"))]
+pub use plimzi_cuda as cuda;

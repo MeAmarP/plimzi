@@ -1,0 +1,17 @@
+[package]
+name = "plimzi-cuda"
+description = "Opt-in CUDA kernels for Plimzi on x86-64 Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+cuda = ["dep:cudarc"]
+
+[dependencies]
+plimzi-core.workspace = true
+plimzi-imgproc.workspace = true
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
+cudarc = { version = "=0.17.8", optional = true, default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-12080"] }

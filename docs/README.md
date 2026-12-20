@@ -26,6 +26,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with its Rus
 | Intermediate | [4. Work with PNG](tutorials/04-codecs.md) | Decoding limits, alpha and lossless encoding |
 | Intermediate | [5. Estimate a soft mask](tutorials/05-matting.md) | Foreground seeds, uncertain pixels and contrast |
 | Advanced | [6. Process a frame stream](tutorials/06-streaming.md) | Graph scheduling, shape checks and reuse |
+| Advanced | [7. Choose a device](tutorials/07-cuda.md) | CUDA correctness, fallback and measured transfer costs |
 
 ## Troubleshooting
 

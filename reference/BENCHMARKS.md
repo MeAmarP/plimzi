@@ -39,3 +39,18 @@ The host reported 16 logical CPUs available.
 | 2 | 1.119 | 1.401 |
 | 4 | 0.638 | 0.829 |
 | 8 | 0.481 | 0.647 |
+
+## CUDA grayscale including transfers
+
+Run `cargo bench --features cuda --bench cuda` on x86-64 Linux with the
+NVIDIA driver and CUDA 12.8 NVRTC available. The test uses the same 1080p
+RGB ramp and 5 warmup / 31 timed iterations. It checks the full result
+against scalar Rust before timing. Device initialization and NVRTC
+compilation occur once before warmup. Each timed call includes host row
+packing, allocations, 6,220,800 upload bytes, kernel execution, 2,073,600
+download bytes and synchronization.
+
+On the RTX A5000 Laptop GPU (driver 580.196.07, NVRTC 12.8, Rust 1.85.1)
+the median was 1.951 ms and p95 was 2.421 ms. These timings cover only
+grayscale on this host. Threaded CPU conversion was faster on the same
+workload. No implicit dispatch chooses CUDA.

@@ -19,18 +19,21 @@ The default operators run scalar code. Enable `parallel` and pass
 row-parallel conversion. Each worker uses the reference kernel and reads
 host memory directly. The backend trait exposes device and transfer estimates.
 Only `Fallback::ScalarIfUnsupported` retries unsupported inputs on the CPU.
-Other backend errors propagate. There are no GPU implementations.
+Other backend errors propagate. On x86-64 Linux the optional `cuda`
+feature uses dynamically loaded `cudarc` bindings and NVRTC 12.8. It
+compiles the bundled kernel at initialization. Native calls and kernel
+launches are isolated in plimzi-cuda. See the [device tutorial](docs/tutorials/07-cuda.md).
 
 ## Migration map
 
 Rows apply to the tags that contain the listed directories. Rust paths
 are relative to `plimzi`. Use the feature named after the first Rust module
 unless specified otherwise. The default facade enables core, imgproc and
-Netpbm. All computational paths are CPU implementations. Each crate's
+Netpbm. The default path uses the CPU. Each crate's
 manifest lists internal dependencies. Tests are beside each implementation
 or in [integration tests](tests/). Only the first image pipeline has a
 pinned OpenCV comparison. [Benchmarks](reference/BENCHMARKS.md) cover the
-scalar graph and threaded grayscale conversion.
+scalar graph and threaded CPU and CUDA grayscale conversion.
 
 | Upstream directories | Reference workflow or symbols | Rust entry points and supported subset | Evidence and limitations |
 | --- | --- | --- | --- |
@@ -56,6 +59,7 @@ scalar graph and threaded grayscale conversion.
 | shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
 | structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
+| cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
 ## Unsupported directories
@@ -70,7 +74,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
-| cudaarithm, cudabgsegm, cudacodec, cudafeatures2d, cudafilters, cudaimgproc, cudalegacy, cudaobjdetect, cudaoptflow, cudastereo, cudawarping, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+| cudabgsegm, cudacodec, cudafeatures2d, cudalegacy, cudaobjdetect, cudaoptflow, cudastereo, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
 
