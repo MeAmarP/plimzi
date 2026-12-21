@@ -236,3 +236,5 @@ pub mod regions;
 
 mod color;
 pub use color::ColorCorrection;
+
+pub mod inspect;

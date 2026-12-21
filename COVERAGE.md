@@ -66,6 +66,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | alphamat, bioinspired, fuzzy, saliency | Alpha matting, retinal processing, fuzzy smoothing, visual saliency | `contrib::imaging::{matte, Retina, fuzzy_smooth, saliency}` | Gray8 weighted trimap diffusion, center-surround and temporal adaptation, triangular membership, normalized contrast. Synthetic edge, uniform image and adaptation tests. |
 | shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
 | structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
+| cvv | Inspect intermediate images | `contrib::inspect::compare` | Headless Gray8, RGB8 and RGBA8 difference map, peak location and changed-pixel count. Tested with padding, alpha and ties. No interactive debugger. |
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
 | cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
@@ -80,7 +81,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
 | cnn_3dobj, dpm, face, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
-| cvv, freetype, hdf | Inspection, font and storage adapters |
+| freetype, hdf | Font and storage adapters |
 | cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
