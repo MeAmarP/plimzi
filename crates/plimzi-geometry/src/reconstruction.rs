@@ -68,26 +68,10 @@ pub fn reconstruct(views: &[Observation]) -> Option<Reconstruction> {
     let mut first_ray: Option<[f64; 3]> = None;
     let mut parallax = false;
     for view in views {
-        let r = view.pose.rotation;
-        let [a, b, c] = r;
-        let det = a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
-            + a[2] * (b[0] * c[1] - b[1] * c[0]);
-        if !det.is_finite() || (det - 1.).abs() > 1e-6 {
-            return None;
-        }
-        for (i, row) in r.iter().enumerate() {
-            for (j, other) in r.iter().enumerate() {
-                let inner = row.iter().zip(other).map(|(x, y)| x * y).sum::<f64>();
-                if (inner - f64::from(i == j)).abs() > 1e-6 {
-                    return None;
-                }
-            }
-        }
-        let rotate_back = |p: [f64; 3]| -> [f64; 3] {
-            std::array::from_fn(|j| (0..3).map(|i| r[i][j] * p[i]).sum())
-        };
-        let center = rotate_back(view.pose.translation.map(|x| -x));
-        let d = rotate_back(view.camera.unproject(view.pixel, 1.)?);
+        let inverse = view.pose.inverse()?;
+        let center = inverse.translation;
+        let ray = view.camera.unproject(view.pixel, 1.)?;
+        let d = inverse.rotation.map(|row| super::pose::dot(row, ray));
         let norm = d[0].hypot(d[1]).hypot(d[2]);
         if !norm.is_finite() || norm == 0. {
             return None;

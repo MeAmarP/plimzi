@@ -36,8 +36,8 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Detect maximally stable extremal regions with both intensity polarities.
 - [ ] Measure repeatability, matching precision and indexed recall on a reproducible transform.
 - [x] Check planar pose, homography, triangulation and rectified stereo in plimzi-geometry.
-- [ ] Estimate camera intrinsics and extrinsics from world-to-image correspondences.
-- [ ] Estimate nonplanar pose with known intrinsics and reject degenerate scenes.
+- [x] Estimate camera intrinsics and extrinsics from world-to-image correspondences.
+- [x] Estimate nonplanar pose with known intrinsics and reject degenerate scenes.
 - [ ] Rectify a calibrated stereo rig and check vertical alignment and disparity.
 - [ ] Jointly refine camera poses and landmarks with fixed gauge and measure reprojection error.
 - [ ] Publish runnable lessons and representative timing results for P1 and P2.

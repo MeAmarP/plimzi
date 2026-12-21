@@ -13,10 +13,10 @@ impl Pose {
     }
 }
 
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(super) fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a.into_iter().zip(b).map(|(x, y)| x * y).sum()
 }
-fn unit(v: [f64; 3]) -> Option<[f64; 3]> {
+pub(super) fn unit(v: [f64; 3]) -> Option<[f64; 3]> {
     let n = dot(v, v).sqrt();
     (n > 0. && n.is_finite()).then(|| v.map(|x| x / n))
 }
@@ -83,4 +83,36 @@ fn recovers_tilted_square_in_camera_space() {
         assert!((x - y).abs() < 1e-10);
     }
     assert!(planar_pose(camera, [pairs[0]; 4]).is_none());
+}
+
+pub(super) fn cross([a, b, c]: [f64; 3], [x, y, z]: [f64; 3]) -> [f64; 3] {
+    [b * z - c * y, c * x - a * z, a * y - b * x]
+}
+
+impl Pose {
+    /// Check right-handed orthonormal axes to within 1e-6 and finite translation.
+    pub fn is_rigid(self) -> bool {
+        let [x, y, z] = self.rotation;
+        self.translation.iter().all(|v| v.is_finite())
+            && (dot(cross(x, y), z) - 1.).abs() <= 1e-6
+            && self.rotation.iter().enumerate().all(|(i, &a)| {
+                self.rotation
+                    .iter()
+                    .enumerate()
+                    .all(|(j, &b)| (dot(a, b) - f64::from(i == j)).abs() <= 1e-6)
+            })
+    }
+
+    /// Invert a rigid transform. Its inverse translation is the camera center.
+    pub fn inverse(self) -> Option<Self> {
+        if !self.is_rigid() {
+            return None;
+        }
+        let rotation = plimzi_core::numeric::Matrix(self.rotation).transpose().0;
+        let translation = rotation.map(|r| -dot(r, self.translation));
+        translation.iter().all(|v| v.is_finite()).then_some(Self {
+            rotation,
+            translation,
+        })
+    }
 }
