@@ -49,6 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo fmt --check
+      - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --locked --release
       - run: |

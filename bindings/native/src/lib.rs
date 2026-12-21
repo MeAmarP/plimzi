@@ -58,3 +58,18 @@ pub unsafe extern "C" fn plimzi_filter_u8(
     })
     .unwrap_or(2)
 }
+
+#[test]
+fn respects_adjacent_ranges_and_rejects_overlaps() {
+    let mut bytes = [255u8, 0, 0, 42, 99];
+    let base = bytes.as_mut_ptr();
+    // SAFETY: One live initialized array, exclusive access throughout.
+    // The bridge rejects overlapping ranges before constructing references.
+    unsafe {
+        assert_eq!(plimzi_filter_u8(1, base, 3, 1, 1, base.add(3), 1), 0);
+        assert_eq!(plimzi_filter_u8(1, base, 3, 1, 1, base.add(2), 1), 1);
+        assert_eq!(plimzi_filter_u8(1, base.add(1), 3, 1, 1, base, 1), 0);
+        assert_eq!(plimzi_filter_u8(2, base.add(1), 3, 3, 1, base, 3), 1);
+    }
+    assert_eq!(bytes, [9, 0, 0, 76, 99]);
+}
