@@ -34,7 +34,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Extract oriented multiscale ORB features and match rotated patches.
 - [x] Detect Gaussian scale-space extrema and match 128-bin SIFT descriptors.
 - [x] Detect maximally stable extremal regions with both intensity polarities.
-- [ ] Measure repeatability, matching precision and indexed recall on a reproducible transform.
+- [x] Measure repeatability, matching precision and indexed recall on a [reproducible transform](../reference/BENCHMARKS.md).
 - [x] Check planar pose, homography, triangulation and rectified stereo in plimzi-geometry.
 - [x] Estimate camera intrinsics and extrinsics from world-to-image correspondences.
 - [x] Calibrate from multiple tilted planes and reject repeated views with `calibrate_planar`.

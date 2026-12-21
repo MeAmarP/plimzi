@@ -96,3 +96,8 @@ required-features = ["cuda"]
 [[example]]
 name = "h264"
 required-features = ["ffmpeg"]
+
+[[bench]]
+name = "vision"
+harness = false
+required-features = ["features", "geometry", "formats"]
