@@ -5,6 +5,7 @@ extern "C" __global__ void image_kernel(
     unsigned op, unsigned parameter) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
+    const Raster src{a, w, h, c};
     if (op == 0) {
         const unsigned j = i * c;
         dst[i] = c == 1 ? a[i] :
@@ -13,10 +14,8 @@ extern "C" __global__ void image_kernel(
         const int x = (i / c) % w, y = (i / c) / w;
         unsigned sum = 0;
         for (int dy = -1; dy <= 1; ++dy) {
-            const unsigned v = min(max(y + dy, 0), int(h) - 1);
             for (int dx = -1; dx <= 1; ++dx) {
-                const unsigned u = min(max(x + dx, 0), int(w) - 1);
-                sum += a[(v * w + u) * c + i % c];
+                sum += src.sample(x + dx, y + dy, i % c);
             }
         }
         dst[i] = (sum + 4) / 9;
@@ -36,5 +35,7 @@ extern "C" __global__ void image_kernel(
         dst[i] = peak(a,w,h,i%w,i/w,parameter);
     } else if (op == 7 || op == 8) {
         dst[i] = matching(a,b,w,h,i%w,i/w,parameter,op == 7);
+    } else if (op == 9) {
+        dst[i] = pyr_down(src, (i / c) % ow, (i / c) / ow, i % c);
     }
 }

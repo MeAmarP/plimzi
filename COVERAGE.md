@@ -73,6 +73,8 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | freetype | Antialiased labels | `contrib::fonts::label` with feature `fonts` | Gray8 baseline placement, pair kerning and boundary clipping via optional `ab_glyph`. Supply trusted outline font bytes. No complex text shaping or FreeType ABI. |
 | cvv | Inspect intermediate images | `contrib::inspect::compare` | Headless Gray8, RGB8 and RGBA8 difference map, peak location and changed-pixel count. Tested with padding, alpha and ties. No interactive debugger. |
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
+| cudalegacy | Image pyramid | `cuda::Operation::PyrDown` and `imgproc::pyr_down` | One 5×5 binomial level per call with replicated edges. GPU exact on odd padded crops and single pixels. No device-resident pyramid cache. |
+| cudev | Device image access and borders | [Internal CUDA Raster](crates/plimzi-cuda/src/raster.cuh) | Read-only packed samples with edge replication shared by blur and pyramid kernels. Hardware tested. Internal replacement only, no public C++ templates. |
 | cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
 | hdf | HDF5 grayscale and RGB storage | [Python hdf extra](bindings/python/README.md) with h5py and NumPy | Single uint8 dataset, bounded pixel count and exclusive creation. Tested with compressed data and invalid shapes. Python only. |
@@ -88,7 +90,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | --- | --- |
 | java, objc, julia, matlab | Language bindings and packaging |
 | dnns_easily_fooled | Research scope and ownership decision |
-| cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+| cudaobjdetect, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
 

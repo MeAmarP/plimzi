@@ -23,6 +23,8 @@ pub struct Cuda {
 pub enum Operation<'a> {
     Grayscale,
     BoxBlur,
+    /// One binomial pyramid step with replicated edges and ceiling half dimensions.
+    PyrDown,
     Resize {
         width: usize,
         height: usize,
@@ -110,6 +112,7 @@ fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendE
     }
     let (width, height, format, op, parameter) = match operation {
         Operation::Grayscale => (w, h, PixelFormat::Gray8, 0, 0),
+        Operation::PyrDown => (w.div_ceil(2), h.div_ceil(2), f, 9, 0),
         Operation::BoxBlur => (w, h, f, 1, 0),
         Operation::Resize { width, height } => (width, height, f, 2, 0),
         Operation::Add(_) => (w, h, f, 3, 0),
@@ -167,6 +170,8 @@ impl Cuda {
         let context = CudaContext::new(ordinal).map_err(device_error)?;
         let name = context.name().map_err(device_error)?;
         let ptx = nvrtc::compile_ptx(concat!(
+            include_str!("raster.cuh"),
+            "\n",
             include_str!("motion.cuh"),
             "\n",
             include_str!("image.cu")
@@ -315,6 +320,10 @@ mod tests {
                     )
                     .unwrap(),
                     plimzi_imgproc::resize_nearest(view, 31, 49).unwrap()
+                );
+                assert_eq!(
+                    gpu.run(view, Operation::PyrDown).unwrap(),
+                    plimzi_imgproc::pyr_down(view).unwrap()
                 );
                 let rhs = src.crop(0, 0, view.width(), view.height()).unwrap();
                 assert_eq!(

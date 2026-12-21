@@ -150,3 +150,6 @@ mod drawing;
 pub use drawing::{bitmap_text, contours, line};
 
 pub mod backend;
+
+mod pyramid;
+pub use pyramid::pyr_down;
