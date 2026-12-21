@@ -125,3 +125,8 @@ pub mod markers;
 
 mod lbph;
 pub use lbph::Lbph;
+
+#[cfg(feature = "qr-model")]
+mod small_qr;
+#[cfg(feature = "qr-model")]
+pub use small_qr::small_qr_codes;
