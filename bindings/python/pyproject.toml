@@ -10,3 +10,6 @@ requires-python = ">=3.10"
 [tool.maturin]
 python-source = "python"
 module-name = "plimzi._native"
+
+[project.optional-dependencies]
+hdf = ["h5py>=3.8,<4", "numpy>=1.23"]

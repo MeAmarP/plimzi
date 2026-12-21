@@ -22,3 +22,20 @@ print(list(blur_gray(gray, 3, 1)))  # [101, 85, 69]
 ```
 
 Try passing `rgb` to `blur_gray` with the same dimensions. The filter expects one byte per pixel, so the call raises `ValueError`. Run `maturin build --release --locked` to produce a local wheel. The package depends on the parent Rust checkout at build time.
+
+## Store the result in HDF5
+
+Use `maturin develop --locked --extras hdf` to install h5py and NumPy. From the same Python session as above, try a round trip in a temporary directory.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from plimzi import hdf
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "gray.h5"
+    hdf.save(path, gray, 3, 1)
+    assert hdf.load(path, max_bytes=3) == (gray, 3, 1, 1)
+```
+
+Files contain a single uint8 dataset named `image` with shape (height, width) or (height, width, 3) for `rgb=True`. Existing files are protected. Try reducing the limit to 2. The reader checks the uncompressed pixel count before loading the dataset. Use trusted files. The byte limit excludes HDF5 metadata, decompression buffers and additional copies.
