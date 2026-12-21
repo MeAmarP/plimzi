@@ -244,3 +244,6 @@ pub use census::census_stereo;
 
 mod calibration;
 pub use calibration::{Calibration, calibrate_world, solve_pnp};
+
+mod rectify;
+pub use rectify::{Rectification, rectify_stereo};
