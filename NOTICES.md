@@ -1,0 +1,26 @@
+# Dependency and fixture review
+
+This inventory supports pre-release review. The project license and final
+distribution notices are pending owner approval.
+
+## Rust sources
+
+Run `python3 reference/dependencies.py > dependencies.json` outside your
+staging area. The script reads locked Cargo metadata for the main workspace,
+native, JS and Python bindings and fuzz tools. It lists each external crate,
+version, declared license, source and repository per workspace. It includes
+development tools and target-specific dependencies. Use
+`cargo tree --locked -e normal --target <triple> --features <features>`
+to identify a particular build. Review source license files and required
+notices for every distributed artifact before release.
+
+## Data and tools
+
+| Material | Origin and distribution |
+| --- | --- |
+| OpenCV comparison | [Pinned source and data revisions](reference/inventory.json). The comparison builds outside the library. `samples/data/fruits.jpg` stays in the external checkout. [The comparison script](reference/compare.sh) verifies its hash. |
+| Protobuf mappings | The supported field numbers in [wire.rs](crates/plimzi-dnn/src/wire.rs) were checked against the OpenCV 5.1.0 ONNX schema. The Rust parser uses prost. |
+| ONNX and TFLite fixtures | [Edge classifier](reference/model.py) and [ReLU](reference/lite_model.py) have synthetic weights or no weights. They ship as small test files. Rebuild with Python, NumPy, ONNX, ONNX Runtime, tflite and flatbuffers. |
+| Images and animations | Local tests use generated samples. The inline APNG and animated WebP in [animation.rs](crates/plimzi-imgcodecs/src/formats/animation.rs) are synthetic Pillow 9 outputs. The fuzz seed generator uses local encoders. |
+| Fonts, models and camera media | Supplied at runtime by the caller. Check permissions for each intended use before sharing outputs or adding fixtures. No pretrained weights ship with Plimzi. |
+| Runtime and build tools | Review enabled [Python extras](bindings/python/pyproject.toml), JS tooling, language runtimes, FFmpeg build configuration, GPU drivers, CUDA and NVRTC separately. A Cargo dependency list does not cover them. |
