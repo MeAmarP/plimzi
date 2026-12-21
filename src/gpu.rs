@@ -157,11 +157,24 @@ impl GrayscaleBackend for Gpu {
 #[test]
 #[ignore = "requires a native compute GPU"]
 fn hardware_luma_matches_scalar() {
+    assert!(check_devices() > 0, "no native compute GPU available");
+}
+
+/// For hosted runners that may expose only software devices. Keep the
+/// mandatory release test separate so a missing adapter cannot satisfy it.
+#[test]
+#[ignore = "probe native adapters on hosted runners"]
+fn probe_native_gpu() {
+    if check_devices() == 0 {
+        println!("No hardware adapter exposed. Skipping hardware validation.");
+    }
+}
+
+#[cfg(test)]
+fn check_devices() -> usize {
     let devices = Gpu::devices();
-    assert!(!devices.is_empty());
-    for name in devices {
-        let gpu = Gpu::open(&name).unwrap();
-        println!("{name}");
+    for name in &devices {
+        let gpu = Gpu::open(name).unwrap();
         for format in [PixelFormat::Rgb8, PixelFormat::Rgba8] {
             for w in [1, 2, 3, 4, 19, 513] {
                 let stride = w * format.channels() + 5;
@@ -178,5 +191,7 @@ fn hardware_luma_matches_scalar() {
             gpu.convert(gray.view()),
             Err(BackendError::Unsupported)
         ));
+        println!("Validated GPU luma on {name}");
     }
+    devices.len()
 }

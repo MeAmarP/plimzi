@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15]
         toolchain: ['1.85.1', stable]
     runs-on: ${{ matrix.os }}
     steps:
@@ -20,11 +20,14 @@ jobs:
       - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace
       - run: cargo test --locked --workspace --all-features
+      - name: Verify native GPU output where hardware is exposed
+        if: matrix.toolchain == 'stable'
+        run: cargo test --locked -p plimzi --lib --features gpu probe_native_gpu -- --ignored --nocapture
       - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
       - run: cargo doc --locked --workspace --all-features --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
-      - if: runner.os == 'Linux'
+      - if: matrix.os == 'ubuntu-latest'
         run: bash reference/package.sh
   hardening:
     runs-on: ubuntu-latest

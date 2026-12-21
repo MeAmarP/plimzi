@@ -13,10 +13,12 @@ which workflows could be advertised.
 | Linux x86-64 | Rust 1.85.1 and stable, default and all features, local package verification, nightly Miri and short fuzz run | Vulkan on Intel UHD and RTX A5000 Laptop, CUDA and video codecs on NVIDIA. V4L2 needs a selected device. |
 | Windows x86-64 | Rust 1.85.1 and stable, default and all features | DX12 device results pending |
 | macOS Apple silicon | Rust 1.85.1 and stable, default and all features, Objective-C bridge | Metal device results pending |
-| Linux ARM64 | No platform claim | Add a runner and backend hardware checks |
+| Linux ARM64 | Native Ubuntu ARM64 CI on Rust 1.85.1 and stable | FastCV requires a separate SDK and supported device |
 | WebAssembly | JS bridge on Node | Native GPU and CUDA adapters excluded |
 
-CI verifies compilation and CPU tests on the listed desktop runners. See
+Stable CI also checks luma on each hardware adapter exposed by the runner.
+A runner with no GPU prints a skip message and supplies no hardware evidence.
+The mandatory release test still fails without a hardware adapter. See
 [bindings CI](../.github/workflows/bindings.yml) for runtime versions.
 Octave exercises the MEX wrapper. MATLAB verification remains open.
 
