@@ -314,3 +314,6 @@ pub use orb::orb;
 
 mod sift;
 pub use sift::{SiftDescriptor, nearest_sift, sift};
+
+mod mser;
+pub use mser::{ExtremalRegion, Polarity, mser};
