@@ -80,6 +80,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
 | hdf | HDF5 grayscale and RGB storage | [Python hdf extra](bindings/python/README.md) with h5py and NumPy | Single uint8 dataset, bounded pixel count and exclusive creation. Tested with compressed data and invalid shapes. Python only. |
 | js | Node.js WebAssembly bindings | [wasm-bindgen package](bindings/js/README.md) | Packed RGB8 grayscale and Gray8 box blur tested on Linux with Node 22. No browser integration. |
+| julia | Julia array bindings | [Julia package](bindings/julia/README.md) | RGB8 and Gray8 arrays converted from column-major storage via the local C bridge. Linux CI target. |
 | python | CPython extension | [PyO3 and maturin](bindings/python/README.md) | Packed RGB8 grayscale and Gray8 box blur. Tested on Linux with CPython 3.13. Local builds only. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
@@ -89,7 +90,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Remaining work |
 | --- | --- |
-| java, objc, julia, matlab | Language bindings and packaging |
+| java, objc, matlab | Language bindings and packaging |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 

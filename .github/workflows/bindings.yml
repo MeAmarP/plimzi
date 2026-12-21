@@ -54,3 +54,15 @@ jobs:
       - run: |
           cc -std=c11 -Wall -Wextra -Werror test.c -Ltarget/release -lplimzi_native -o target/test
           LD_LIBRARY_PATH=target/release target/test
+  julia:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/julia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10'
+      - run: cargo build --manifest-path ../native/Cargo.toml --locked --release
+      - run: julia --project=. test/runtests.jl
