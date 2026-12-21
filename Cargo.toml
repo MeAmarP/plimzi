@@ -49,6 +49,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+ffmpeg = ["video", "plimzi-video/ffmpeg"]
 cuda = ["dep:plimzi-cuda", "plimzi-cuda/cuda"]
 parallel = ["plimzi-imgproc/parallel"]
 contrib = ["dep:plimzi-contrib"]
@@ -89,3 +90,7 @@ required-features = ["parallel"]
 name = "cuda"
 harness = false
 required-features = ["cuda"]
+
+[[example]]
+name = "h264"
+required-features = ["ffmpeg"]

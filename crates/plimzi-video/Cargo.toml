@@ -10,3 +10,6 @@ publish.workspace = true
 plimzi-core.workspace = true
 plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
+
+[features]
+ffmpeg = []

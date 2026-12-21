@@ -44,3 +44,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 The graph owns the node buffers. Consume each output before calling `run` again. If an output must outlive the next frame, copy its active rows into an owned image. A change to width, height or format requires a new graph.
 
 **Try it.** Make node 3 depend on node 2. The blurred intensities are 101 and 125, so both exceed 100. Predict and then verify the new masks. Use `cargo bench --bench pipeline --features gapi` in the Plimzi checkout to time a larger graph after warmup.
+
+## Optional exercise with a compressed stream
+
+From the Plimzi checkout, try the same frame source interface with a trusted FFmpeg installation on your PATH. Generate a one-second elementary H.264 stream in a fresh file. This exercise requires FFmpeg with libx264.
+
+```sh
+ffmpeg -n -loglevel error -f lavfi -i testsrc2=s=192x128:r=5 -frames:v 5 -c:v libx264 lesson.h264
+cargo run --features ffmpeg --example h264 -- lesson.h264
+```
+
+Expect five mean luma values with timestamps spaced 200 ms apart. Add `--nvdec` after the filename to try NVIDIA hardware decoding with FFmpeg's h264_cuvid decoder and a compatible driver. The adapter reconstructs time from the frame rate. Use constant-rate input when comparing timestamps. It reads only luma and limits each returned frame to 4096 × 2160 bytes in this example. FFmpeg's own memory use is separate.
+
+For hardware encoding, create a `video::ffmpeg::Nvenc` sink with a fresh file, even dimensions and a positive frame rate. Send Gray8 frames in order and call `finish()` to flush delayed frames and check the exit status. With both NVIDIA codecs installed, run `cargo test -p plimzi-video --features ffmpeg -- --ignored` to exercise the round trip on synthetic frames.

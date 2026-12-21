@@ -50,7 +50,8 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | geometry, calib, calib3d, stereo | findHomography, solvePnP, calibrateCamera, undistort, StereoBM, triangulatePoints | `geometry::{homography, robust_homography, planar_pose, Camera, stereo}` | Four-point fit, sampled consensus, planar pose, known camera-space calibration, two radial coefficients, rectified Gray8 integer disparities. Synthetic pose, outlier and reprojection tests. No general calibration or rectification. |
 | videostab, superres, rapid | Stabilization, burst reconstruction and outline tracking | `video::{stabilize, super_resolution_2x, track_silhouette}` | Static-anchor translation, four registered half-pixel phases and 2D contour translation. Exact shift, ambiguity and repeated-sample tests. No full rigid pose tracker. |
 | video, bgsegm, optflow, tracking | KalmanFilter, background subtraction, optical flow | `video::{Kalman, Background, track_patch, dense_flow}` | Independent scalar trackers and integer patch flow. Missing observation, padded motion and tie handling tested. No KCF or CSRT. |
-| videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No camera adapter, GUI event loop or hardware codecs. |
+| cudacodec | H.264 luma I/O | `video::ffmpeg::{Source, Nvenc}` with feature `ffmpeg` | [Requires FFmpeg on PATH](docs/tutorials/06-streaming.md) and NVIDIA codecs for hardware paths. NVENC, NVDEC and software decode tested with generated frames on Linux. Elementary streams and synthesized timestamps only. |
+| videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No GUI event loop. Optional Linux V4L2 capture via FFmpeg is unverified on a live device. |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection | `objdetect::{qr_codes, ean13, markers}` | Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. No built-in dictionaries or ChArUco. |
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
 | dnn_objdetect, dnn_superres, text | Window detection, tiled reconstruction and text decoding | `dnn::Network::{detect, upscale, read_line}` | Caller-supplied static Gray8 patch classifiers or upsamplers. Class-wise suppression, CTC repeat/blank handling and output byte limits tested with synthetic ONNX weights. No pretrained recognition or full-scene text localization. |
@@ -79,7 +80,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | cnn_3dobj, dpm, face, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
-| cudacodec, cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+| cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
 
