@@ -1,7 +1,7 @@
 //! Timestamped frame streams, background modeling and tracking.
 #![forbid(unsafe_code)]
 pub mod tracker;
-use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
+use plimzi_core::{Image, ImageError, ImageView, ImageViewMut, PixelFormat};
 use plimzi_imgproc::match_template;
 use std::time::Duration;
 
@@ -82,23 +82,42 @@ impl Background {
         rate: f32,
         threshold: u8,
     ) -> Result<Image, ImageError> {
+        let mut out = Image::zeros(self.width, self.height, PixelFormat::Gray8)?;
+        self.apply_into(frame, rate, threshold, out.view_mut())?;
+        Ok(out)
+    }
+
+    /// Update in place, overwrite the active Gray8 mask and count foreground
+    /// pixels. Invalid arguments leave both the history and mask untouched.
+    pub fn apply_into(
+        &mut self,
+        frame: ImageView<'_>,
+        rate: f32,
+        threshold: u8,
+        mut mask: ImageViewMut<'_>,
+    ) -> Result<usize, ImageError> {
         if !(0.0..=1.0).contains(&rate) {
             return Err(ImageError::InvalidParameter);
         }
-        if (frame.width(), frame.height(), frame.format())
-            != (self.width, self.height, PixelFormat::Gray8)
-        {
-            return Err(ImageError::ShapeMismatch);
-        }
-        let mut out = Image::zeros(self.width, self.height, PixelFormat::Gray8)?;
-        for (i, (mean, dst)) in self.mean.iter_mut().zip(out.as_bytes_mut()).enumerate() {
-            let delta = f32::from(frame.row(i / self.width).unwrap()[i % self.width]) - *mean;
-            if delta.abs() > f32::from(threshold) {
-                *dst = 255;
+        for view in [frame, mask.view()] {
+            if (view.width(), view.height(), view.format())
+                != (self.width, self.height, PixelFormat::Gray8)
+            {
+                return Err(ImageError::ShapeMismatch);
             }
-            *mean += rate * delta;
         }
-        Ok(out)
+        let mut count = 0;
+        for (y, means) in self.mean.chunks_exact_mut(self.width).enumerate() {
+            let row = frame.row(y).unwrap();
+            for ((mean, &sample), dst) in means.iter_mut().zip(row).zip(mask.row_mut(y).unwrap()) {
+                let delta = f32::from(sample) - *mean;
+                let changed = delta.abs() > f32::from(threshold);
+                *dst = u8::from(changed) * 255;
+                count += usize::from(changed);
+                *mean += rate * delta;
+            }
+        }
+        Ok(count)
     }
 }
 
@@ -200,6 +219,27 @@ impl Kalman {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reuses_a_padded_mask_and_rejects_bad_updates_atomically() {
+        let initial = Image::zeros(2, 2, PixelFormat::Gray8).unwrap();
+        let mut bg = Background::new(initial.view()).unwrap();
+        let frame =
+            ImageView::from_bytes(2, 2, PixelFormat::Gray8, 3, &[20, 21, 99, 200, 0]).unwrap();
+        let mut output = [7; 6];
+        let mut run = |rate, width| {
+            let mask =
+                ImageViewMut::from_bytes(width, 2, PixelFormat::Gray8, 3, &mut output).unwrap();
+            bg.apply_into(frame, rate, 20, mask)
+        };
+        assert_eq!(run(f32::NAN, 2), Err(ImageError::InvalidParameter));
+        assert_eq!(run(1., 1), Err(ImageError::ShapeMismatch));
+        assert_eq!(run(1., 2), Ok(2));
+        assert_eq!(output, [0, 255, 7, 255, 0, 7]);
+        let mask = ImageViewMut::from_bytes(2, 2, PixelFormat::Gray8, 3, &mut output).unwrap();
+        assert_eq!(bg.apply_into(frame, 0., 20, mask), Ok(0));
+        assert_eq!(output, [0, 0, 7, 0, 0, 7]);
+    }
+
     #[test]
     fn streams_tracks_and_updates_background() {
         let t = Duration::from_millis(50);
