@@ -17,8 +17,10 @@ The [roadmap](ROADMAP.md) maps OpenCV's main and contrib modules to Rust impleme
 Enable `formats` for pure Rust PNG, JPEG, TIFF, GIF and WebP via the
 `image` crate. Decode accepts the first frame as Gray8, RGB8 or straight
 RGBA8 and applies separate input and raster byte limits. Scratch and metadata
-allocations are codec-dependent. Orientation, profiles and animation are
-not applied. JPEG drops precision and rejects alpha. GIF can quantize colors.
+allocations are codec-dependent. Use `metadata` for EXIF orientation and raw metadata, `decode16` and
+`encode16` for 16-bit PNG and TIFF, and `decode_animation` for composited GIF,
+APNG and animated WebP frames. `encode_gif` accepts RGBA8 and 10 ms delay
+increments. Still decoding retains stored orientation and color values. JPEG drops precision and rejects alpha. GIF can quantize colors.
 Use RGB or RGBA for GIF and WebP output.
 
 ```sh

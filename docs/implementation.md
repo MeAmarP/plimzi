@@ -26,7 +26,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
 - [x] Preserve 16-bit PNG and TIFF samples, channel order and alpha.
 - [x] Read orientation and embedded metadata with explicit limits.
-- [ ] Decode animated frames under a cumulative budget and verify timing on a GIF round trip.
+- [x] Decode animated frames under a cumulative budget and verify timing on a GIF round trip.
 
 ## P2 — Features and geometry
 

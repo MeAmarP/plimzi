@@ -1,12 +1,12 @@
-//! Binary Netpbm and optional pure Rust still image codecs.
+//! Binary Netpbm and optional pure Rust image codecs.
 #![forbid(unsafe_code)]
 
 #[cfg(feature = "formats")]
 mod formats;
 #[cfg(feature = "formats")]
 pub use formats::{
-    CodecError, DecodeLimits, Format, Image16, Metadata, decode, decode16, encode, encode16,
-    metadata,
+    AnimationFrame, CodecError, DecodeLimits, Format, Image16, Metadata, decode, decode_animation,
+    decode16, encode, encode_gif, encode16, metadata,
 };
 
 use std::{fmt, io::Write, str};

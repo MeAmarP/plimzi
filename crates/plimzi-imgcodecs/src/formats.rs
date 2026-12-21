@@ -210,3 +210,6 @@ mod tests {
         }
     }
 }
+
+mod animation;
+pub use animation::{AnimationFrame, decode_animation, encode_gif};
