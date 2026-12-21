@@ -71,7 +71,7 @@ feature matching and calibration.
 | videostab, superres, rapid | Stabilization, burst reconstruction and outline tracking | `video::{stabilize, super_resolution_2x, track_silhouette}` | Static-anchor translation, four registered half-pixel phases and 2D contour translation. Exact shift, ambiguity and repeated-sample tests. No full rigid pose tracker. |
 | video, bgsegm, optflow, tracking | KalmanFilter, background subtraction, optical flow | `video::{Kalman, Background, track_patch, dense_flow, tracker::Tracker}` | Independent scalar trackers and integer patch flow. Missing observation, padded motion and tie handling tested. Fixed-scale Gray8 linear KCF and rectangular-mask CSRT variants. No scale adaptation or re-detection. |
 | cudacodec | H.264 luma I/O | `video::ffmpeg::{Source, Nvenc}` with feature `ffmpeg` | [Requires FFmpeg on PATH](docs/tutorials/06-streaming.md) and NVIDIA codecs for hardware paths. NVENC, NVDEC and software decode tested with generated frames on Linux. Elementary streams and synthesized timestamps only. |
-| videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No GUI event loop. Optional Linux V4L2 capture via FFmpeg is unverified on a live device. |
+| videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` with `ffmpeg::Source::local`, playback and local_media examples | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. Trusted regular AVI, MP4/MOV, Matroska/WebM, H.264 and Y4M files via FFmpeg. Reconstructed timestamps. No GUI event loop. Optional Linux V4L2 capture via FFmpeg is unverified on a live device. |
 | dpm | Deformable part localization | `contrib::parts::locate` | Single-scale HOG root and independent one-block parts with quadratic deformation costs. Synthetic displacement tests. No pretrained weights, model import or mixtures. |
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | wechat_qrcode | Upscale and decode small QR symbols | `objdetect::small_qr_codes` with feature `qr-model` | Caller-supplied tiled ONNX upsampler followed by quircs. Generated one-pixel modules, replication weights and original coordinates tested. No WeChat detector or Caffe models. |
@@ -147,7 +147,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
   gave an Otsu cutoff of 82 and 71 eight-connected regions after opening.
   The largest region contained 125,048 pixels. This is a reproducibility
   observation for that image and decoder version.
-* Linux reference jobs use CMake, Ninja, Python 3 and a C++17 compiler.
+* Linux reference jobs use CMake, Ninja, Python 3, FFmpeg, ffprobe and a C++17 compiler.
   Check out each pinned source under `$work/opencv-$tag`,
   `$work/opencv_contrib-$tag` and `$work/opencv_extra-$tag`, then run
   `bash reference/compare.sh "$tag" "$work"`. Include the DynaFu depth directory

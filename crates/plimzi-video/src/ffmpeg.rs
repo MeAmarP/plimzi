@@ -1,5 +1,5 @@
 //! Explicit FFmpeg process adapters. Uses the executable on PATH without
-//! a shell. The caller owns the file handles. FFmpeg diagnostics go to stderr.
+//! a shell. FFmpeg diagnostics go to stderr.
 //! Use trusted streams and installations. FFmpeg maintains its own buffers.
 use crate::{Frame, FrameSink, FrameSource, y4m};
 use std::{
@@ -43,6 +43,30 @@ pub struct Source {
     ended: bool,
 }
 impl Source {
+    /// Read the first video track of a trusted regular local file. Supports
+    /// AVI, MP4/MOV, Matroska/WebM, Y4M and elementary H.264 via FFmpeg.
+    /// A file path permits seeking to container metadata at the end of a clip.
+    /// The budget covers one decoded luma plane. FFmpeg owns its scratch space.
+    pub fn local(path: impl AsRef<std::path::Path>, max_luma_bytes: usize) -> io::Result<Self> {
+        let path = path.as_ref().canonicalize()?;
+        if !path.metadata()?.is_file() || max_luma_bytes == 0 {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let mut cmd = command();
+        cmd.stdin(Stdio::null())
+            .args([
+                "-xerror",
+                "-protocol_whitelist",
+                "file",
+                "-format_whitelist",
+                "avi,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,h264,yuv4mpegpipe",
+                "-i",
+            ])
+            .arg(path)
+            .args(["-map", "0:V:0", "-vsync", "0"]);
+        Self::start(cmd, max_luma_bytes)
+    }
+
     /// Decodes an elementary H.264 stream on the CPU.
     pub fn h264(file: File, max_luma_bytes: usize) -> io::Result<Self> {
         let mut cmd = command();
@@ -202,5 +226,41 @@ mod tests {
             assert!(source.next_frame()?.is_none());
         }
         std::fs::remove_file(path)
+    }
+
+    #[test]
+    fn rejects_non_files_and_zero_budget_before_spawning() {
+        for (path, limit) in [
+            (env!("CARGO_MANIFEST_DIR"), 32),
+            (concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"), 0),
+        ] {
+            assert!(
+                matches!(Source::local(path, limit),Err(e) if e.kind()==io::ErrorKind::InvalidInput)
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "requires FFmpeg on PATH"]
+    fn local_reads_packed_luma_and_enforces_the_frame_limit() -> io::Result<()> {
+        use std::io::Write;
+        let path = std::env::temp_dir().join(format!("plimzi {} local.y4m", std::process::id()));
+        let mut file = File::create_new(&path)?;
+        file.write_all(b"YUV4MPEG2 W2 H2 F25:1 Ip C420jpeg\nFRAME\nABCDxxFRAME\nEFGHxx")?;
+        drop(file);
+        let result = (|| {
+            assert!(Source::local(&path, 3).is_err());
+            let mut src = Source::local(&path, 4)?;
+            for (i, expected) in [b"ABCD", b"EFGH"].into_iter().enumerate() {
+                let frame = src.next_frame()?.unwrap();
+                assert_eq!(frame.image.as_bytes(), expected);
+                assert_eq!(frame.timestamp, Duration::from_millis(i as u64 * 40));
+            }
+            assert!(src.next_frame()?.is_none());
+            assert!(src.next_frame()?.is_none());
+            Ok(())
+        })();
+        std::fs::remove_file(path)?;
+        result
     }
 }

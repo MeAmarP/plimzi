@@ -127,3 +127,7 @@ stats_alloc = "0.1"
 name = "verify_depth"
 path = "reference/depth.rs"
 required-features = ["geometry", "ptcloud", "formats"]
+
+[[example]]
+name = "local_media"
+required-features = ["formats", "ffmpeg"]

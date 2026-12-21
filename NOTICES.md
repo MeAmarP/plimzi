@@ -18,7 +18,7 @@ notices for every distributed artifact before release.
 
 | Material | Origin and distribution |
 | --- | --- |
-| OpenCV comparison | [Pinned source and data revisions](reference/inventory.json). The photograph `samples/data/fruits.jpg` and DynaFu depth frames from `opencv_extra/testdata/cv/rgbd/dynafu/depth` stay in external checkouts. [The comparison script](reference/compare.sh) verifies the photo hash and source revisions. |
+| OpenCV comparison | [Pinned source and data revisions](reference/inventory.json). The photograph `samples/data/fruits.jpg`, clip `samples/data/tree.avi` and DynaFu depth frames from `opencv_extra/testdata/cv/rgbd/dynafu/depth` stay in external checkouts. [The comparison script](reference/compare.sh) verifies the media hashes and source revisions. |
 | Protobuf mappings | The supported field numbers in [wire.rs](crates/plimzi-dnn/src/wire.rs) were checked against the OpenCV 5.1.0 ONNX schema. The Rust parser uses prost. |
 | ONNX and TFLite fixtures | [Edge classifier](reference/model.py) and [ReLU](reference/lite_model.py) have synthetic weights or no weights. They ship as small test files. Rebuild with Python, NumPy, ONNX, ONNX Runtime, tflite and flatbuffers. |
 | Images and animations | Local tests use generated samples. The inline APNG and animated WebP in [animation.rs](crates/plimzi-imgcodecs/src/formats/animation.rs) are synthetic Pillow 9 outputs. The fuzz seed generator uses local encoders. |

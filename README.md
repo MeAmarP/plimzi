@@ -53,6 +53,8 @@ redirected. FFmpeg can supply a video stream if installed separately.
 ffmpeg -loglevel error -i input.mp4 -pix_fmt yuv420p -f yuv4mpegpipe - | cargo run --features video --example playback
 ```
 
+Try [local file analysis](docs/tutorials/20-local-media.md) for JPEG and MP4 input with decoded frame-count checks.
+
 ## Validation
 
 Run `cargo fmt --all --check`, `cargo test --workspace` and
