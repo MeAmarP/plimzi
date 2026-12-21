@@ -77,6 +77,14 @@ fn reader(bytes: &[u8], limits: DecodeLimits) -> Result<ImageReader<Cursor<&[u8]
     let max_dim = Some(u32::try_from(limits.raster_bytes).unwrap_or(u32::MAX));
     bounds.max_image_width = max_dim;
     bounds.max_image_height = max_dim;
+    if format == ImageFormat::Gif {
+        bounds.max_alloc = Some(
+            bounds
+                .max_alloc
+                .unwrap_or(u64::MAX)
+                .min(limits.raster_bytes as u64),
+        );
+    }
     reader.limits(bounds);
     Ok(reader)
 }

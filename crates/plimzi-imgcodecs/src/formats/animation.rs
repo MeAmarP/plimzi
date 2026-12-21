@@ -47,8 +47,13 @@ pub fn decode_animation(
     let (frames, count) =
         match image::guess_format(bytes).map_err(|_| CodecError::UnsupportedFormat)? {
             ImageFormat::Gif => {
-                let decoder = GifDecoder::new(src)?;
+                let mut decoder = GifDecoder::new(src)?;
                 let n = capacity(&decoder, limits, max_frames)?;
+                // The GIF descriptor has independent dimensions. Account for
+                // the previous canvas, decoded subframe and composited output.
+                let mut bounds = image::Limits::default();
+                bounds.max_alloc = Some(decoder.total_bytes().saturating_mul(3));
+                decoder.set_limits(bounds)?;
                 (decoder.into_frames(), n)
             }
             ImageFormat::Png => {
@@ -144,6 +149,36 @@ pub fn encode_gif(frames: &[AnimationFrame]) -> Result<Vec<u8>, CodecError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn limits_gif_subframe_scratch_independently_of_output_count() {
+        let frame = AnimationFrame {
+            image: Image::zeros(4, 4, PixelFormat::Rgba8).unwrap(),
+            delay: Duration::from_millis(20),
+        };
+        let mut bytes = encode_gif(&[frame]).unwrap();
+        let limits = DecodeLimits {
+            input_bytes: bytes.len(),
+            raster_bytes: 64,
+        };
+        assert_eq!(decode_animation(&bytes, limits, 1).unwrap().len(), 1);
+        // Keep the encoded frame, reduce only the logical screen to 1x1.
+        bytes[6..10].copy_from_slice(&[1, 0, 1, 0]);
+        assert!(matches!(
+            decode_animation(&bytes, limits, 1),
+            Err(CodecError::LimitExceeded)
+        ));
+        assert!(matches!(
+            super::super::decode(
+                &bytes,
+                DecodeLimits {
+                    raster_bytes: 4,
+                    ..limits
+                }
+            ),
+            Err(CodecError::LimitExceeded)
+        ));
+    }
+
     #[test]
     fn timing_order_and_cumulative_limits() {
         let mut frames = [(40, 255), (90, 0)].map(|(ms, r)| AnimationFrame {
