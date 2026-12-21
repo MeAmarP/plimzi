@@ -29,6 +29,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [7. Choose a device](tutorials/07-cuda.md) | CUDA correctness, fallback and measured transfer costs |
 | Advanced | [8. Reconstruct a landmark](tutorials/08-reconstruction.md) | Camera conventions, parallax and reprojection error |
 | Advanced | [9. Validate an ONNX detector](tutorials/09-onnx.md) | Reference probabilities, window stride and suppression |
+| Advanced | [10. Verify a camera overlay](tutorials/10-overlays.md) | Occlusion, perspective and image differences |
 
 ## Troubleshooting
 

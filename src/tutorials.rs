@@ -25,5 +25,9 @@ pub mod cuda {}
 pub mod reconstruction {}
 
 #[cfg(feature = "dnn")]
-#[doc=include_str!("../docs/tutorials/09-onnx.md")]
+#[doc = include_str!("../docs/tutorials/09-onnx.md")]
 pub mod onnx {}
+
+#[cfg(all(feature = "geometry", feature = "ptcloud", feature = "contrib"))]
+#[doc = include_str!("../docs/tutorials/10-overlays.md")]
+pub mod overlays {}
