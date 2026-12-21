@@ -346,6 +346,7 @@ mod tests {
     }
 }
 
+mod least_squares;
 pub mod numeric;
 
 pub mod storage;

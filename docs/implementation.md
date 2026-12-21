@@ -18,7 +18,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Validate storage, strides, mutable crops and padded rows in plimzi-core.
 - [x] Test masks, addition, broadcasting, pivoted solves and FFT inversion in core ops and numeric.
 - [x] Round-trip active image rows and numeric tensors with checked shape and byte budgets in `core::storage`.
-- [ ] Test transpose, inverse and least-squares residuals including rank-deficient input.
+- [x] Test transpose, inverse and least-squares residuals including rank-deficient input in `core::least_squares`.
 - [x] Compare the grayscale, blur and nearest resize pipeline against both pinned tags with `reference/compare.sh`.
 - [x] Exercise gradients, edges, morphology, contours, components and drawing in plimzi-imgproc.
 - [ ] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.

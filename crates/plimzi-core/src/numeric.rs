@@ -1,5 +1,6 @@
 //! Row-major numeric containers. Floating-point operations use f64.
 use crate::ImageError;
+pub use crate::least_squares::LeastSquares;
 
 /// Contiguous tensor with positive extents. An empty shape represents a scalar.
 #[derive(Debug, Clone, PartialEq)]
