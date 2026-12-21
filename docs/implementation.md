@@ -32,7 +32,7 @@ test module or command. Keep follow-up work open until there is evidence.
 
 - [x] Test FAST, Shi–Tomasi, Harris, BRIEF and exact indexed matching in plimzi-features.
 - [x] Extract oriented multiscale ORB features and match rotated patches.
-- [ ] Detect Gaussian scale-space extrema and match 128-bin SIFT descriptors.
+- [x] Detect Gaussian scale-space extrema and match 128-bin SIFT descriptors.
 - [ ] Detect maximally stable extremal regions with both intensity polarities.
 - [ ] Measure repeatability, matching precision and indexed recall on a reproducible transform.
 - [x] Check planar pose, homography, triangulation and rectified stereo in plimzi-geometry.

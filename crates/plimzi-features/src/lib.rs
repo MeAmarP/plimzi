@@ -311,3 +311,6 @@ pub struct Keypoint<D> {
 
 mod orb;
 pub use orb::orb;
+
+mod sift;
+pub use sift::{SiftDescriptor, nearest_sift, sift};
