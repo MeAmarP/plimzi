@@ -66,3 +66,12 @@ jobs:
           version: '1.10'
       - run: cargo build --manifest-path ../native/Cargo.toml --locked --release
       - run: julia --project=. test/runtests.jl
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - run: bash bindings/java/test.sh
