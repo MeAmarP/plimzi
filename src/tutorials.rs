@@ -50,3 +50,19 @@ pub mod calibration {}
 #[cfg(feature = "geometry")]
 #[doc = include_str!("../docs/tutorials/15-bundle.md")]
 pub mod bundle {}
+
+#[cfg(feature = "dnn")]
+#[doc = include_str!("../docs/tutorials/16-convolution.md")]
+pub mod convolution {}
+
+#[cfg(all(feature = "video", feature = "photo"))]
+#[doc = include_str!("../docs/tutorials/17-motion.md")]
+pub mod motion {}
+
+#[cfg(all(feature = "geometry", feature = "ptcloud"))]
+#[doc = include_str!("../docs/tutorials/18-fusion.md")]
+pub mod fusion {}
+
+#[cfg(all(feature = "simd", feature = "gpu", not(target_arch = "wasm32")))]
+#[doc = include_str!("../docs/tutorials/19-backends.md")]
+pub mod backends {}

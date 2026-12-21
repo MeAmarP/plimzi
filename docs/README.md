@@ -35,6 +35,10 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [13. Measure a feature match](tutorials/13-matching.md) | ORB, SIFT and known translation |
 | Advanced | [14. Calibrate and rectify](tutorials/14-calibration.md) | Camera fitting, stereo alignment and depth |
 | Advanced | [15. Refine a reconstruction](tutorials/15-bundle.md) | Anchors, pose updates and reprojection error |
+| Intermediate | [16. Run a convolution](tutorials/16-convolution.md) | Padded rows, NCHW layout and probability checks |
+| Intermediate | [17. Track and stitch](tutorials/17-motion.md) | Motion direction, registration and seams |
+| Advanced | [18. Fuse depth frames](tutorials/18-fusion.md) | RGB-D tracks, ICP and voxel colors |
+| Advanced | [19. Compare backends](tutorials/19-backends.md) | SIMD, GPU selection and transfer costs |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md), [Objective-C](../bindings/objc/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 
