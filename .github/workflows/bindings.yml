@@ -41,3 +41,16 @@ jobs:
           cargo build --locked --target wasm32-unknown-unknown --release
           wasm-bindgen --target nodejs --out-dir pkg target/wasm32-unknown-unknown/release/plimzi_js.wasm
           node test.js
+  native:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/native
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked --release
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror test.c -Ltarget/release -lplimzi_native -o target/test
+          LD_LIBRARY_PATH=target/release target/test
