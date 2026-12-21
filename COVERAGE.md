@@ -42,6 +42,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | imgproc | threshold, calcHist, morphologyEx, connectedComponentsWithStats, findContours | `threshold`, `threshold_into`, `otsu_threshold`, `histogram`, `erode_3x3`, `dilate_3x3`, `connected_components`, `contours` in imgproc | Gray8. Four/eight connectivity and closed pixel-edge loops. Holes and diagonal contacts tested. No contour hierarchy. |
 | imgproc | Sobel, Canny, matchTemplate, remap, warpPerspective, line, putText | `imgproc::{sobel, canny, match_template, remap_nearest, warp_perspective, line, bitmap_text}` | Signed derivatives, L1 hysteresis, minimum SSD location, inverse nearest maps and caller-supplied bitmap glyphs. Step and translation tests. |
 | imgcodecs | imdecode, imencode | `imgcodecs::{decode_netpbm, encode_netpbm}` and `formats` feature for `decode`, `encode` | Binary P5/P6, PNG, JPEG, GIF, TIFF and WebP. First image only. Tests cover padded RGBA, lossy tolerance, byte limits and truncation. |
+| line_descriptor | Binary line matching | `features::{line_descriptor, nearest}` | Gray8 normal samples on supplied segments, reversal-invariant endpoint order. Tested with translation and padding. Custom sampling pattern. |
 | features, features2d, xfeatures2d, flann | FAST, goodFeaturesToTrack, cornerHarris, BRIEF, BFMatcher, indexed search | `features::{Detector, brief, nearest, Index}` | Gray8 FAST-9, Shi–Tomasi, Harris, custom BRIEF sampling and exact BK-tree Hamming search. Translated square and brute-force comparisons. No descriptor interchange, ORB, SIFT or MSER. |
 | mcc | Color correction | `contrib::ColorCorrection` | RGB affine fit from paired chart samples. Held-out colors, alpha and degenerate charts tested. No automatic chart localization. |
 | ccalib, sfm | Omnidirectional projection and multi-view triangulation | `geometry::{OmniCamera, Observation, reconstruct}` | Fixed mirror parameter calibration and known-pose least squares. Synthetic ray inversion, reprojection error and degeneracy tests. No pose discovery or bundle adjustment. |
@@ -73,7 +74,6 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
-| line_descriptor | Line matching |
 | cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
