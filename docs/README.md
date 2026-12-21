@@ -30,6 +30,8 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [8. Reconstruct a landmark](tutorials/08-reconstruction.md) | Camera conventions, parallax and reprojection error |
 | Advanced | [9. Validate an ONNX detector](tutorials/09-onnx.md) | Reference probabilities, window stride and suppression |
 | Advanced | [10. Verify a camera overlay](tutorials/10-overlays.md) | Occlusion, perspective and image differences |
+| Intermediate | [11. Store and resample a crop](tutorials/11-sampling.md) | Byte limits, inverse coordinates and half-pixel shifts |
+| Intermediate | [12. Preserve precision and timing](tutorials/12-precision.md) | 16-bit images, metadata and animation budgets |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md), [Objective-C](../bindings/objc/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 

@@ -31,3 +31,10 @@ pub mod onnx {}
 #[cfg(all(feature = "geometry", feature = "ptcloud", feature = "contrib"))]
 #[doc = include_str!("../docs/tutorials/10-overlays.md")]
 pub mod overlays {}
+
+#[doc = include_str!("../docs/tutorials/11-sampling.md")]
+pub mod sampling {}
+
+#[cfg(feature = "formats")]
+#[doc = include_str!("../docs/tutorials/12-precision.md")]
+pub mod precision {}
