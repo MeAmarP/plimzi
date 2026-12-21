@@ -241,3 +241,5 @@ pub mod inspect;
 
 #[cfg(feature = "fonts")]
 pub mod fonts;
+
+pub mod parts;

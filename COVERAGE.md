@@ -52,6 +52,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | video, bgsegm, optflow, tracking | KalmanFilter, background subtraction, optical flow | `video::{Kalman, Background, track_patch, dense_flow}` | Independent scalar trackers and integer patch flow. Missing observation, padded motion and tie handling tested. No KCF or CSRT. |
 | cudacodec | H.264 luma I/O | `video::ffmpeg::{Source, Nvenc}` with feature `ffmpeg` | [Requires FFmpeg on PATH](docs/tutorials/06-streaming.md) and NVIDIA codecs for hardware paths. NVENC, NVDEC and software decode tested with generated frames on Linux. Elementary streams and synthesized timestamps only. |
 | videoio, highgui | VideoCapture, VideoWriter, imshow | `video::{FrameSource, FrameSink, NetpbmSequence, y4m}` and playback example | In-memory timestamped PNM, progressive Y4M luma and terminal preview. Truncated chroma and fractional frame rates tested. No GUI event loop. Optional Linux V4L2 capture via FFmpeg is unverified on a live device. |
+| dpm | Deformable part localization | `contrib::parts::locate` | Single-scale HOG root and independent one-block parts with quadratic deformation costs. Synthetic displacement tests. No pretrained weights, model import or mixtures. |
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection | `objdetect::{qr_codes, ean13, markers}` | Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. No built-in dictionaries or ChArUco. |
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
@@ -84,7 +85,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | java, objc, julia, matlab | Language bindings and packaging |
-| cnn_3dobj, dpm, wechat_qrcode | Model runners and assets specific to those workflows |
+| cnn_3dobj, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
