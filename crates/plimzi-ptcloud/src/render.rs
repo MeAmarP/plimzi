@@ -3,6 +3,16 @@ use super::{Point, finite};
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 use plimzi_geometry::{Camera, Pose};
 
+/// A camera-facing Gaussian with a world-space standard deviation.
+#[derive(Clone, Copy, Debug)]
+pub struct Splat {
+    pub center: Point,
+    pub rgb: [u8; 3],
+    pub sigma: f64,
+    /// Peak opacity in the inclusive range zero to one.
+    pub opacity: f64,
+}
+
 /// An RGB overlay with a shared camera-space depth buffer. Earlier samples
 /// win ties. Supply a world-to-camera pose for each object.
 pub struct Scene {
@@ -70,6 +80,64 @@ impl Scene {
         }
     }
 
+    /// Composite one batch of Gaussian splats after all opaque geometry.
+    /// Sort back to front, truncate at three standard deviations and blend
+    /// in RGB byte space. The opaque depth buffer occludes splats and stays
+    /// unchanged. Submit all translucent points together for correct ordering.
+    pub fn splats(&mut self, pose: Pose, points: &[Splat]) -> Result<(), ImageError> {
+        if !pose.is_rigid() {
+            return Err(ImageError::InvalidParameter);
+        }
+        let mut projected = Vec::new();
+        projected
+            .try_reserve_exact(points.len())
+            .map_err(|_| ImageError::AllocationFailed)?;
+        for p in points {
+            if !finite(p.center)
+                || !p.sigma.is_finite()
+                || p.sigma <= 0.
+                || !(0.0..=1.).contains(&p.opacity)
+            {
+                return Err(ImageError::InvalidParameter);
+            }
+            let q = pose.transform(p.center);
+            let Some(center) = self.camera.project(q) else {
+                continue;
+            };
+            let scale = p.sigma / q[2];
+            let radii = [self.camera.fx * scale, self.camera.fy * scale];
+            if radii.iter().any(|&r| r <= 0. || !(3. * r).is_finite()) {
+                return Err(ImageError::InvalidParameter);
+            }
+            projected.push((q[2], center, radii, p));
+        }
+        projected.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let (w, h) = (self.image().width(), self.image().height());
+        for (z, [u, v], [sx, sy], p) in projected {
+            let bounds = |c: f64, s: f64, size: usize| {
+                let start = (c - 3. * s).ceil() as usize;
+                let end = ((c + 3. * s).floor() + 1.) as usize;
+                start..end.min(size)
+            };
+            for y in bounds(v, sy, h) {
+                for x in bounds(u, sx, w) {
+                    let i = y * w + x;
+                    let r2 = ((x as f64 - u) / sx).powi(2) + ((y as f64 - v) / sy).powi(2);
+                    if z >= self.depth[i] || r2 > 9. {
+                        continue;
+                    }
+                    let alpha = p.opacity * (-0.5 * r2).exp();
+                    let pixel = &mut self.color.as_bytes_mut()[3 * i..3 * i + 3];
+                    for (dst, src) in pixel.iter_mut().zip(p.rgb) {
+                        *dst =
+                            ((1. - alpha) * f64::from(*dst) + alpha * f64::from(src)).round() as u8;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Draw a two-sided flat-color triangle with perspective-correct depth.
     /// Skip degenerate triangles and triangles with any vertex on or behind
     /// the camera. Clip the raster bounds to the viewport.
@@ -122,6 +190,40 @@ mod tests {
         rotation: [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]],
         translation: [0.; 3],
     };
+
+    #[test]
+    fn splats_blend_back_to_front_and_respect_opaque_depth() {
+        let bg = Image::zeros(4, 1, PixelFormat::Rgb8).unwrap();
+        let near = Splat {
+            center: [0., 0., 1.],
+            rgb: [200, 0, 0],
+            opacity: 0.5,
+            sigma: 1.,
+        };
+        let far = Splat {
+            center: [0., 0., 2.],
+            rgb: [0, 0, 200],
+            sigma: 2.,
+            ..near
+        };
+        for batch in [[near, far], [far, near]] {
+            let mut scene = Scene::new(CAMERA, bg.view()).unwrap();
+            scene.points(POSE, &[([0.5, 0., 0.5], [9; 3])]);
+            assert!(
+                scene
+                    .splats(POSE, &[near, Splat { sigma: 0., ..far }])
+                    .is_err()
+            );
+            assert_eq!(scene.image().row(0).unwrap()[0], 0);
+            scene.splats(POSE, &batch).unwrap();
+            assert_eq!(
+                scene.image().row(0).unwrap(),
+                &[100, 0, 50, 9, 9, 9, 14, 0, 13, 1, 0, 1]
+            );
+            assert!(scene.depth()[0].is_infinite());
+            assert_eq!(scene.depth()[1], 0.5);
+        }
+    }
 
     #[test]
     fn overlays_padded_background_and_keeps_closest_positive_depth() {

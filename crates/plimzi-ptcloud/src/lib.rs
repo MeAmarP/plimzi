@@ -206,4 +206,4 @@ mod tests {
 }
 
 mod render;
-pub use render::Scene;
+pub use render::{Scene, Splat};

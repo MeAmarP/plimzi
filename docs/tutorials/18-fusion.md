@@ -9,7 +9,7 @@ The two RGB samples below represent the same point in different views.
 use plimzi::{
     core::{Image, PixelFormat},
     geometry::{Camera, Pose},
-    ptcloud::{VoxelMap, registration::{Track, icp, odometry}},
+    ptcloud::{Scene, Splat, VoxelMap, registration::{Track, icp, odometry}},
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -36,6 +36,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     map.integrate(camera, first, rgb.view(), &[2., 0.])?;
     map.integrate(camera, fit.pose, rgb.view(), &[0., 2.])?;
     assert_eq!(map.samples().collect::<Vec<_>>(), [([0., 0., 2.], [50, 0, 50], 2)]);
+    let splats: Vec<_> = map.samples().map(|(center, rgb, _)| Splat {
+        center, rgb, sigma: 0.5, opacity: 1.,
+    }).collect();
+    let background = Image::zeros(2, 1, PixelFormat::Rgb8)?;
+    let mut scene = Scene::new(camera, background.view())?;
+    scene.splats(first, &splats)?;
+    assert_eq!(&scene.image().row(0).unwrap()[..3], &[50, 0, 50]);
     Ok(())
 }
 ```
@@ -45,6 +52,10 @@ ICP estimates correspondences by proximity and needs a good starting
 pose. Both return transforms into camera space. The map inverts the pose
 before grouping samples by world coordinates. Zero depth means missing
 data. A voxel stores the mean position, color and observation count.
+
+The renderer places a Gaussian at each voxel centroid. At full opacity
+the center pixel takes the fused color. Set opacity to 0.5 to blend the
+color halfway toward the black background. Draw opaque geometry first.
 
 Try a distance gate of 0.1. The initial error is 0.2, so no pairs qualify.
 For larger clouds downsample first with `voxel_filter`. Each iteration
