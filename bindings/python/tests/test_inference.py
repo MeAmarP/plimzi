@@ -1,0 +1,34 @@
+from importlib.util import find_spec
+from pathlib import Path
+import unittest
+
+HERE = Path(__file__).resolve().parent
+
+
+class Inference(unittest.TestCase):
+    @unittest.skipUnless(find_spec("onnxruntime"), "install onnx extra")
+    def test_onnx_edge_model(self):
+        import numpy as np
+        from plimzi.inference import Onnx
+
+        path = HERE.parents[2] / "crates/plimzi-dnn/tests/data/edges.onnx"
+        session = Onnx(path.read_bytes())
+        x = np.array([0, 1, 0, 2, 1, 1, 1, 0], np.float32).reshape(1, 1, 2, 4)
+        np.testing.assert_allclose(session.run(x), [[0.43782347, 0.5621765]], atol=1e-6)
+        with self.assertRaises(ValueError):
+            session.run(x.reshape(2, 4))
+
+    @unittest.skipUnless(find_spec("ai_edge_litert"), "install lite extra")
+    def test_lite_relu_and_reuse(self):
+        import numpy as np
+        from plimzi.inference import Lite
+
+        session = Lite((HERE / "relu.tflite").read_bytes())
+        x = np.array([[-2.0, 3.0]], np.float32)
+        first = session.run(x)
+        np.testing.assert_array_equal(session.run(-x), [[2.0, 0.0]])
+        np.testing.assert_array_equal(first, [[0.0, 3.0]])
+        with self.assertRaises(ValueError):
+            session.run(x.astype(np.float64))
+        with self.assertRaises(ValueError):
+            session.run(x * np.nan)

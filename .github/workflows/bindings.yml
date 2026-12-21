@@ -19,7 +19,7 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate
           python -m pip install 'maturin>=1.8,<2'
-          maturin develop --locked --extras hdf
+          maturin develop --locked --extras hdf,onnx,lite
           python -m unittest discover -s tests
   javascript:
     runs-on: ubuntu-latest

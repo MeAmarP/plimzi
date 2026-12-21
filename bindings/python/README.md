@@ -39,3 +39,26 @@ with TemporaryDirectory() as folder:
 ```
 
 Files contain a single uint8 dataset named `image` with shape (height, width) or (height, width, 3) for `rgb=True`. Existing files are protected. Try reducing the limit to 2. The reader checks the uncompressed pixel count before loading the dataset. Use trusted files. The byte limit excludes HDF5 metadata, decompression buffers and additional copies.
+
+## Run a trusted model
+
+From `bindings/python`, install either extra or both with
+`maturin develop --locked --extras onnx,lite`. Each CPU runner accepts
+one static float32 input and returns one finite float32 output. Keep the
+session around for repeated calls. The external runtimes have their own
+memory and operator support, outside the native Rust loader's limits.
+
+```python
+from pathlib import Path
+import numpy as np
+from plimzi.inference import Lite, Onnx
+
+relu = Lite(Path("tests/relu.tflite").read_bytes())
+assert relu.run(np.array([[-2, 3]], np.float32)).tolist() == [[0, 3]]
+edges = Onnx(Path("../../crates/plimzi-dnn/tests/data/edges.onnx").read_bytes())
+x = np.array([0, 1, 0, 2, 1, 1, 1, 0], np.float32).reshape(1, 1, 2, 4)
+np.testing.assert_allclose(edges.run(x), [[0.43782347, 0.5621765]], atol=1e-6)
+```
+
+The synthetic fixtures come from `reference/lite_model.py` and
+`reference/model.py`. The fixture generators are only needed to rebuild them.

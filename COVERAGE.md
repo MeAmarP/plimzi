@@ -69,7 +69,7 @@ feature matching and calibration.
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | wechat_qrcode | Upscale and decode small QR symbols | `objdetect::small_qr_codes` with feature `qr-model` | Caller-supplied tiled ONNX upsampler followed by quircs. Generated one-pixel modules, replication weights and original coordinates tested. No WeChat detector or Caffe models. |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection | `objdetect::{qr_codes, ean13, markers}` | Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. No built-in dictionaries or ChArUco. |
-| cnn_3dobj | Object class and orientation retrieval | `dnn::{PoseIndex, ObjectView}` | Nearest labeled view in normalized ONNX embedding space. Tested with synthetic crops and quaternions. Discrete orientations only. No Caffe, convolution, training or pretrained assets. |
+| cnn_3dobj | Object class and orientation retrieval | `dnn::{PoseIndex, ObjectView}` | Nearest labeled view in normalized ONNX embedding space. Tested with synthetic crops and quaternions. Discrete orientations only. No Caffe, training or pretrained assets. |
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
 | dnn_objdetect, dnn_superres, text | Window detection, tiled reconstruction and text decoding | `dnn::Network::{detect, upscale, read_line}` | Caller-supplied static Gray8 patch classifiers or upsamplers. Class-wise suppression, CTC repeat/blank handling and output byte limits tested with synthetic ONNX weights. No pretrained recognition or full-scene text localization. |
 | photo, stitching, reg | denoising, inpaint, exposure fusion, tone mapping, panorama registration | `photo::{median, inpaint, fuse, tonemap, stitching}` | Impulse restoration, nearest-seed fill, triangular exposure weighting, global luminance curve and integer translation. Exact reconstruction of overlapping crops. No general panorama optimizer. |
@@ -126,6 +126,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
   auto padding, branching and quantized models are unsupported.
   The `blob` helper returns NCHW. Check `Network::input_shape` before passing
   its contiguous samples to `run`. The patch-based vision adapters expect Gray8.
+* Optional [Python CPU runners](bindings/python/README.md#run-a-trusted-model) use ONNX Runtime and LiteRT for trusted static float32 models.
 * `formats` uses the pure Rust codecs in `image`. `objdetect` uses `quircs`
   for QR recognition and `qrcode` as a development-only fixture generator.
   `dnn` uses `prost` with field numbers checked against the pinned

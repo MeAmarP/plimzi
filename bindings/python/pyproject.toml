@@ -13,3 +13,5 @@ module-name = "plimzi._native"
 
 [project.optional-dependencies]
 hdf = ["h5py>=3.8,<4", "numpy>=1.23"]
+onnx = ["onnxruntime>=1.20,<2", "numpy>=1.23"]
+lite = ["ai-edge-litert>=2,<3", "numpy>=1.23"]

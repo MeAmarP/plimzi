@@ -45,7 +45,7 @@ test module or command. Keep follow-up work open until there is evidence.
 
 ## Later work and release gates
 
-- [ ] P3 — Extend ONNX operators and model fixtures. Evaluate ONNX Runtime and TFLite separately.
+- [x] P3 — Run the native convolution fixture and [Python ONNX Runtime and LiteRT tests](../bindings/python/tests/test_inference.py).
 - [ ] P4 — Add KCF/CSRT, live camera tests, panorama seams, ICP, odometry and RGB-D fusion.
 - [ ] P5 — Measure SIMD and portable GPU paths, including allocations and transfer costs.
 - [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
