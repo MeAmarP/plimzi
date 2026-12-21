@@ -24,8 +24,8 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
 - [x] Check bilinear resampling, affine and perspective maps at fractional coordinates.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
-- [ ] Preserve 16-bit PNG and TIFF samples, channel order and alpha.
-- [ ] Read orientation and embedded metadata with explicit limits.
+- [x] Preserve 16-bit PNG and TIFF samples, channel order and alpha.
+- [x] Read orientation and embedded metadata with explicit limits.
 - [ ] Decode animated frames under a cumulative budget and verify timing on a GIF round trip.
 
 ## P2 — Features and geometry

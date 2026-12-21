@@ -57,9 +57,7 @@ impl From<image::ImageError> for CodecError {
     }
 }
 
-/// Detects PNG, JPEG, TIFF, GIF or WebP and decodes the first image in stored
-/// orientation. Retains 8-bit gray, RGB and RGBA pixels without color management.
-pub fn decode(bytes: &[u8], limits: DecodeLimits) -> Result<Image, CodecError> {
+fn reader(bytes: &[u8], limits: DecodeLimits) -> Result<ImageReader<Cursor<&[u8]>>, CodecError> {
     if bytes.len() > limits.input_bytes || limits.raster_bytes == 0 {
         return Err(CodecError::LimitExceeded);
     }
@@ -80,7 +78,24 @@ pub fn decode(bytes: &[u8], limits: DecodeLimits) -> Result<Image, CodecError> {
     bounds.max_image_width = max_dim;
     bounds.max_image_height = max_dim;
     reader.limits(bounds);
-    let decoder = reader.into_decoder()?;
+    Ok(reader)
+}
+
+fn check_bytes(decoder: &impl ImageDecoder, limits: DecodeLimits) -> Result<(), CodecError> {
+    if decoder.total_bytes() > limits.raster_bytes as u64 {
+        return Err(CodecError::LimitExceeded);
+    }
+    Ok(())
+}
+
+mod precision;
+pub use precision::{Image16, Metadata, decode16, encode16, metadata};
+
+/// Detects PNG, JPEG, TIFF, GIF or WebP and decodes the first image in stored
+/// orientation. Retains 8-bit gray, RGB and RGBA pixels without color management.
+pub fn decode(bytes: &[u8], limits: DecodeLimits) -> Result<Image, CodecError> {
+    let decoder = reader(bytes, limits)?.into_decoder()?;
+    check_bytes(&decoder, limits)?;
     let format = match decoder.color_type() {
         ColorType::L8 => PixelFormat::Gray8,
         ColorType::Rgb8 => PixelFormat::Rgb8,
@@ -88,9 +103,6 @@ pub fn decode(bytes: &[u8], limits: DecodeLimits) -> Result<Image, CodecError> {
         _ => return Err(CodecError::UnsupportedFormat),
     };
     let (w, h) = decoder.dimensions();
-    if decoder.total_bytes() > limits.raster_bytes as u64 {
-        return Err(CodecError::LimitExceeded);
-    }
     let mut image = Image::zeros(w as usize, h as usize, format).map_err(CodecError::Layout)?;
     decoder.read_image(image.as_bytes_mut())?;
     Ok(image)

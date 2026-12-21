@@ -4,7 +4,10 @@
 #[cfg(feature = "formats")]
 mod formats;
 #[cfg(feature = "formats")]
-pub use formats::{CodecError, DecodeLimits, Format, decode, encode};
+pub use formats::{
+    CodecError, DecodeLimits, Format, Image16, Metadata, decode, decode16, encode, encode16,
+    metadata,
+};
 
 use std::{fmt, io::Write, str};
 
