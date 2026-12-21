@@ -15,3 +15,8 @@ plimzi-imgproc.workspace = true
 
 [target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
 cudarc = { version = "=0.17.8", optional = true, default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-12080"] }
+
+[dev-dependencies]
+plimzi-features.workspace = true
+plimzi-video.workspace = true
+plimzi-geometry.workspace = true

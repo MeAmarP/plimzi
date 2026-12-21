@@ -269,7 +269,10 @@ version = "0.1.0"
 dependencies = [
  "cudarc",
  "plimzi-core",
+ "plimzi-features",
+ "plimzi-geometry",
  "plimzi-imgproc",
+ "plimzi-video",
 ]
 
 [[package]]

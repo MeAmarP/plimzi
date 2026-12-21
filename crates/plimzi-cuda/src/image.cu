@@ -30,5 +30,11 @@ extern "C" __global__ void image_kernel(
         dst[i] = min(255, a[i] + b[i]);
     } else if (op == 4) {
         dst[i] = a[i] > parameter ? 255 : 0;
+    } else if (op == 5) {
+        dst[i] = abs(a[i]-b[i]) > parameter ? 255 : 0;
+    } else if (op == 6) {
+        dst[i] = peak(a,w,h,i%w,i/w,parameter);
+    } else if (op == 7 || op == 8) {
+        dst[i] = matching(a,b,w,h,i%w,i/w,parameter,op == 7);
     }
 }

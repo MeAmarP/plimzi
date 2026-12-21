@@ -14,7 +14,7 @@ cargo add plimzi --path ../plimzi
 
 This assumes your checkout is named `plimzi`. Adjust the path if you cloned it elsewhere. Plimzi is unpublished, so keep the path dependency. You can run the first lessons without a camera, external files, OpenCV or a GPU.
 
-For each lesson, replace the contents of **plimzi-lab/src/main.rs** with its Rust block. Run `cargo run` in the lab. Optional lessons show a `cargo add` command that enables the features they use. Running that command again can add more features to the same dependency.
+For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rust block at a time. Run `cargo run` in the lab. Optional lessons show a `cargo add` command that enables the features they use. Running that command again can add more features to the same dependency.
 
 ## Choose a lesson
 

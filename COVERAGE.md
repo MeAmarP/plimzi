@@ -64,6 +64,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
 | structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
+| cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
@@ -77,7 +78,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | cnn_3dobj, dnn_objdetect, dnn_superres, dpm, face, text, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
-| cudabgsegm, cudacodec, cudafeatures2d, cudalegacy, cudaobjdetect, cudaoptflow, cudastereo, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+| cudacodec, cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
 

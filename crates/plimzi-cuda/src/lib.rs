@@ -23,9 +23,50 @@ pub struct Cuda {
 pub enum Operation<'a> {
     Grayscale,
     BoxBlur,
-    Resize { width: usize, height: usize },
+    Resize {
+        width: usize,
+        height: usize,
+    },
     Add(ImageView<'a>),
     Threshold(u8),
+    /// Gray8 absolute difference from a frozen background, strictly above cutoff.
+    Foreground {
+        background: ImageView<'a>,
+        cutoff: u8,
+    },
+    /// Gray8 FAST-9 scores after 3×3 nonmaximum suppression.
+    Fast9(u8),
+    /// Gray8 rectified 3×3 SAD, disparities 0..=254. Border sentinel 255.
+    Stereo {
+        right: ImageView<'a>,
+        maximum: u8,
+    },
+    /// 3×3 SAD flow on Gray8 with search <= 7. Unpack with [decode_flow].
+    Flow {
+        next: ImageView<'a>,
+        search: u8,
+    },
+}
+
+impl<'a> Operation<'a> {
+    fn second(self) -> Option<ImageView<'a>> {
+        match self {
+            Self::Add(rhs)
+            | Self::Foreground {
+                background: rhs, ..
+            }
+            | Self::Stereo { right: rhs, .. }
+            | Self::Flow { next: rhs, .. } => Some(rhs),
+            _ => None,
+        }
+    }
+}
+
+/// Unpacks (dx,dy) in pixels. Each nibble stores a displacement plus seven.
+/// A nibble of 15 indicates an incomplete window.
+pub fn decode_flow(byte: u8) -> Option<(i8, i8)> {
+    let (x, y) = (byte & 15, byte >> 4);
+    (x != 15 && y != 15).then_some((x as i8 - 7, y as i8 - 7))
 }
 
 fn device_error(e: impl std::fmt::Display) -> BackendError {
@@ -50,21 +91,42 @@ struct Plan {
 fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendError> {
     let (w, h, f) = (input.width(), input.height(), input.format());
     let bytes = Image::byte_len(w, h, f)?;
+    if let Some(rhs) = operation.second() {
+        if (rhs.width(), rhs.height(), rhs.format()) != (w, h, f) {
+            return Err(ImageError::ShapeMismatch.into());
+        }
+    }
+    if f != PixelFormat::Gray8
+        && matches!(
+            operation,
+            Operation::Fast9(_)
+                | Operation::Foreground { .. }
+                | Operation::Stereo { .. }
+                | Operation::Flow { .. }
+                | Operation::Threshold(_)
+        )
+    {
+        return Err(ImageError::UnsupportedFormat.into());
+    }
     let (width, height, format, op, parameter) = match operation {
         Operation::Grayscale => (w, h, PixelFormat::Gray8, 0, 0),
         Operation::BoxBlur => (w, h, f, 1, 0),
         Operation::Resize { width, height } => (width, height, f, 2, 0),
-        Operation::Add(rhs) => {
-            if (rhs.width(), rhs.height(), rhs.format()) != (w, h, f) {
-                return Err(ImageError::ShapeMismatch.into());
+        Operation::Add(_) => (w, h, f, 3, 0),
+        Operation::Threshold(cutoff) => (w, h, f, 4, u32::from(cutoff)),
+        Operation::Foreground { cutoff, .. } => (w, h, f, 5, u32::from(cutoff)),
+        Operation::Fast9(t) => (w, h, f, 6, u32::from(t)),
+        Operation::Stereo { maximum, .. } => {
+            if w < 3 || h < 3 || maximum == 255 || usize::from(maximum) >= w {
+                return Err(ImageError::InvalidParameter.into());
             }
-            (w, h, f, 3, 0)
+            (w, h, f, 7, u32::from(maximum))
         }
-        Operation::Threshold(cutoff) => {
-            if f != PixelFormat::Gray8 {
-                return Err(ImageError::UnsupportedFormat.into());
+        Operation::Flow { search, .. } => {
+            if w < 3 || h < 3 || search > 7 || usize::from(search) >= w.max(h) {
+                return Err(ImageError::InvalidParameter.into());
             }
-            (w, h, f, 4, u32::from(cutoff))
+            (w, h, f, 8, u32::from(search))
         }
     };
     let download_bytes = Image::byte_len(width, height, format)?;
@@ -72,7 +134,7 @@ fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendE
     if bytes.max(download_bytes) > i32::MAX as usize {
         return Err(BackendError::Unsupported);
     }
-    let upload_bytes = if matches!(operation, Operation::Add(_)) {
+    let upload_bytes = if operation.second().is_some() {
         2 * bytes
     } else {
         bytes
@@ -104,7 +166,12 @@ impl Cuda {
         }
         let context = CudaContext::new(ordinal).map_err(device_error)?;
         let name = context.name().map_err(device_error)?;
-        let ptx = nvrtc::compile_ptx(include_str!("image.cu")).map_err(device_error)?;
+        let ptx = nvrtc::compile_ptx(concat!(
+            include_str!("motion.cuh"),
+            "\n",
+            include_str!("image.cu")
+        ))
+        .map_err(device_error)?;
         let module = context.load_module(ptx).map_err(device_error)?;
         let kernel = module.load_function("image_kernel").map_err(device_error)?;
         Ok(Self {
@@ -132,10 +199,7 @@ impl Cuda {
         let mut result = Image::zeros(p.width, p.height, p.format)?;
         let stream = self.context.default_stream();
         let first = packed(input)?;
-        let second = match operation {
-            Operation::Add(view) => Some(packed(view)?),
-            _ => None,
-        };
+        let second = operation.second().map(packed).transpose()?;
         let a = stream.memcpy_stod(first.as_bytes()).map_err(device_error)?;
         let b = second
             .as_ref()
@@ -264,6 +328,89 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn rejects_out_of_range_flow_search_before_launch() {
+    let input = ImageView::from_bytes(9, 3, PixelFormat::Gray8, 9, &[0; 27]).unwrap();
+    assert!(
+        plan(
+            input,
+            Operation::Flow {
+                next: input,
+                search: 8
+            }
+        )
+        .is_err()
+    );
+    assert_eq!(decode_flow(255), None);
+    assert_eq!(decode_flow(0x77), Some((0, 0)));
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU, CUDA driver and NVRTC 12.8"]
+fn compares_motion_and_corners_to_cpu() {
+    let gpu = Cuda::new(0).unwrap();
+    let pixels: Vec<_> = (0..41 * 32)
+        .map(|i| ((19 * i * i + 91 * i + 37) % 251) as u8)
+        .collect();
+    let a = ImageView::from_bytes(36, 32, PixelFormat::Gray8, 41, &pixels).unwrap();
+    let b = ImageView::from_bytes(36, 32, PixelFormat::Gray8, 41, &pixels[2..]).unwrap();
+    let mask = gpu
+        .run(
+            a,
+            Operation::Foreground {
+                background: b,
+                cutoff: 22,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        mask,
+        plimzi_video::Background::new(b)
+            .unwrap()
+            .apply(a, 0., 22)
+            .unwrap()
+    );
+    let scores = gpu.run(a, Operation::Fast9(10)).unwrap();
+    let mut reference = Image::zeros(36, 32, PixelFormat::Gray8).unwrap();
+    let corners = plimzi_features::Detector::Fast9 { threshold: 10 }
+        .detect(a, 0., usize::MAX)
+        .unwrap();
+    assert!(!corners.is_empty());
+    for p in corners {
+        reference.as_bytes_mut()[p.y * 36 + p.x] = p.score as u8;
+    }
+    assert_eq!(scores, reference);
+    for second in [a, b] {
+        let stereo = gpu
+            .run(
+                a,
+                Operation::Stereo {
+                    right: second,
+                    maximum: 10,
+                },
+            )
+            .unwrap();
+        let flow = gpu
+            .run(
+                a,
+                Operation::Flow {
+                    next: second,
+                    search: 3,
+                },
+            )
+            .unwrap();
+        let expected = plimzi_geometry::stereo(a, second, 10, 1).unwrap();
+        let shifts = plimzi_video::dense_flow(a, second, 1, 3).unwrap();
+        for (i, (&byte, &pair)) in stereo.as_bytes().iter().zip(flow.as_bytes()).enumerate() {
+            assert_eq!(byte, expected[i].unwrap_or(255) as u8);
+            assert_eq!(
+                decode_flow(pair),
+                shifts[i].map(|v| (v.dx as i8, v.dy as i8))
+            );
         }
     }
 }
