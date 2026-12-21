@@ -49,6 +49,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+fonts = ["contrib", "plimzi-contrib/fonts"]
 ffmpeg = ["video", "plimzi-video/ffmpeg"]
 cuda = ["dep:plimzi-cuda", "plimzi-cuda/cuda"]
 parallel = ["plimzi-imgproc/parallel"]

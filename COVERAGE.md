@@ -66,6 +66,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | alphamat, bioinspired, fuzzy, saliency | Alpha matting, retinal processing, fuzzy smoothing, visual saliency | `contrib::imaging::{matte, Retina, fuzzy_smooth, saliency}` | Gray8 weighted trimap diffusion, center-surround and temporal adaptation, triangular membership, normalized contrast. Synthetic edge, uniform image and adaptation tests. |
 | shape, xobjdetect | Hausdorff distance, HOG | `contrib::{hausdorff, hog}` | Finite point sets and nine-bin Gray8 gradient features. No trained detector. |
 | structured_light, phase_unwrapping, signal | Gray code, phase and Fourier transforms | `contrib::{gray_coordinate, unwrap_phase}`, `core::numeric::fft` | Per-pixel Gray code, one-dimensional phase lines and complex f64 FFT. Low contrast, wrap and inverse tests. |
+| freetype | Antialiased labels | `contrib::fonts::label` with feature `fonts` | Gray8 baseline placement, pair kerning and boundary clipping via optional `ab_glyph`. Supply trusted outline font bytes. No complex text shaping or FreeType ABI. |
 | cvv | Inspect intermediate images | `contrib::inspect::compare` | Headless Gray8, RGB8 and RGBA8 difference map, peak location and changed-pixel count. Tested with padding, alpha and ties. No interactive debugger. |
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
 | cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
@@ -81,7 +82,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
 | cnn_3dobj, dpm, face, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
-| freetype, hdf | Font and storage adapters |
+| hdf | Storage adapter |
 | cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures
@@ -101,6 +102,9 @@ These are open work items. No exclusion, ownership or hardware support is implie
   `dnn` uses `prost` with field numbers checked against the pinned
   OpenCV ONNX protobuf schema. [Cargo.lock](Cargo.lock) records versions.
   No pretrained weights or third-party images are distributed.
+* To exercise font rendering with a local Latin TrueType file, run
+  `PLIMZI_FONT=/path/to/font.ttf cargo test -p plimzi-contrib --features fonts -- --ignored`.
+  Tested with DejaVu Sans on Linux. No font assets are shipped.
 * Fixtures are generated in tests. As a separate manual check, running
   `measure` on `samples/data/fruits.jpg` in the pinned OpenCV 5.1.0 checkout
   gave an Otsu cutoff of 82 and 71 eight-connected regions after opening.

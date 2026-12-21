@@ -238,3 +238,6 @@ mod color;
 pub use color::ColorCorrection;
 
 pub mod inspect;
+
+#[cfg(feature = "fonts")]
+pub mod fonts;
