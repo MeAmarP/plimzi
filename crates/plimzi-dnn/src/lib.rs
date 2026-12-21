@@ -1,5 +1,6 @@
 //! Bounded CPU inference for small, static float32 networks.
 #![forbid(unsafe_code)]
+mod spatial;
 mod wire;
 
 use plimzi_core::{ImageError, ImageView, numeric::Tensor};
@@ -50,6 +51,7 @@ impl std::error::Error for ModelError {}
 use ModelError::*;
 
 enum Layer {
+    Spatial(spatial::Spatial),
     Matrix(Vec<f32>, usize),
     Bias(Vec<f32>),
     Relu,
@@ -59,38 +61,49 @@ enum Layer {
 
 pub struct Network {
     width: usize,
+    input: Vec<usize>,
+    output: Vec<usize>,
     layers: Vec<Layer>,
 }
 
-fn width(value: &wire::Value) -> Result<usize, ModelError> {
+fn shape(value: &wire::Value) -> Result<Vec<usize>, ModelError> {
     let tensor = value
         .kind
         .as_ref()
         .and_then(|v| v.tensor.as_ref())
         .ok_or(Unsupported)?;
     let shape = tensor.shape.as_ref().ok_or(Unsupported)?;
-    let [batch, channels] = shape.dims.as_slice() else {
-        return Err(Unsupported);
-    };
     if tensor.dtype != 1
-        || batch.size != 1
-        || channels.size < 1
-        || !batch.symbol.is_empty()
-        || !channels.symbol.is_empty()
+        || !matches!(shape.dims.len(), 2 | 4)
+        || shape.dims[0].size != 1
+        || shape
+            .dims
+            .iter()
+            .any(|d| d.size <= 0 || !d.symbol.is_empty())
     {
         return Err(Unsupported);
     }
-    if channels.size > 65536 {
-        return Err(LimitExceeded);
-    }
-    Ok(channels.size as usize)
+    let dims = shape
+        .dims
+        .iter()
+        .map(|d| usize::try_from(d.size).map_err(|_| LimitExceeded))
+        .collect::<Result<Vec<_>, _>>()?;
+    spatial::elements(&dims)?;
+    Ok(dims)
 }
 
 impl Network {
-    /// Loads a single-chain ONNX IR 7–9 graph using default-domain opset 13.
-    /// Static `[1,N]` float32 input/output, MatMul with constant RHS, vector Add,
-    /// Relu, Sigmoid and default-axis Softmax. No attributes or external files.
-    /// Caps encoded bytes at 1 MiB, layers at 128 and vector width at 65536.
+    pub fn input_shape(&self) -> &[usize] {
+        &self.input
+    }
+    pub fn output_shape(&self) -> &[usize] {
+        &self.output
+    }
+
+    /// Single-chain ONNX IR 7–9, default domain opset 13, batch one.
+    /// Supports static float32 rows and NCHW tensors. Bounds are 1 MiB
+    /// encoded, 128 nodes, 65536 values per activation and 64 million
+    /// kernel taps across convolution and pooling layers.
     pub fn from_onnx(bytes: &[u8]) -> Result<Self, ModelError> {
         if bytes.len() > 1 << 20 {
             return Err(LimitExceeded);
@@ -112,7 +125,10 @@ impl Network {
         let ([input], [output]) = (graph.inputs.as_slice(), graph.outputs.as_slice()) else {
             return Err(Unsupported);
         };
-        let initial = width(input)?;
+        let input_shape = shape(input)?;
+        let initial = spatial::elements(&input_shape)?;
+        let mut dims_now = input_shape.clone();
+        let mut budget = 64_000_000;
         let mut n = initial;
         let mut names = HashSet::new();
         if input.name.is_empty() {
@@ -146,7 +162,12 @@ impl Network {
         }
         let mut layers = Vec::new();
         for node in graph.nodes {
-            if !node.domain.is_empty() || !node.attributes.is_empty() {
+            let spatial = matches!(
+                node.op.as_str(),
+                "Conv" | "MaxPool" | "AveragePool" | "GlobalAveragePool"
+            );
+            let axis = matches!(node.attributes.as_slice(),[a] if a.name=="axis" && a.kind==2 && a.integer==Some(1) && a.reference.is_empty() && matches!(node.op.as_str(),"Flatten"|"Softmax"));
+            if !node.domain.is_empty() || (!node.attributes.is_empty() && !spatial && !axis) {
                 return Err(Unsupported);
             }
             let [next] = node.outputs.as_slice() else {
@@ -159,11 +180,22 @@ impl Network {
                 return Err(InvalidModel);
             }
             current = next.clone();
+            if spatial {
+                let plan =
+                    spatial::Spatial::parse(&node, &mut dims_now, &mut constants, &mut budget)?;
+                n = spatial::elements(&dims_now)?;
+                layers.push(Layer::Spatial(plan));
+                continue;
+            }
             let layer = match (node.op.as_str(), node.inputs.as_slice()) {
                 ("Relu", [_]) => Layer::Relu,
                 ("Sigmoid", [_]) => Layer::Sigmoid,
-                ("Softmax", [_]) => Layer::Softmax,
-                ("MatMul", [_, key]) => {
+                ("Flatten", [_]) => {
+                    dims_now = vec![1, n];
+                    continue;
+                }
+                ("Softmax", [_]) if dims_now.len() == 2 => Layer::Softmax,
+                ("MatMul", [_, key]) if dims_now.len() == 2 => {
                     let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
                     let [rows, cols] = dims.as_slice() else {
                         return Err(Unsupported);
@@ -175,9 +207,10 @@ impl Network {
                         return Err(InvalidModel);
                     }
                     n = *cols as usize;
+                    dims_now = vec![1, n];
                     Layer::Matrix(data, n)
                 }
-                ("Add", [_, key]) => {
+                ("Add", [_, key]) if dims_now.len() == 2 => {
                     let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
                     if dims != [n as i64] || data.len() != n {
                         return Err(InvalidModel);
@@ -188,16 +221,18 @@ impl Network {
             };
             layers.push(layer);
         }
-        if current != output.name || n != width(output)? || !constants.is_empty() {
+        if current != output.name || dims_now != shape(output)? || !constants.is_empty() {
             return Err(InvalidModel);
         }
         Ok(Self {
             width: initial,
+            input: input_shape,
+            output: dims_now,
             layers,
         })
     }
 
-    /// Evaluates one row on the CPU. Nonfinite inputs and results are errors.
+    /// Evaluates one contiguous input in the declared layout on the CPU. Nonfinite inputs and results are errors.
     pub fn run(&self, input: &[f32]) -> Result<Vec<f32>, ModelError> {
         if input.len() != self.width {
             return Err(InvalidInput);
@@ -208,6 +243,7 @@ impl Network {
         let mut x = input.to_vec();
         for layer in &self.layers {
             match layer {
+                Layer::Spatial(plan) => x = plan.apply(&x),
                 Layer::Matrix(w, n) => {
                     let mut y = vec![0.; *n];
                     for (&a, row) in x.iter().zip(w.chunks_exact(*n)) {

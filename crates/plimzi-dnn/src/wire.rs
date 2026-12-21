@@ -40,8 +40,8 @@ pub struct Node {
     pub outputs: Vec<String>,
     #[prost(string, tag = "4")]
     pub op: String,
-    #[prost(bytes, repeated, tag = "5")]
-    pub attributes: Vec<Vec<u8>>,
+    #[prost(message, repeated, tag = "5")]
+    pub attributes: Vec<Attribute>,
     #[prost(string, tag = "7")]
     pub domain: String,
 }
@@ -94,4 +94,18 @@ pub struct Dimension {
     pub size: i64,
     #[prost(string, tag = "2")]
     pub symbol: String,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub struct Attribute {
+    #[prost(string, tag = "1")]
+    pub name: String,
+    #[prost(int32, tag = "20")]
+    pub kind: i32,
+    #[prost(int64, optional, tag = "3")]
+    pub integer: Option<i64>,
+    #[prost(int64, repeated, tag = "8")]
+    pub ints: Vec<i64>,
+    #[prost(string, tag = "21")]
+    pub reference: String,
 }

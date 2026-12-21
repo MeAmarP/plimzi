@@ -20,7 +20,7 @@ pub struct Detection {
 impl Window {
     fn check(self, network: &Network, input: ImageView<'_>) -> Result<(), ModelError> {
         if input.format() != PixelFormat::Gray8
-            || self.width.checked_mul(self.height) != Some(network.width)
+            || !network.accepts_gray(self.width, self.height)
             || self.width > input.width()
             || self.height > input.height()
         {
@@ -46,6 +46,10 @@ fn argmax(values: &[f32]) -> (usize, f32) {
 }
 
 impl Network {
+    pub(super) fn accepts_gray(&self, w: usize, h: usize) -> bool {
+        w.checked_mul(h) == Some(self.width)
+            && (self.input.len() == 2 || self.input == [1, 1, h, w])
+    }
     fn predict_patch(
         &self,
         image: ImageView<'_>,

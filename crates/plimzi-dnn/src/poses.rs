@@ -21,7 +21,7 @@ pub struct PoseIndex<'a> {
 impl<'a> PoseIndex<'a> {
     /// Configure a common crop size matching the model input width.
     pub fn new(network: &'a Network, width: usize, height: usize) -> Result<Self, ModelError> {
-        if width.checked_mul(height) != Some(network.width) {
+        if !network.accepts_gray(width, height) {
             return Err(ModelError::InvalidInput);
         }
         Ok(Self {

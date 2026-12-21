@@ -114,14 +114,18 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 * The optional ONNX loader accepts a single default-domain opset 13 chain
   in IR versions 7 through 9. Input and output must be static float32
-  `[1,N]` tensors. Supported nodes are MatMul with a constant right matrix,
-  Add with a constant vector, Relu, Sigmoid and default-axis Softmax.
+  `[1,N]` or `[1,C,H,W]` tensors. Supported nodes are MatMul with a constant right matrix,
+  vector Add, Relu, Sigmoid, row Softmax, Flatten (axis 1), 2D Conv with
+  optional bias, MaxPool, AveragePool and GlobalAveragePool. Spatial layers
+  allow explicit padding and strides, unit dilation, group one and at most
+  64 million aggregate kernel taps. The [generated edge model](reference/model.py)
+  agrees with ONNX ReferenceEvaluator and ONNX Runtime within 1e-6.
   Initializers are embedded and consumed once. The limits are 1 MiB of
   encoded protobuf, 128 nodes, 128 initializers and 65,536 elements per
-  activation vector. Parser overhead is additional. Attributes, external
-  data, dynamic axes, convolution, ONNX Runtime and TFLite are unsupported.
-  The separate `blob` helper returns NCHW. Flatten or extract features
-  explicitly before using a compatible vector model.
+  activation. Parser overhead is additional. External data, dynamic axes,
+  auto padding, branching and quantized models are unsupported.
+  The `blob` helper returns NCHW. Check `Network::input_shape` before passing
+  its contiguous samples to `run`. The patch-based vision adapters expect Gray8.
 * `formats` uses the pure Rust codecs in `image`. `objdetect` uses `quircs`
   for QR recognition and `qrcode` as a development-only fixture generator.
   `dnn` uses `prost` with field numbers checked against the pinned

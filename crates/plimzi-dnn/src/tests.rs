@@ -210,3 +210,73 @@ fn retrieves_labeled_orientation_and_rejects_invalid_views() {
     );
     assert!(PoseIndex::new(&model, 2, 2).is_err());
 }
+
+const EDGES: &[u8] = include_bytes!("../tests/data/edges.onnx");
+
+#[test]
+fn convolution_matches_onnx_reference_and_runtime() {
+    let net = Network::from_onnx(EDGES).unwrap();
+    assert_eq!(net.input_shape(), [1, 1, 2, 4]);
+    assert_eq!(net.output_shape(), [1, 2]);
+    assert!(PoseIndex::new(&net, 2, 4).is_err());
+    let scores = net.run(&[0., 1., 0., 2., 1., 1., 1., 0.]).unwrap();
+    for (actual, expected) in scores.iter().zip([0.43782347, 0.5621765]) {
+        assert!((actual - expected).abs() < 1e-6);
+    }
+    assert_eq!(net.run(&[0.; 7]), Err(InvalidInput));
+}
+
+#[test]
+fn rejects_malformed_kernel_attributes_and_output_layout() {
+    for case in 0..5 {
+        let mut model = Model::decode(EDGES).unwrap();
+        let graph = model.graph.as_mut().unwrap();
+        match case {
+            0 => {
+                graph.nodes[2]
+                    .attributes
+                    .iter_mut()
+                    .find(|a| a.name == "strides")
+                    .unwrap()
+                    .ints[0] = 0
+            }
+            1 => graph.nodes[0].attributes[0].ints[2] = -1,
+            2 => graph.weights[0].dims[1] = i64::MAX,
+            3 => graph.nodes[4].attributes[0].integer = Some(2),
+            _ => graph.outputs[0].kind = graph.inputs[0].kind.clone(),
+        }
+        assert!(Network::from_onnx(&model.encode_to_vec()).is_err());
+    }
+}
+
+#[test]
+fn average_pool_ignores_padding_and_limits_work_before_allocation() {
+    let mut model = Model::decode(EDGES).unwrap();
+    let node = &mut model.graph.as_mut().unwrap().nodes[2];
+    node.op = "AveragePool".into();
+    node.attributes.push(Attribute {
+        name: "pads".into(),
+        kind: 7,
+        ints: vec![1, 1, 0, 0],
+        ..Default::default()
+    });
+    let mut shape = vec![1, 1, 3, 3];
+    let mut budget = 15;
+    assert!(matches!(
+        spatial::Spatial::parse(node, &mut shape, &mut HashMap::new(), &mut budget),
+        Err(LimitExceeded)
+    ));
+    let mut budget = 16;
+    let plan = spatial::Spatial::parse(
+        node,
+        &mut vec![1, 1, 3, 3],
+        &mut HashMap::new(),
+        &mut budget,
+    )
+    .unwrap();
+    assert_eq!(
+        plan.apply(&[1., 2., 3., 4., 5., 6., 7., 8., 9.]),
+        [1., 2.5, 5.5, 7.]
+    );
+    assert_eq!(budget, 0);
+}
