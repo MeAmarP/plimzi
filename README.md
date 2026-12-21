@@ -61,3 +61,6 @@ Use `bash reference/package.sh` on a clean Linux checkout to verify archives
 against unpublished sibling crates. CI checks Rust 1.85.1 and stable on
 Linux, Windows and macOS. The isolated OpenCV comparison runs on pull
 requests or manual dispatch. No system OpenCV installation is required.
+
+See [development checks](CONTRIBUTING.md), [security reporting](SECURITY.md)
+and the [platform and release checklist](docs/release.md).

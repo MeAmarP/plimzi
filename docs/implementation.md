@@ -53,5 +53,6 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] P6 — Add [bounded reader fuzzing](../fuzz/README.md), [stride properties](../crates/plimzi-core/tests/layout.rs), [FFI review](ffi.md) and opt-in 1080p regression budgets.
 - [x] Check tracking overlap and panorama reconstruction against the pinned OpenCV photograph.
 - [ ] Extend per-capability evidence beyond the [measured workflows](../reference/BENCHMARKS.md).
-- [ ] Assign maintainers, review licensing and notices, publish contribution and security policies.
-- [ ] Verify platform support, public API stability, downstream adoption and publishing metadata.
+- [x] Document [development checks](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [reporting status](../SECURITY.md) and [release gates](release.md).
+- [ ] Assign module owners and private contacts. Approve the license, notices and contribution terms.
+- [ ] Verify remaining hardware, API stability, downstream pilots and registry publication readiness.
