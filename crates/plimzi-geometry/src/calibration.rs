@@ -145,3 +145,82 @@ mod tests {
         assert!(calibrate_world(&pairs).is_none());
     }
 }
+
+/// Estimate zero-skew intrinsics from at least three distinct tilted views
+/// of a planar target. Each view supplies four (plane XY, pixel UV) pairs.
+/// Fits the orthogonality and equal-norm constraints on the first two
+/// homography columns. Use undistorted pixels. Returns None for insufficient
+/// tilt diversity or a nonphysical solution.
+pub fn calibrate_planar(views: &[[(Point, Point); 4]]) -> Option<Camera> {
+    if views.len() < 3 {
+        return None;
+    }
+    // Express K^-T K^-1 in the chart with bottom-right entry fixed to 1.
+    // Normalize pixel coordinate units to improve the conditioning of QR.
+    let magnitude = views
+        .iter()
+        .flatten()
+        .flat_map(|(_, p)| p)
+        .map(|v| v.abs())
+        .fold(1f64, f64::max);
+    let mut qr = LeastSquares::<4>::default();
+    let terms = |[x, y, z]: [f64; 3], [u, v, w]: [f64; 3]| {
+        [x * u, y * v, x * w + z * u, y * w + z * v, z * w]
+    };
+    for &pairs in views {
+        let h = super::homography(pairs.map(|(p, q)| (p, q.map(|a| a / magnitude))))?;
+        let [a, b] = [0, 1].map(|k| h.map(|row| row[k]));
+        let aa = terms(a, a);
+        let bb = terms(b, b);
+        for [p, q, r, s, t] in [terms(a, b), std::array::from_fn(|i| aa[i] - bb[i])] {
+            qr.push([p, q, r, s], -t);
+        }
+    }
+    let [a, b, c, d] = qr.solve()?;
+    let scale = 1. - c * c / a - d * d / b;
+    if scale <= 0. || a <= 0. || b <= 0. {
+        return None;
+    }
+    let camera = Camera {
+        fx: magnitude * (scale / a).sqrt(),
+        fy: magnitude * (scale / b).sqrt(),
+        cx: -magnitude * c / a,
+        cy: -magnitude * d / b,
+    };
+    camera.valid().then_some(camera)
+}
+
+#[test]
+fn calibrates_multiple_tilts_and_rejects_repeated_views() {
+    let camera = Camera {
+        fx: 440.,
+        fy: 520.,
+        cx: 320.,
+        cy: 210.,
+    };
+    let views = [
+        [[1., 0., 0.], [0., 0.8, -0.6], [0., 0.6, 0.8]],
+        [[0.8, 0., 0.6], [0., 1., 0.], [-0.6, 0., 0.8]],
+        [[0.8, 0.36, 0.48], [0., 0.8, -0.6], [-0.6, 0.48, 0.64]],
+    ]
+    .map(|rotation| {
+        let pose = Pose {
+            rotation,
+            translation: [0.25, -0.3, 5.],
+        };
+        [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]]
+            .map(|[x, y]| ([x, y], camera.project(pose.transform([x, y, 0.])).unwrap()))
+    });
+    let fit = calibrate_planar(&views).unwrap();
+    for (a, b) in fit
+        .matrix()
+        .0
+        .iter()
+        .flatten()
+        .zip(camera.matrix().0.iter().flatten())
+    {
+        assert!((a - b).abs() < 1e-8);
+    }
+    assert!(calibrate_planar(&[views[0]; 3]).is_none());
+    assert!(calibrate_planar(&views[..2]).is_none());
+}
