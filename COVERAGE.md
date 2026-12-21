@@ -56,6 +56,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
 | dnn_objdetect, dnn_superres, text | Window detection, tiled reconstruction and text decoding | `dnn::Network::{detect, upscale, read_line}` | Caller-supplied static Gray8 patch classifiers or upsamplers. Class-wise suppression, CTC repeat/blank handling and output byte limits tested with synthetic ONNX weights. No pretrained recognition or full-scene text localization. |
 | photo, stitching, reg | denoising, inpaint, exposure fusion, tone mapping, panorama registration | `photo::{median, inpaint, fuse, tonemap, stitching}` | Impulse restoration, nearest-seed fill, triangular exposure weighting, global luminance curve and integer translation. Exact reconstruction of overlapping crops. No general panorama optimizer. |
+| viz, ovis | Point cloud visualization and camera overlays | `ptcloud::Scene` with `geometry::{Camera, Pose}` | CPU RGB8 point and triangle rendering with shared depth. Tests cover occlusion and both windings. No interactive window, scene import, lighting or near-plane clipping. |
 | ptcloud, rgbd, surface_matching | RGB-D projection, filtering, registration and mesh export | `ptcloud::{rgbd, normal, voxel_filter, translation, read_xyz, write_ply}` | Registered RGB with depth in camera units, face normals, corresponding-point translation, XYZ text input and ASCII PLY output. Synthetic points only. No ICP, odometry or volumetric fusion. |
 | ml | KNearest, kmeans, regression | `ml::{Knn, kmeans, ridge}` | Fixed f64 vectors. Labeled clusters, vote ties and fitted lines tested. No saved-model interchange. |
 | gapi | computation graphs | `gapi::{Graph, Op, Shape}` | Fixed shape DAG with persistent node buffers for gray, threshold, blur and resize. Pointer reuse and streamed PNG mask tests. |
@@ -79,7 +80,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | java, js, objc, python, julia, matlab | Language bindings and packaging |
 | cnn_3dobj, dpm, face, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
-| cvv, freetype, hdf, ovis, viz | Inspection, font, storage and visualization adapters |
+| cvv, freetype, hdf | Inspection, font and storage adapters |
 | cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
 ## Models, dependencies and fixtures

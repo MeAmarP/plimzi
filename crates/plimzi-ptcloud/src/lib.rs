@@ -201,3 +201,6 @@ mod tests {
         assert!(bytes.ends_with(b"3 0 1 2\n"));
     }
 }
+
+mod render;
+pub use render::Scene;
