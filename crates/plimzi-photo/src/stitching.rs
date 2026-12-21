@@ -92,7 +92,100 @@ fn recovers_overlapping_texture() {
     let b = img.view().crop(12, 0, 52, 40).unwrap();
     let shift = translation(a, b).unwrap().unwrap();
     assert_eq!(shift, (12, 0));
+    assert_eq!(stitch(a, b).unwrap().unwrap(), img);
     assert_eq!(blend(a, b, shift).unwrap(), img);
     assert_eq!(blend(b, a, (-12, 0)).unwrap(), img);
     assert_eq!(blend(a, b, (isize::MIN, 0)), Err(ImageError::OutOfBounds));
+}
+
+/// Register translated views and choose a minimum-difference seam. Returns
+/// None if fewer than three mutual matches agree on the translation.
+pub fn stitch(a: ImageView<'_>, b: ImageView<'_>) -> Result<Option<Image>, ImageError> {
+    translation(a, b)?
+        .map(|shift| seam(a, b, shift))
+        .transpose()
+}
+
+/// Join translated views without averaging moving objects. The seam crosses
+/// the overlap perpendicular to the dominant shift. Each step may move one
+/// pixel sideways. Cost is summed absolute difference over all channels.
+/// Backtracking uses one byte per overlap pixel.
+pub fn seam(
+    a: ImageView<'_>,
+    b: ImageView<'_>,
+    (dx, dy): (isize, isize),
+) -> Result<Image, ImageError> {
+    let mut out = blend(a, b, (dx, dy))?;
+    let (ax, ay) = (dx.max(0) as usize, dy.max(0) as usize);
+    let (bx, by) = (dx.min(0).unsigned_abs(), dy.min(0).unsigned_abs());
+    let w = (a.width() - ax).min(b.width() - bx);
+    let h = (a.height() - ay).min(b.height() - by);
+    let vertical = dx.unsigned_abs() >= dy.unsigned_abs();
+    let (width, height, shift) = if vertical { (w, h, dx) } else { (h, w, dy) };
+    let c = a.format().channels();
+    let out_width = out.view().width();
+    let pixels = |i: usize, j: usize| {
+        let (x, y) = if vertical { (i, j) } else { (j, i) };
+        let left = &a.row(y + ay).unwrap()[(x + ax) * c..][..c];
+        let right = &b.row(y + by).unwrap()[(x + bx) * c..][..c];
+        let offset = ((y + ay + by) * out_width + (x + ax + bx)) * c;
+        (left, right, offset)
+    };
+    let mut parents = Vec::new();
+    parents
+        .try_reserve_exact(w * h)
+        .map_err(|_| ImageError::AllocationFailed)?;
+    let mut costs = vec![0u64; width];
+    let mut next = costs.clone();
+    for j in 0..height {
+        for (i, cost) in next.iter_mut().enumerate() {
+            let (left, right, _) = pixels(i, j);
+            let error = left
+                .iter()
+                .zip(right)
+                .map(|(&a, &b)| u64::from(a.abs_diff(b)))
+                .sum::<u64>();
+            let parent = (i.saturating_sub(1)..=(i + 1).min(width - 1))
+                .min_by_key(|&p| (costs[p], i.abs_diff(p)))
+                .unwrap();
+            parents.push((parent + 1 - i) as u8);
+            *cost = costs[parent].saturating_add(error);
+        }
+        std::mem::swap(&mut costs, &mut next);
+    }
+    let mut cut = (0..width)
+        .min_by_key(|&i| (costs[i], i.abs_diff(width / 2)))
+        .unwrap();
+    for j in (0..height).rev() {
+        for i in 0..width {
+            let (left, right, offset) = pixels(i, j);
+            let src = if (i < cut) == (shift >= 0) {
+                left
+            } else {
+                right
+            };
+            out.as_bytes_mut()[offset..offset + c].copy_from_slice(src);
+        }
+        cut = cut + usize::from(parents[j * width + cut]) - 1;
+    }
+    Ok(out)
+}
+
+#[test]
+fn avoids_a_ghost_across_both_seam_directions() {
+    use plimzi_core::PixelFormat;
+    for (w, h, shift, index) in [(6, 3, (2, 0), 3), (3, 6, (0, 2), 9)] {
+        let mut a = Image::zeros(w, h, PixelFormat::Rgb8).unwrap();
+        let b = a.clone();
+        a.as_bytes_mut()[index * 3] = 255;
+        let joined = seam(a.view(), b.view(), shift).unwrap();
+        assert!(joined.as_bytes().iter().all(|&v| v == 0 || v == 255));
+        assert_eq!(
+            joined,
+            seam(b.view(), a.view(), (-shift.0, -shift.1)).unwrap()
+        );
+        assert_ne!(joined, blend(a.view(), b.view(), shift).unwrap());
+        assert!(seam(a.view(), b.view(), (isize::MAX, 0)).is_err());
+        assert_eq!(stitch(b.view(), b.view()).unwrap(), None);
+    }
 }
