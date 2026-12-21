@@ -247,3 +247,6 @@ pub use calibration::{Calibration, calibrate_world, solve_pnp};
 
 mod rectify;
 pub use rectify::{Rectification, rectify_stereo};
+
+mod bundle;
+pub use bundle::{BundleFit, BundleView, bundle_adjust};

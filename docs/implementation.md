@@ -39,7 +39,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Estimate camera intrinsics and extrinsics from world-to-image correspondences.
 - [x] Estimate nonplanar pose with known intrinsics and reject degenerate scenes.
 - [x] Rectify a calibrated stereo rig and check vertical alignment and disparity.
-- [ ] Jointly refine camera poses and landmarks with fixed gauge and measure reprojection error.
+- [x] Jointly refine camera poses and landmarks with fixed gauge and measure reprojection error.
 - [ ] Publish runnable lessons and representative timing results for P1 and P2.
 
 ## Later work and release gates
