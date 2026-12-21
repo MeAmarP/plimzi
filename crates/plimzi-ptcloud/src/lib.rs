@@ -1,5 +1,8 @@
 //! Point clouds, RGB-D projection and triangular meshes.
 #![forbid(unsafe_code)]
+mod fusion;
+pub use fusion::VoxelMap;
+pub mod registration;
 use plimzi_core::{ImageError, ImageView, PixelFormat};
 use plimzi_geometry::Camera;
 use std::io::{self, Write};
