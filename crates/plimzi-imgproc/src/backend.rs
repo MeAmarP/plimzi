@@ -107,6 +107,9 @@ impl GrayscaleBackend for ThreadedCpu {
         use plimzi_core::ImageViewMut;
         use std::thread;
         let (w, h) = (input.width(), input.height());
+        if self.0.get() == 1 || h == 1 {
+            return Ok(crate::grayscale(input)?);
+        }
         let count = self
             .0
             .get()
