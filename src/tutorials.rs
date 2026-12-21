@@ -23,3 +23,7 @@ pub mod cuda {}
 #[cfg(feature = "geometry")]
 #[doc = include_str!("../docs/tutorials/08-reconstruction.md")]
 pub mod reconstruction {}
+
+#[cfg(feature = "dnn")]
+#[doc=include_str!("../docs/tutorials/09-onnx.md")]
+pub mod onnx {}

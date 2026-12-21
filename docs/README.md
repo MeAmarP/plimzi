@@ -28,6 +28,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [6. Process a frame stream](tutorials/06-streaming.md) | Graph scheduling, shape checks and reuse |
 | Advanced | [7. Choose a device](tutorials/07-cuda.md) | CUDA correctness, fallback and measured transfer costs |
 | Advanced | [8. Reconstruct a landmark](tutorials/08-reconstruction.md) | Camera conventions, parallax and reprojection error |
+| Advanced | [9. Validate an ONNX detector](tutorials/09-onnx.md) | Reference probabilities, window stride and suppression |
 
 ## Troubleshooting
 
