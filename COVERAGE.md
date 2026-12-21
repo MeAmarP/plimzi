@@ -5,6 +5,13 @@ owners are unassigned. No capability has completed the release gates in
 [ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
 point. Only the listed operations are implemented.
 
+**85 of 88 distinct names** have a partial workflow or an explicit replacement.
+[Three remain unsupported](#unsupported-directories). Run
+`python3 reference/check_coverage.py` for counts by tag. This counts directory
+names, including support modules and bindings. It does not measure the
+fraction of OpenCV operations implemented. The MATLAB entry uses a MEX
+adapter with an Octave test and still needs a MATLAB runtime check.
+
 [The inventory](reference/inventory.json) records the exact upstream commits
 and directory names for OpenCV 5.1.0 (23 main and 62 contrib) and 4.14.0
 (21 main and 62 contrib), plus matching test-data revisions. A directory
@@ -93,8 +100,9 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Remaining work |
 | --- | --- |
-| dnns_easily_fooled | Research scope and ownership decision |
-| cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
+| dnns_easily_fooled | The pinned module provides Caffe experiments and scripts. Decide whether reproducing research results belongs in a separate project. No owner, supported inference workflow or approved model fixtures. |
+| cannops | Requires an Ascend device, compatible CANN runtime and backend owner. Validate arithmetic on padded inputs against scalar Rust and measure host transfers. |
+| fastcv | Requires an ARM target with FastCV and an owner. Compare filtering and resize borders and rounding with the CPU path and measure end-to-end time. |
 
 ## Models, dependencies and fixtures
 
