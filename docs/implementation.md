@@ -1,0 +1,54 @@
+# Roadmap implementation checklist
+
+Use this alongside the [roadmap](../ROADMAP.md) and [migration map](../COVERAGE.md).
+A checked box records a working slice with executable evidence. Release acceptance
+is tracked separately. Reproduce from the workspace root with
+`cargo test --locked --workspace --all-features`. Items name the relevant
+test module or command. Keep follow-up work open until there is evidence.
+
+## P0 — Inventory and traceability
+
+- [x] Freeze the two upstream inventories in [inventory.json](../reference/inventory.json).
+- [x] Map each name or record its gap. Run `python3 reference/check_coverage.py`.
+- [x] Connect priorities to tests, benchmarks and remaining release criteria here.
+- [x] Run the [Rust lessons](README.md) as doctests with `cargo test -p plimzi --doc --all-features`.
+
+## P1 — Core, processing and codecs
+
+- [x] Validate storage, strides, mutable crops and padded rows in plimzi-core.
+- [x] Test masks, addition, broadcasting, pivoted solves and FFT inversion in core ops and numeric.
+- [ ] Round-trip active image rows and numeric tensors with checked shape and byte budgets.
+- [ ] Test transpose, inverse and least-squares residuals including rank-deficient input.
+- [x] Compare the grayscale, blur and nearest resize pipeline against both pinned tags with `reference/compare.sh`.
+- [x] Exercise gradients, edges, morphology, contours, components and drawing in plimzi-imgproc.
+- [ ] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
+- [ ] Check bilinear resampling, affine and perspective maps at fractional coordinates.
+- [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
+- [ ] Preserve 16-bit PNG and TIFF samples, channel order and alpha.
+- [ ] Read orientation and embedded metadata with explicit limits.
+- [ ] Decode animated frames under a cumulative budget and verify timing on a GIF round trip.
+
+## P2 — Features and geometry
+
+- [x] Test FAST, Shi–Tomasi, Harris, BRIEF and exact indexed matching in plimzi-features.
+- [ ] Extract oriented multiscale ORB features and match rotated patches.
+- [ ] Detect Gaussian scale-space extrema and match 128-bin SIFT descriptors.
+- [ ] Detect maximally stable extremal regions with both intensity polarities.
+- [ ] Measure repeatability, matching precision and indexed recall on a reproducible transform.
+- [x] Check planar pose, homography, triangulation and rectified stereo in plimzi-geometry.
+- [ ] Estimate camera intrinsics and extrinsics from world-to-image correspondences.
+- [ ] Estimate nonplanar pose with known intrinsics and reject degenerate scenes.
+- [ ] Rectify a calibrated stereo rig and check vertical alignment and disparity.
+- [ ] Jointly refine camera poses and landmarks with fixed gauge and measure reprojection error.
+- [ ] Publish runnable lessons and representative timing results for P1 and P2.
+
+## Later work and release gates
+
+- [ ] P3 — Extend ONNX operators and model fixtures. Evaluate ONNX Runtime and TFLite separately.
+- [ ] P4 — Add KCF/CSRT, live camera tests, panorama seams, ICP, odometry and RGB-D fusion.
+- [ ] P5 — Measure SIMD and portable GPU paths, including allocations and transfer costs.
+- [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
+- [ ] P6 — Fuzz decoders, add property tests, audit FFI and establish performance budgets.
+- [ ] Validate additional workflows against pinned real data and record per-capability tolerances.
+- [ ] Assign maintainers, review licensing and notices, publish contribution and security policies.
+- [ ] Verify platform support, public API stability, downstream adoption and publishing metadata.

@@ -4,7 +4,7 @@ Plimzi will be a native Rust computer vision library distributed through Cargo. 
 
 Use [OpenCV 5.1.0](https://github.com/opencv/opencv/releases/tag/5.1.0) as the primary reference and [OpenCV 4.14.0](https://github.com/opencv/opencv/releases/tag/4.14.0) as a migration reference. Build the reference jobs with matching main, contrib, and test data tags where available. The tables consolidate the [5.x main tree](https://github.com/opencv/opencv/tree/5.x/modules), the [5.x contrib tree](https://github.com/opencv/opencv_contrib/tree/5.x/modules), and the [4.x contrib tree](https://github.com/opencv/opencv_contrib/tree/4.x/modules) into work packages. Freeze exact tag inventories as the first tracking task. The [4-to-5 migration guide](https://github.com/opencv/opencv/wiki/OpenCV-4-to-5-migration) explains renamed and moved functionality. Track the [5.1 additions](https://github.com/opencv/opencv/wiki/OpenCV-5.1) in the relevant work packages.
 
-For current implementation status and remaining gaps, see the [migration map](COVERAGE.md). Start with the [hands-on tutorials](docs/README.md) to try supported workflows. Run `python3 reference/check_coverage.py` to reconcile the map against both upstream inventories.
+Use the [implementation checklist](docs/implementation.md) to track work by priority. For current implementation status and remaining gaps, see the [migration map](COVERAGE.md). Start with the [hands-on tutorials](docs/README.md) to try supported workflows. Run `python3 reference/check_coverage.py` to reconcile the map against both upstream inventories.
 
 ## Architecture
 
