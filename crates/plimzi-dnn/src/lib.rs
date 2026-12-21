@@ -253,3 +253,6 @@ impl Network {
 
 #[cfg(test)]
 mod tests;
+
+mod vision;
+pub use vision::{Detection, Window};

@@ -96,3 +96,74 @@ fn normalizes_interleaved_input_to_channel_planes() {
     assert_eq!(x.shape(), [1, 3, 1, 2]);
     assert_eq!(x.data(), [0., 6., 0., 6., 0., 6.]);
 }
+
+#[test]
+fn suppresses_overlapping_windows_and_collapses_character_runs() {
+    let mut model = fixture();
+    let graph = model.graph.as_mut().unwrap();
+    graph.weights[0].values = vec![1., 0., 0., 1.];
+    graph.weights[1].raw = vec![0; 8];
+    let net = Network::from_onnx(&model.encode_to_vec()).unwrap();
+    let view =
+        ImageView::from_bytes(3, 1, plimzi_core::PixelFormat::Gray8, 3, &[0, 100, 200]).unwrap();
+    let window = Window {
+        width: 2,
+        height: 1,
+    };
+    assert_eq!(net.detect(view, window, 1, 0.5, 0.2).unwrap().len(), 1);
+    assert_eq!(net.detect(view, window, 1, 0.5, 0.4).unwrap().len(), 2);
+    assert!(net.detect(view, window, 0, 0., 0.2).is_err());
+    let line = ImageView::from_bytes(
+        8,
+        1,
+        plimzi_core::PixelFormat::Gray8,
+        8,
+        &[0, 255, 0, 255, 255, 0, 0, 255],
+    )
+    .unwrap();
+    assert_eq!(net.read_line(line, 2, &['A']).unwrap(), "AA");
+    assert!(net.read_line(line, 2, &['x', 'y']).is_err());
+}
+
+#[test]
+fn reconstructs_tiles_from_an_onnx_matrix_and_checks_budget() {
+    let mut model = fixture();
+    let graph = model.graph.as_mut().unwrap();
+    graph.nodes.truncate(1);
+    graph.weights.truncate(1);
+    graph.nodes[0].outputs[0] = "y".into();
+    graph.inputs[0]
+        .kind
+        .as_mut()
+        .unwrap()
+        .tensor
+        .as_mut()
+        .unwrap()
+        .shape
+        .as_mut()
+        .unwrap()
+        .dims[1]
+        .size = 1;
+    graph.outputs[0]
+        .kind
+        .as_mut()
+        .unwrap()
+        .tensor
+        .as_mut()
+        .unwrap()
+        .shape
+        .as_mut()
+        .unwrap()
+        .dims[1]
+        .size = 4;
+    graph.weights[0].dims = vec![1, 4];
+    graph.weights[0].values = vec![1.; 4];
+    let net = Network::from_onnx(&model.encode_to_vec()).unwrap();
+    let view = ImageView::from_bytes(2, 1, plimzi_core::PixelFormat::Gray8, 2, &[20, 210]).unwrap();
+    assert_eq!(
+        net.upscale(view, 1, 2, 8).unwrap().as_bytes(),
+        [20, 20, 210, 210, 20, 20, 210, 210]
+    );
+    assert_eq!(net.upscale(view, 1, 2, 7), Err(LimitExceeded));
+    assert_eq!(net.upscale(view, 0, 2, 8), Err(InvalidInput));
+}
