@@ -31,7 +31,7 @@ test module or command. Keep follow-up work open until there is evidence.
 ## P2 — Features and geometry
 
 - [x] Test FAST, Shi–Tomasi, Harris, BRIEF and exact indexed matching in plimzi-features.
-- [ ] Extract oriented multiscale ORB features and match rotated patches.
+- [x] Extract oriented multiscale ORB features and match rotated patches.
 - [ ] Detect Gaussian scale-space extrema and match 128-bin SIFT descriptors.
 - [ ] Detect maximally stable extremal regions with both intensity polarities.
 - [ ] Measure repeatability, matching precision and indexed recall on a reproducible transform.

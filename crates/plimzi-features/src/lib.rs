@@ -297,3 +297,17 @@ mod tests {
 
 mod line;
 pub use line::line_descriptor;
+
+/// A feature in original image coordinates. Angles are clockwise radians
+/// from +X with Y pointing down. Response scales are detector-specific.
+#[derive(Clone, Debug)]
+pub struct Keypoint<D> {
+    pub position: [f64; 2],
+    pub angle: f64,
+    pub scale: f64,
+    pub response: f64,
+    pub descriptor: D,
+}
+
+mod orb;
+pub use orb::orb;
