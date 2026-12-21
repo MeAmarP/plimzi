@@ -26,3 +26,13 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       - if: runner.os == 'Linux'
         run: bash reference/package.sh
+  hardening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      - run: cargo +nightly miri test --locked --manifest-path bindings/native/Cargo.toml
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml --check
+      - run: cargo +nightly install cargo-fuzz --version 0.13.2 --locked
+      - run: bash fuzz/check.sh

@@ -50,7 +50,8 @@ test module or command. Keep follow-up work open until there is evidence.
 - [ ] Verify live capture on a selected Linux device. Set `PLIMZI_CAMERA` to its numeric index and run `timeout 30s cargo test -p plimzi-video --features ffmpeg --test camera -- --ignored`. This reads two frames into memory.
 - [x] P5 — Measure SIMD and Vulkan paths with [allocation, latency and transfer budgets](../reference/BENCHMARKS.md#host-to-host-backend-comparison).
 - [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
-- [ ] P6 — Fuzz decoders, add property tests, audit FFI and establish performance budgets.
-- [ ] Validate additional workflows against pinned real data and record per-capability tolerances.
+- [x] P6 — Add [bounded reader fuzzing](../fuzz/README.md), [stride properties](../crates/plimzi-core/tests/layout.rs), [FFI review](ffi.md) and opt-in 1080p regression budgets.
+- [x] Check tracking overlap and panorama reconstruction against the pinned OpenCV photograph.
+- [ ] Extend per-capability evidence beyond the [measured workflows](../reference/BENCHMARKS.md).
 - [ ] Assign maintainers, review licensing and notices, publish contribution and security policies.
 - [ ] Verify platform support, public API stability, downstream adoption and publishing metadata.
