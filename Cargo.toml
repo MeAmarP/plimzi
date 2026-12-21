@@ -49,6 +49,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+simd = ["plimzi-imgproc/simd"]
 qr-model = ["objdetect", "dnn", "plimzi-objdetect/qr-model"]
 fonts = ["contrib", "plimzi-contrib/fonts"]
 ffmpeg = ["video", "plimzi-video/ffmpeg"]
