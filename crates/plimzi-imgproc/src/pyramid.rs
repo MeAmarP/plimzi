@@ -1,7 +1,7 @@
 use plimzi_core::{Image, ImageError, ImageView};
 
 /// Compute the next pyramid level by filtering every channel with the
-/// separable binomial weights [1,4,6,4,1] and retaining even coordinates.
+/// separable binomial weights `[1,4,6,4,1]` and retaining even coordinates.
 /// Uses replicated edges, nearest rounding and ceiling half dimensions.
 pub fn pyr_down(input: ImageView<'_>) -> Result<Image, ImageError> {
     let (w, h, c) = (input.width(), input.height(), input.format().channels());

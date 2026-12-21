@@ -2,7 +2,7 @@
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 
 /// Accept a window when intensity at positive minus intensity at negative
-/// is at least minimum. Both offsets are [x,y] from the window's top left.
+/// is at least minimum. Both offsets are `[x,y]` from the window's top left.
 #[derive(Clone, Copy, Debug)]
 pub struct ContrastStage {
     pub positive: [u8; 2],

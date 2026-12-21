@@ -2,7 +2,7 @@
 use super::{ModelError, Network};
 use plimzi_core::{ImageView, PixelFormat};
 
-/// Object class and object-to-camera unit quaternion in [w, x, y, z] order.
+/// Object class and object-to-camera unit quaternion in `[w, x, y, z]` order.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ObjectView {
     pub class: u32,
@@ -65,7 +65,7 @@ impl<'a> PoseIndex<'a> {
     }
 
     /// Return the nearest known orientation and Euclidean distance between
-    /// unit descriptors, or None above the inclusive cutoff in [0,2].
+    /// unit descriptors, or None above the inclusive cutoff in `[0,2]`.
     /// Equal distances prefer the first inserted view.
     pub fn nearest(
         &self,

@@ -12,7 +12,7 @@ pub struct Lbph {
 
 impl Lbph {
     /// Train from labeled samples. Split the interior (excluding one pixel
-    /// on each side) into equal cells, specified as [columns, rows].
+    /// on each side) into equal cells, specified as `[columns, rows]`.
     pub fn train(samples: &[(u32, ImageView<'_>)], cells: [usize; 2]) -> Result<Self, ImageError> {
         let &(_, first) = samples.first().ok_or(ImageError::InvalidParameter)?;
         let mut model = Self {
@@ -78,7 +78,7 @@ impl Lbph {
         Ok(histograms)
     }
 
-    /// Mean symmetric chi-square distance, scaled to [0,1]. Reject samples
+    /// Mean symmetric chi-square distance, scaled to `[0,1]`. Reject samples
     /// farther than the inclusive cutoff. Training order breaks exact ties.
     pub fn predict(
         &self,
