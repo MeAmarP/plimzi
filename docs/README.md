@@ -31,7 +31,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [9. Validate an ONNX detector](tutorials/09-onnx.md) | Reference probabilities, window stride and suppression |
 | Advanced | [10. Verify a camera overlay](tutorials/10-overlays.md) | Occlusion, perspective and image differences |
 
-For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md) and [Java](../bindings/java/README.md) tutorials use the [native bridge](../bindings/native/README.md).
+For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [Objective-C](../bindings/objc/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 
 ## Troubleshooting
 

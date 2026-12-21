@@ -75,3 +75,8 @@ jobs:
           distribution: temurin
           java-version: '11'
       - run: bash bindings/java/test.sh
+  objective-c:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash bindings/objc/test.sh

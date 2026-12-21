@@ -82,6 +82,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | js | Node.js WebAssembly bindings | [wasm-bindgen package](bindings/js/README.md) | Packed RGB8 grayscale and Gray8 box blur tested on Linux with Node 22. No browser integration. |
 | julia | Julia array bindings | [Julia package](bindings/julia/README.md) | RGB8 and Gray8 arrays converted from column-major storage via the local C bridge. Linux CI target. |
 | java | JNI bindings | [Java tutorial](bindings/java/README.md) | Packed RGB8 conversion and Gray8 box blur. Local classes and shared libraries tested on Linux, OpenJDK 11. |
+| objc | Foundation adapter | [Objective-C tutorial](bindings/objc/README.md) | Gray8 blur and RGB8 conversion on NSData. Local macOS dynamic library. No iOS packaging. |
 | python | CPython extension | [PyO3 and maturin](bindings/python/README.md) | Packed RGB8 grayscale and Gray8 box blur. Tested on Linux with CPython 3.13. Local builds only. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
@@ -91,7 +92,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Remaining work |
 | --- | --- |
-| objc, matlab | Language bindings and packaging |
+| matlab | Language bindings and packaging |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
