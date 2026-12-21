@@ -31,6 +31,8 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [9. Validate an ONNX detector](tutorials/09-onnx.md) | Reference probabilities, window stride and suppression |
 | Advanced | [10. Verify a camera overlay](tutorials/10-overlays.md) | Occlusion, perspective and image differences |
 
+For the same first image in another language, see the [Python tutorial](../bindings/python/README.md).
+
 ## Troubleshooting
 
 * **Unresolved import** — check the feature command in the lesson and run `cargo tree -e features` in the lab. Features on the Plimzi dependency are separate from features defined by your application.

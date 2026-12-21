@@ -71,6 +71,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | datasets, plot | dataset loading and plotting | `contrib::datasets::{Idx, plot}` | Paired unsigned-byte IDX images and labels, single-series Gray8 plots. Borrowed samples and malformed lengths tested. |
 | cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
+| python | CPython extension | [PyO3 and maturin](bindings/python/README.md) | Packed RGB8 grayscale and Gray8 box blur. Tested on Linux with CPython 3.13. Local builds only. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
 ## Unsupported directories
@@ -79,7 +80,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Remaining work |
 | --- | --- |
-| java, js, objc, python, julia, matlab | Language bindings and packaging |
+| java, js, objc, julia, matlab | Language bindings and packaging |
 | cnn_3dobj, dpm, face, wechat_qrcode | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | hdf | Storage adapter |
