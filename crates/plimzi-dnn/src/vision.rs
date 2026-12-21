@@ -1,4 +1,4 @@
-//! Vision adapters for static row-vector models. Inputs are Gray8 windows,
+//! Vision adapters for static row or single-channel NCHW models. Inputs are Gray8 windows,
 //! flattened by row and normalized by 255. No pretrained models are bundled.
 use super::{ModelError, Network};
 use ModelError::{InvalidInput, LimitExceeded};
@@ -66,6 +66,28 @@ impl Network {
             );
         }
         self.run(&values)
+    }
+
+    /// Extract a unit-length descriptor from a Gray8 patch, for example
+    /// an image crop around a detected keypoint. Input samples are divided
+    /// by 255. The caller supplies a compatible ONNX feature network.
+    /// Spatial outputs flatten in NCHW order. Zero embeddings are rejected.
+    pub fn descriptor(&self, patch: ImageView<'_>) -> Result<Vec<f64>, ModelError> {
+        let window = Window {
+            width: patch.width(),
+            height: patch.height(),
+        };
+        window.check(self, patch)?;
+        let features = self.predict_patch(patch, window, 0, 0)?;
+        let norm = features
+            .iter()
+            .map(|&v| f64::from(v).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        if norm == 0. {
+            return Err(InvalidInput);
+        }
+        Ok(features.into_iter().map(|v| f64::from(v) / norm).collect())
     }
 
     /// Evaluates complete windows at a positive stride. Class zero is

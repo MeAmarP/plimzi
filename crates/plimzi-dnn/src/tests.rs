@@ -280,3 +280,30 @@ fn average_pool_ignores_padding_and_limits_work_before_allocation() {
     );
     assert_eq!(budget, 0);
 }
+
+#[test]
+fn matches_padded_keypoint_crops_by_unit_embedding() {
+    use plimzi_core::{ImageView, PixelFormat};
+    let net = Network::from_onnx(EDGES).unwrap();
+    let patch =
+        ImageView::from_bytes(4, 2, PixelFormat::Gray8, 4, &[0, 255, 0, 0, 0, 255, 0, 0]).unwrap();
+    let frame = ImageView::from_bytes(
+        6,
+        2,
+        PixelFormat::Gray8,
+        6,
+        &[99, 0, 255, 0, 0, 32, 98, 0, 255, 0, 0, 65],
+    )
+    .unwrap();
+    let feature = net.descriptor(patch).unwrap();
+    assert!((feature.iter().map(|v| v * v).sum::<f64>() - 1.).abs() < 1e-12);
+    assert_eq!(
+        net.descriptor(frame.crop(1, 0, 4, 2).unwrap()).unwrap(),
+        feature
+    );
+    assert_ne!(
+        net.descriptor(frame.crop(2, 0, 4, 2).unwrap()).unwrap(),
+        feature
+    );
+    assert_eq!(net.descriptor(frame), Err(ModelError::InvalidInput));
+}

@@ -1,6 +1,6 @@
 //! Discrete object pose retrieval with a fixed ONNX feature extractor.
 use super::{ModelError, Network};
-use plimzi_core::{ImageView, PixelFormat};
+use plimzi_core::ImageView;
 
 /// Object class and object-to-camera unit quaternion in `[w, x, y, z]` order.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -31,23 +31,10 @@ impl<'a> PoseIndex<'a> {
         })
     }
     fn descriptor(&self, image: ImageView<'_>) -> Result<Vec<f64>, ModelError> {
-        if image.format() != PixelFormat::Gray8 || [image.width(), image.height()] != self.shape {
+        if [image.width(), image.height()] != self.shape {
             return Err(ModelError::InvalidInput);
         }
-        let mut input = Vec::with_capacity(self.network.width);
-        for y in 0..image.height() {
-            input.extend(image.row(y).unwrap().iter().map(|&p| f32::from(p) / 255.));
-        }
-        let features = self.network.run(&input)?;
-        let norm = features
-            .iter()
-            .map(|&v| f64::from(v).powi(2))
-            .sum::<f64>()
-            .sqrt();
-        if norm == 0. {
-            return Err(ModelError::InvalidInput);
-        }
-        Ok(features.into_iter().map(|v| f64::from(v) / norm).collect())
+        self.network.descriptor(image)
     }
 
     /// Store a reference view. Rotation must have unit length within 1e-6.

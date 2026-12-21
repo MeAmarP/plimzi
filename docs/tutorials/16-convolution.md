@@ -22,6 +22,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(input.shape(), &[1, 1, 2, 4]);
     assert_eq!(input.shape(), net.input_shape());
     let scores = net.run(input.data())?;
+    let feature = net.descriptor(image)?;
+    assert!((feature.iter().map(|x| x*x).sum::<f64>() - 1.).abs() < 1e-12);
     assert_eq!(net.output_shape(), &[1, 2]);
     assert!((scores[1] - 0.5621765).abs() < 1e-6);
     println!("{scores:?}");
@@ -33,6 +35,9 @@ Read the dimensions as batch, channels, height and width. Two filters
 measure neighboring differences in opposite directions. ReLU clips
 negative responses, max pooling keeps local peaks and global pooling
 averages those peaks. Softmax converts the pair into probabilities.
+The descriptor call runs a second pass on pixels divided by 255 and
+normalizes the output to unit length. Use matching preprocessing for
+all patches when comparing descriptors by Euclidean distance.
 
 Change just the two 255 padding bytes. Both scores should stay the same.
 Next halve the scale in `blob` and inspect the new scores before the
