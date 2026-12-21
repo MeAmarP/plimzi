@@ -8,6 +8,7 @@ use cudarc::{
     nvrtc,
 };
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
+use plimzi_imgproc::ContrastStage;
 use plimzi_imgproc::backend::{BackendError, GrayscaleBackend, Transfer};
 use std::sync::Arc;
 
@@ -25,6 +26,8 @@ pub enum Operation<'a> {
     BoxBlur,
     /// One binomial pyramid step with replicated edges and ceiling half dimensions.
     PyrDown,
+    /// Gray8 single-scale detector with up to 256 contrast tests.
+    Cascade(&'a [ContrastStage]),
     Resize {
         width: usize,
         height: usize,
@@ -101,7 +104,8 @@ fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendE
     if f != PixelFormat::Gray8
         && matches!(
             operation,
-            Operation::Fast9(_)
+            Operation::Cascade(_)
+                | Operation::Fast9(_)
                 | Operation::Foreground { .. }
                 | Operation::Stereo { .. }
                 | Operation::Flow { .. }
@@ -112,6 +116,10 @@ fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendE
     }
     let (width, height, format, op, parameter) = match operation {
         Operation::Grayscale => (w, h, PixelFormat::Gray8, 0, 0),
+        Operation::Cascade(stages) => {
+            ContrastStage::validate(stages)?;
+            (w, h, f, 10, stages.len() as u32)
+        }
         Operation::PyrDown => (w.div_ceil(2), h.div_ceil(2), f, 9, 0),
         Operation::BoxBlur => (w, h, f, 1, 0),
         Operation::Resize { width, height } => (width, height, f, 2, 0),
@@ -137,7 +145,9 @@ fn plan(input: ImageView<'_>, operation: Operation<'_>) -> Result<Plan, BackendE
     if bytes.max(download_bytes) > i32::MAX as usize {
         return Err(BackendError::Unsupported);
     }
-    let upload_bytes = if operation.second().is_some() {
+    let upload_bytes = if let Operation::Cascade(stages) = operation {
+        bytes + 6 * stages.len()
+    } else if operation.second().is_some() {
         2 * bytes
     } else {
         bytes
@@ -206,9 +216,19 @@ impl Cuda {
         let first = packed(input)?;
         let second = operation.second().map(packed).transpose()?;
         let a = stream.memcpy_stod(first.as_bytes()).map_err(device_error)?;
-        let b = second
-            .as_ref()
-            .map(|img| stream.memcpy_stod(img.as_bytes()))
+        let mut model = Vec::new();
+        let extra = if let Operation::Cascade(stages) = operation {
+            for stage in stages {
+                model.extend(stage.positive);
+                model.extend(stage.negative);
+                model.extend((stage.minimum + 255).to_le_bytes());
+            }
+            Some(model.as_slice())
+        } else {
+            second.as_ref().map(Image::as_bytes)
+        };
+        let b = extra
+            .map(|bytes| stream.memcpy_stod(bytes))
             .transpose()
             .map_err(device_error)?;
         let len = result.as_bytes().len();
@@ -233,6 +253,7 @@ impl Cuda {
             .arg(&p.parameter);
         // SAFETY: the signature matches image.cu (three device pointers then
         // seven u32s). plan validates both layouts and the kernel guards i<n.
+        // For a cascade, b holds exactly six bytes per validated stage.
         // Inputs are read-only, the output is disjoint, and all copies and
         // kernel work are ordered on the same stream through synchronization.
         unsafe { launch.launch(LaunchConfig::for_num_elems(n)) }.map_err(device_error)?;
@@ -422,4 +443,37 @@ fn compares_motion_and_corners_to_cpu() {
             );
         }
     }
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU, CUDA driver and NVRTC 12.8"]
+fn contrast_cascade_matches_scalar_and_counts_model_bytes() {
+    let gpu = Cuda::new(0).unwrap();
+    let pixels: Vec<u8> = (0..37 * 29)
+        .map(|i| ((i * 29 + i * i) % 251) as u8)
+        .collect();
+    let view = ImageView::from_bytes(30, 29, PixelFormat::Gray8, 37, &pixels).unwrap();
+    let stages = [
+        ContrastStage {
+            positive: [1, 1],
+            negative: [0, 0],
+            minimum: 32,
+        },
+        ContrastStage {
+            positive: [1, 1],
+            negative: [2, 1],
+            minimum: -7,
+        },
+    ];
+    let op = Operation::Cascade(&stages);
+    let reference = plimzi_imgproc::contrast_cascade(view, &stages).unwrap();
+    assert!(reference.as_bytes().contains(&255));
+    assert_eq!(gpu.run(view, op).unwrap(), reference);
+    assert_eq!(
+        gpu.transfers(view, op).unwrap(),
+        Transfer::Copy {
+            upload_bytes: 30 * 29 + 12,
+            download_bytes: 30 * 29
+        }
+    );
 }

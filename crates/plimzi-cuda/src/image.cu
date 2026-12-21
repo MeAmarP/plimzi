@@ -37,5 +37,17 @@ extern "C" __global__ void image_kernel(
         dst[i] = matching(a,b,w,h,i%w,i/w,parameter,op == 7);
     } else if (op == 9) {
         dst[i] = pyr_down(src, (i / c) % ow, (i / c) / ow, i % c);
+    } else if (op == 10) {
+        const unsigned x = i % w, y = i / w;
+        dst[i] = 0;
+        for (unsigned k = 0; k < parameter; ++k) {
+            const unsigned char* stage = b + 6 * k;
+            const unsigned u = x + stage[0], v = y + stage[1];
+            const unsigned r = x + stage[2], s = y + stage[3];
+            if (u >= w || r >= w || v >= h || s >= h) return;
+            const int minimum = stage[4] + 256 * stage[5] - 255;
+            if (a[v * w + u] - a[s * w + r] < minimum) return;
+        }
+        dst[i] = 255;
     }
 }

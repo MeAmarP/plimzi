@@ -153,3 +153,6 @@ pub mod backend;
 
 mod pyramid;
 pub use pyramid::pyr_down;
+
+mod cascade;
+pub use cascade::{ContrastStage, contrast_cascade};
