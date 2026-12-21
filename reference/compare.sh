@@ -37,3 +37,5 @@ c++ -std=c++17 reference/pipeline.cpp -I"$main/modules/core/include" \
 (cd "$build" && ./reference)
 cargo run --locked --example pipeline -- "$build/input.ppm" "$build/actual.pgm"
 cmp "$build/expected.pgm" "$build/actual.pgm"
+
+cargo run --locked --example verify_filters -- "$build"

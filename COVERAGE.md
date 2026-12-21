@@ -38,9 +38,13 @@ are relative to `plimzi`. Use the feature named after the first Rust module
 unless specified otherwise. The default facade enables core, imgproc and
 Netpbm. The default path uses the CPU. Each crate's
 manifest lists internal dependencies. Tests are beside each implementation
-or in [integration tests](tests/). Only the first image pipeline has a
-pinned OpenCV comparison. [Benchmarks](reference/BENCHMARKS.md) cover the
-scalar graph and threaded CPU and CUDA grayscale conversion.
+or in [integration tests](tests/). The first image pipeline and four filter and resampling
+operations have pinned OpenCV comparisons. On the 8×6 fixture filter2D agreed
+exactly, Gaussian blur and bilinear resize differed by at most one intensity
+level on both versions, and affine warp differed by at most one on 5.1.0
+and matched exactly on 4.14.0. [Benchmarks](reference/BENCHMARKS.md) cover the
+scalar graph, threaded CPU and CUDA grayscale conversion, image codecs,
+feature matching and calibration.
 
 | Upstream directories | Reference workflow or symbols | Rust entry points and supported subset | Evidence and limitations |
 | --- | --- | --- | --- |
