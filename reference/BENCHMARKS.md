@@ -146,3 +146,21 @@ initial 1080p median ceilings of 4 ms for scalar and SIMD, 2 ms for
 2–8 workers and 10 ms for each enumerated GPU. Recheck failures on an
 idle host. Require the hardware test separately with
 `cargo test -p plimzi --features gpu --lib hardware_luma -- --ignored --nocapture`.
+
+## Depth sequence registration
+
+[verify_depth](depth.rs) reads the first five timestamp-ordered 16-bit
+DynaFu depth frames from the matching `opencv_extra` revision. Clone all three
+repositories as in [reference CI](../.github/workflows/reference.yml) when
+running `reference/compare.sh`. The camera follows the pinned KinFu defaults
+with focal lengths 525, principal point (319.5, 239.5) and 5,000 depth units
+per metre. Sample every 24 pixels starting at (8, 8), skipping missing depth.
+Register consecutive clouds from identity with a 50 mm distance gate and at
+most eight iterations. Require a rigid fit, over 90% of source points paired
+and less than 15 mm RMS for each step.
+
+Both tags returned the same results on Linux x86-64. The fractions paired
+were 93.26%, 94.10%, 93.18% and 94.90%. RMS distances on the final accepted
+pairs were 11.149, 12.590, 12.208 and 12.336 mm. These are local surface
+residuals. The sequence has no camera trajectory assertion. Synthetic pose
+tests separately check rotation and translation against known ground truth.

@@ -81,7 +81,7 @@ feature matching and calibration.
 | dnn_objdetect, dnn_superres, text | Window detection, tiled reconstruction and text decoding | `dnn::Network::{detect, upscale, read_line}` | Caller-supplied static Gray8 patch classifiers or upsamplers. Class-wise suppression, CTC repeat/blank handling and output byte limits tested with synthetic ONNX weights. No pretrained recognition or full-scene text localization. |
 | photo, stitching, reg | denoising, inpaint, exposure fusion, tone mapping, panorama registration | `photo::{median, inpaint, fuse, tonemap, stitching}` | Impulse restoration, nearest-seed fill, triangular exposure weighting, global luminance curve and integer translation. Minimum-cost seams across rows or columns. Exact reconstruction of overlapping crops. No general panorama optimizer. |
 | viz, ovis | Point cloud visualization and camera overlays | `ptcloud::Scene` with `geometry::{Camera, Pose}` | CPU RGB8 point and triangle rendering with shared depth. Tests cover occlusion and both windings. No interactive window, scene import, lighting or near-plane clipping. |
-| ptcloud, rgbd, surface_matching | RGB-D projection, filtering, registration and mesh export | `ptcloud::{rgbd, normal, voxel_filter, translation, registration, VoxelMap, read_xyz, write_ply}` | Registered RGB with depth in camera units, face normals, corresponding-point translation, XYZ text input and ASCII PLY output. Gated point-to-point ICP, inlier RGB-D track odometry and sparse color fusion tested on synthetic views. No dense TSDF or loop closure. |
+| ptcloud, rgbd, surface_matching | RGB-D projection, filtering, registration and mesh export | `ptcloud::{rgbd, normal, voxel_filter, translation, registration, VoxelMap, read_xyz, write_ply}` | Registered RGB with depth in camera units, face normals, corresponding-point translation, XYZ text input and ASCII PLY output. Gated point-to-point ICP, inlier RGB-D track odometry and sparse color fusion tested on synthetic views. ICP also checked on five DynaFu frames. No dense TSDF or loop closure. |
 | ml | KNearest, kmeans, regression | `ml::{Knn, kmeans, ridge}` | Fixed f64 vectors. Labeled clusters, vote ties and fitted lines tested. No saved-model interchange. |
 | gapi | computation graphs | `gapi::{Graph, Op, Shape}` | Fixed shape DAG with persistent node buffers for gray, threshold, blur and resize. Pointer reuse and streamed PNG mask tests. |
 | ximgproc, xphoto, intensity_transform, img_hash | thinning, white balance, gamma, image hash | `contrib::{thin, white_balance, gamma, difference_hash}` | Zhang–Suen, RGB gray-world, per-channel gamma, 64-bit horizontal differences. Synthetic skeleton, missing channel and ramp tests. |
@@ -148,7 +148,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
   The largest region contained 125,048 pixels. This is a reproducibility
   observation for that image and decoder version.
 * Linux reference jobs use CMake, Ninja, Python 3 and a C++17 compiler.
-  Check out each pinned source under `$work/opencv-$tag` and
-  `$work/opencv_contrib-$tag`, then run
-  `bash reference/compare.sh "$tag" "$work"`. The synthetic pipeline
-  needs no test data. CI also verifies the matching opencv_extra revision.
+  Check out each pinned source under `$work/opencv-$tag`,
+  `$work/opencv_contrib-$tag` and `$work/opencv_extra-$tag`, then run
+  `bash reference/compare.sh "$tag" "$work"`. Include the DynaFu depth directory
+  as shown in [reference CI](.github/workflows/reference.yml).

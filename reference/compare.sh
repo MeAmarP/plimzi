@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the workspace root with matching opencv and opencv_contrib clones.
+# Run from the workspace root with matching opencv, opencv_contrib and opencv_extra clones.
 set -euo pipefail
 tag=${1:?expected version}
 work=$(realpath "${2:?expected scratch directory}")
@@ -14,8 +14,6 @@ with open("reference/inventory.json") as f:
     pinned = json.load(f)[tag]
 for repo in ("opencv", "opencv_contrib", "opencv_extra"):
     path = pathlib.Path(work, repo + "-" + tag)
-    if repo == "opencv_extra" and not path.exists():
-        continue  # This synthetic fixture needs no external data.
     head = subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"], text=True).strip()
     if head != pinned[repo]:
         sys.exit(f"Unexpected {repo} revision {head}")
@@ -43,3 +41,8 @@ cargo run --locked --example verify_filters -- "$build"
 photo="$main/samples/data/fruits.jpg"
 echo "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1  $photo" | sha256sum --check
 cargo run --locked --features video,photo,formats --example verify_motion -- "$photo"
+
+extra="$work/opencv_extra-$tag"
+sequence=testdata/cv/rgbd/dynafu/depth
+test -z "$(git -C "$extra" status --porcelain -- "$sequence")"
+cargo run --locked --features geometry,ptcloud,formats --example verify_depth -- "$extra/$sequence"

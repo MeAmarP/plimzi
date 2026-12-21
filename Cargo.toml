@@ -122,3 +122,8 @@ required-features = ["video", "photo", "formats"]
 
 [dev-dependencies]
 stats_alloc = "0.1"
+
+[[example]]
+name = "verify_depth"
+path = "reference/depth.rs"
+required-features = ["geometry", "ptcloud", "formats"]

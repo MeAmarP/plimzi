@@ -17,6 +17,8 @@ jobs:
               --sparse "https://github.com/opencv/$repo.git" "$RUNNER_TEMP/$repo-${{ matrix.tag }}"
             if [ "$repo" != opencv_extra ]; then
               git -C "$RUNNER_TEMP/$repo-${{ matrix.tag }}" sparse-checkout disable
+            else
+              git -C "$RUNNER_TEMP/$repo-${{ matrix.tag }}" sparse-checkout set testdata/cv/rgbd/dynafu/depth
             fi
           done
           bash reference/compare.sh "${{ matrix.tag }}" "$RUNNER_TEMP"
