@@ -21,7 +21,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Test transpose, inverse and least-squares residuals including rank-deficient input in `core::least_squares`.
 - [x] Compare the grayscale, blur and nearest resize pipeline against both pinned tags with `reference/compare.sh`.
 - [x] Exercise gradients, edges, morphology, contours, components and drawing in plimzi-imgproc.
-- [ ] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
+- [x] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
 - [ ] Check bilinear resampling, affine and perspective maps at fractional coordinates.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
 - [ ] Preserve 16-bit PNG and TIFF samples, channel order and alpha.

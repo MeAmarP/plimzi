@@ -1,6 +1,8 @@
 //! Scalar image processing operations on owned buffers or borrowed views.
 #![forbid(unsafe_code)]
 
+mod filter;
+pub use filter::{filter_2d, gaussian_blur, gaussian_plane};
 use plimzi_core::{Image, ImageError, ImageView, ImageViewMut, PixelFormat};
 
 /// Converts RGB to grayscale with rounded BT.601 luma weights, ignoring alpha, or copies grayscale input.
