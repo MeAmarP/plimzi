@@ -80,3 +80,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash bindings/objc/test.sh
+  mex:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/matlab
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave-dev
+      - run: cargo build --manifest-path ../native/Cargo.toml --locked --release
+      - run: |
+          mkoctfile --mex plimzi_filter.c -L../native/target/release -lplimzi_native
+          LD_LIBRARY_PATH=../native/target/release octave-cli --quiet --eval 'test_plimzi'
