@@ -94,3 +94,17 @@ encoding, verification and matching are outside the timed section.
 Both descriptor extractors cap output at 300 features. MSER accepts areas
 10 through 300 and variation up to 0.25. The calibration check requires
 less than 1e-8 pixels RMS on the noise-free fixture.
+
+## Tracking and panorama reconstruction
+
+Run `reference/compare.sh` with either pinned release. The script verifies
+the digest of OpenCV's `samples/data/fruits.jpg`, then runs
+[verify_motion](motion.rs). The fixture stays outside the package.
+Two RGB crops separated by 96 pixels must stitch back to the decoded
+photograph byte for byte. A 32×32 square starts at (160, 110) in the first
+400×300 Gray8 crop. Shift the crop horizontally by 1, 3, 4, 6, 4, 2 and 0
+pixels relative to the original. Compare predicted boxes with the known
+shift at every step. Minimum intersection over union was 1.0000 for
+both linear KCF and the rectangular CSRT variant on Linux x86-64.
+The regression floor is 0.80. This measures translation on a static
+scene. Occlusion, scale changes and independent object motion remain untested.

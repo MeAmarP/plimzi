@@ -105,3 +105,8 @@ required-features = ["features", "geometry", "formats"]
 [[example]]
 name = "verify_filters"
 path = "reference/filters.rs"
+
+[[example]]
+name = "verify_motion"
+path = "reference/motion.rs"
+required-features = ["video", "photo", "formats"]

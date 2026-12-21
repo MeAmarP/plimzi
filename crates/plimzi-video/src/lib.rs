@@ -1,5 +1,6 @@
 //! Timestamped frame streams, background modeling and tracking.
 #![forbid(unsafe_code)]
+pub mod tracker;
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 use plimzi_imgproc::match_template;
 use std::time::Duration;

@@ -46,7 +46,8 @@ test module or command. Keep follow-up work open until there is evidence.
 ## Later work and release gates
 
 - [x] P3 — Run the native convolution fixture and [Python ONNX Runtime and LiteRT tests](../bindings/python/tests/test_inference.py).
-- [ ] P4 — Add KCF/CSRT, live camera tests, panorama seams, ICP, odometry and RGB-D fusion.
+- [x] P4 — Test KCF and CSRT variants, panorama seams, ICP, RGB-D odometry and sparse fusion. See [motion measurements](../reference/BENCHMARKS.md).
+- [ ] Verify live capture on a selected Linux device. Set `PLIMZI_CAMERA` to its numeric index and run `timeout 30s cargo test -p plimzi-video --features ffmpeg --test camera -- --ignored`. This reads two frames into memory.
 - [ ] P5 — Measure SIMD and portable GPU paths, including allocations and transfer costs.
 - [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
 - [ ] P6 — Fuzz decoders, add property tests, audit FFI and establish performance budgets.

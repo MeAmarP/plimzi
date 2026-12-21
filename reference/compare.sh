@@ -39,3 +39,7 @@ cargo run --locked --example pipeline -- "$build/input.ppm" "$build/actual.pgm"
 cmp "$build/expected.pgm" "$build/actual.pgm"
 
 cargo run --locked --example verify_filters -- "$build"
+
+photo="$main/samples/data/fruits.jpg"
+echo "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1  $photo" | sha256sum --check
+cargo run --locked --features video,photo,formats --example verify_motion -- "$photo"
