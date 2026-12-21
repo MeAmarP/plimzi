@@ -122,3 +122,6 @@ mod tests {
 }
 
 pub mod markers;
+
+mod lbph;
+pub use lbph::Lbph;
