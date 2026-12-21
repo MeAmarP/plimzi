@@ -347,3 +347,5 @@ mod tests {
 }
 
 pub mod numeric;
+
+pub mod storage;
