@@ -108,3 +108,41 @@ shift at every step. Minimum intersection over union was 1.0000 for
 both linear KCF and the rectangular CSRT variant on Linux x86-64.
 The regression floor is 0.80. This measures translation on a static
 scene. Occlusion, scale changes and independent object motion remain untested.
+
+## Host-to-host backend comparison
+
+Run `cargo bench --locked --features parallel,simd,gpu --bench grayscale`.
+These measurements use the Xeon W-11955M and Rust 1.85.1 above with the
+default x86-64 release target. The benchmark verifies RGB ramp output
+against scalar, warms up five times per backend, then measures 31 calls
+including allocation and release. Adapter creation and pipeline compilation
+are outside the timer. Allocation counts are median Rust allocation calls
+measured by the dev-only `stats_alloc`, excluding driver and device heaps.
+Process peak RSS was 289,564 KiB across the whole run including both drivers.
+
+| Size | Backend | Median ms | p95 ms | MP/s | Allocations |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 640×480 | Scalar | 0.261 | 0.354 | 1176.9 | 1 |
+| 640×480 | 4 workers | 0.142 | 0.159 | 2168.9 | 23 |
+| 640×480 | SIMD | 0.366 | 0.424 | 838.9 | 1 |
+| 640×480 | Intel UHD Vulkan | 2.457 | 2.747 | 125.0 | 77 |
+| 640×480 | RTX A5000 Laptop Vulkan | 1.843 | 1.964 | 166.7 | 77 |
+| 1920×1080 | Scalar | 1.903 | 1.969 | 1089.6 | 1 |
+| 1920×1080 | 2 workers | 1.198 | 2.617 | 1731.1 | 15 |
+| 1920×1080 | 4 workers | 1.101 | 1.376 | 1882.9 | 23 |
+| 1920×1080 | 8 workers | 0.427 | 0.487 | 4861.9 | 39 |
+| 1920×1080 | SIMD | 2.483 | 2.556 | 835.1 | 1 |
+| 1920×1080 | Intel UHD Vulkan | 7.644 | 11.467 | 271.3 | 78 |
+| 1920×1080 | RTX A5000 Laptop Vulkan | 3.673 | 4.107 | 564.6 | 78 |
+
+Each GPU call uploads 921,600 or 6,220,800 bytes and reads back 307,200
+or 2,073,600 bytes, respectively. CPU paths use host memory directly.
+Scalar outperformed the explicit SIMD path here. Eight workers had the
+lowest median for 1080p. No dispatch depends on this ranking.
+
+The benchmark enforces one median allocation for scalar and SIMD.
+On the reference configuration only, set `PLIMZI_CHECK_1080P=1` for
+initial 1080p median ceilings of 4 ms for scalar and SIMD, 2 ms for
+2–8 workers and 10 ms for each enumerated GPU. Recheck failures on an
+idle host. Require the hardware test separately with
+`cargo test -p plimzi --features gpu --lib hardware_luma -- --ignored --nocapture`.

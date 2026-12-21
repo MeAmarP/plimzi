@@ -33,6 +33,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+wgpu = { version = "25", default-features = false, features = ["vulkan", "metal", "dx12", "wgsl"], optional = true }
+pollster = { version = "0.4", optional = true }
 plimzi-cuda = { workspace = true, optional = true }
 plimzi-contrib = { workspace = true, optional = true }
 plimzi-gapi = { workspace = true, optional = true }
@@ -49,6 +51,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+gpu = ["dep:wgpu", "dep:pollster"]
 simd = ["plimzi-imgproc/simd"]
 qr-model = ["objdetect", "dnn", "plimzi-objdetect/qr-model"]
 fonts = ["contrib", "plimzi-contrib/fonts"]
@@ -111,3 +114,6 @@ path = "reference/filters.rs"
 name = "verify_motion"
 path = "reference/motion.rs"
 required-features = ["video", "photo", "formats"]
+
+[dev-dependencies]
+stats_alloc = "0.1"

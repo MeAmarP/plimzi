@@ -31,6 +31,13 @@ feature uses dynamically loaded `cudarc` bindings and NVRTC 12.8. It
 compiles the bundled kernel at initialization. Native calls and kernel
 launches are isolated in plimzi-cuda. See the [device tutorial](docs/tutorials/07-cuda.md).
 
+The optional `simd` feature exposes `imgproc::backend::Simd` via `wide`.
+The `gpu` feature adds `gpu::Gpu` on native targets via `wgpu` and
+`pollster`. Enumerate hardware with `Gpu::devices()`, select a name with
+`Gpu::open` and reuse it for RGB8 or RGBA8. Transfers include padding up
+to four pixels. Only Vulkan on Linux has device evidence. Metal and DX12
+are experimental. See [measurements](reference/BENCHMARKS.md).
+
 ## Migration map
 
 Rows apply to the tags that contain the listed directories. Rust paths

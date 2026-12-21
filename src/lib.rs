@@ -39,3 +39,6 @@ pub mod tutorials;
 
 #[cfg(all(feature = "cuda", target_os = "linux", target_arch = "x86_64"))]
 pub use plimzi_cuda as cuda;
+
+#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+pub mod gpu;
