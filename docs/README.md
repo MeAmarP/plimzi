@@ -32,6 +32,9 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [10. Verify a camera overlay](tutorials/10-overlays.md) | Occlusion, perspective and image differences |
 | Intermediate | [11. Store and resample a crop](tutorials/11-sampling.md) | Byte limits, inverse coordinates and half-pixel shifts |
 | Intermediate | [12. Preserve precision and timing](tutorials/12-precision.md) | 16-bit images, metadata and animation budgets |
+| Advanced | [13. Measure a feature match](tutorials/13-matching.md) | ORB, SIFT and known translation |
+| Advanced | [14. Calibrate and rectify](tutorials/14-calibration.md) | Camera fitting, stereo alignment and depth |
+| Advanced | [15. Refine a reconstruction](tutorials/15-bundle.md) | Anchors, pose updates and reprojection error |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md), [Objective-C](../bindings/objc/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 

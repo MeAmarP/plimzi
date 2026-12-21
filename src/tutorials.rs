@@ -38,3 +38,15 @@ pub mod sampling {}
 #[cfg(feature = "formats")]
 #[doc = include_str!("../docs/tutorials/12-precision.md")]
 pub mod precision {}
+
+#[cfg(feature = "features")]
+#[doc = include_str!("../docs/tutorials/13-matching.md")]
+pub mod matching {}
+
+#[cfg(feature = "geometry")]
+#[doc = include_str!("../docs/tutorials/14-calibration.md")]
+pub mod calibration {}
+
+#[cfg(feature = "geometry")]
+#[doc = include_str!("../docs/tutorials/15-bundle.md")]
+pub mod bundle {}

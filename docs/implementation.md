@@ -41,7 +41,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Estimate nonplanar pose with known intrinsics and reject degenerate scenes.
 - [x] Rectify a calibrated stereo rig and check vertical alignment and disparity.
 - [x] Jointly refine camera poses and landmarks with fixed gauge and measure reprojection error.
-- [ ] Publish runnable lessons and representative timing results for P1 and P2.
+- [x] Publish [runnable lessons 11–15](README.md) and [representative timing results](../reference/BENCHMARKS.md) for P1 and P2.
 
 ## Later work and release gates
 
