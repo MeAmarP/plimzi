@@ -41,7 +41,7 @@ impl std::fmt::Display for ModelError {
             Self::LimitExceeded => "ONNX resource limit exceeded",
             Self::InvalidModel => "malformed ONNX graph",
             Self::Unsupported => "unsupported ONNX model or operator",
-            Self::InvalidInput => "invalid input vector length",
+            Self::InvalidInput => "invalid model input or parameters",
             Self::NonFinite => "nonfinite model, input or result",
         })
     }
@@ -256,3 +256,6 @@ mod tests;
 
 mod vision;
 pub use vision::{Detection, Window};
+
+mod poses;
+pub use poses::{ObjectView, PoseIndex};

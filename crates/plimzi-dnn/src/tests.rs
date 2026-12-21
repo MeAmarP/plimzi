@@ -167,3 +167,46 @@ fn reconstructs_tiles_from_an_onnx_matrix_and_checks_budget() {
     assert_eq!(net.upscale(view, 1, 2, 7), Err(LimitExceeded));
     assert_eq!(net.upscale(view, 0, 2, 8), Err(InvalidInput));
 }
+
+#[test]
+fn retrieves_labeled_orientation_and_rejects_invalid_views() {
+    let model = Network::from_onnx(&fixture().encode_to_vec()).unwrap();
+    let mut gallery = PoseIndex::new(&model, 1, 2).unwrap();
+    let image =
+        |data| ImageView::from_bytes(1, 2, plimzi_core::PixelFormat::Gray8, 2, data).unwrap();
+    let front = ObjectView {
+        class: 7,
+        rotation: [1., 0., 0., 0.],
+    };
+    let back = ObjectView {
+        class: 7,
+        rotation: [0., 0., 1., 0.],
+    };
+    let a = image(&[255, 7, 0]);
+    let b = image(&[0, 7, 255]);
+    assert_eq!(gallery.nearest(a, 1.).unwrap(), None);
+    gallery.insert(front, a).unwrap();
+    assert_eq!(gallery.nearest(b, 0.1).unwrap(), None);
+    gallery.insert(back, b).unwrap();
+    assert_eq!(gallery.nearest(b, 0.).unwrap(), Some((back, 0.)));
+    assert_eq!(
+        gallery
+            .nearest(image(&[250, 0, 1]), 0.1)
+            .unwrap()
+            .unwrap()
+            .0,
+        front
+    );
+    assert!(
+        gallery
+            .insert(
+                ObjectView {
+                    rotation: [0.; 4],
+                    ..back
+                },
+                a
+            )
+            .is_err()
+    );
+    assert!(PoseIndex::new(&model, 2, 2).is_err());
+}

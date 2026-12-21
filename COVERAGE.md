@@ -56,6 +56,7 @@ scalar graph and threaded CPU and CUDA grayscale conversion.
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | wechat_qrcode | Upscale and decode small QR symbols | `objdetect::small_qr_codes` with feature `qr-model` | Caller-supplied tiled ONNX upsampler followed by quircs. Generated one-pixel modules, replication weights and original coordinates tested. No WeChat detector or Caffe models. |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection | `objdetect::{qr_codes, ean13, markers}` | Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. No built-in dictionaries or ChArUco. |
+| cnn_3dobj | Object class and orientation retrieval | `dnn::{PoseIndex, ObjectView}` | Nearest labeled view in normalized ONNX embedding space. Tested with synthetic crops and quaternions. Discrete orientations only. No Caffe, convolution, training or pretrained assets. |
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network}` | See model contract below. Known classifier result and truncated protobuf tests. |
 | dnn_objdetect, dnn_superres, text | Window detection, tiled reconstruction and text decoding | `dnn::Network::{detect, upscale, read_line}` | Caller-supplied static Gray8 patch classifiers or upsamplers. Class-wise suppression, CTC repeat/blank handling and output byte limits tested with synthetic ONNX weights. No pretrained recognition or full-scene text localization. |
 | photo, stitching, reg | denoising, inpaint, exposure fusion, tone mapping, panorama registration | `photo::{median, inpaint, fuse, tonemap, stitching}` | Impulse restoration, nearest-seed fill, triangular exposure weighting, global luminance curve and integer translation. Exact reconstruction of overlapping crops. No general panorama optimizer. |
@@ -86,7 +87,6 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | java, objc, julia, matlab | Language bindings and packaging |
-| cnn_3dobj | Model runners and assets specific to those workflows |
 | dnns_easily_fooled | Research scope and ownership decision |
 | cudalegacy, cudaobjdetect, cudev, cannops, fastcv | Vendor runtimes, real-device comparisons and transfer benchmarks |
 
