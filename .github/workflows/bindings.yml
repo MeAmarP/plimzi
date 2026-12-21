@@ -21,3 +21,23 @@ jobs:
           python -m pip install 'maturin>=1.8,<2'
           maturin develop --locked --extras hdf
           python -m unittest discover -s tests
+  javascript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup override set 1.85.1
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo install --locked wasm-bindgen-cli --version 0.2.100 --bin wasm-bindgen
+      - run: |
+          cargo build --locked --target wasm32-unknown-unknown --release
+          wasm-bindgen --target nodejs --out-dir pkg target/wasm32-unknown-unknown/release/plimzi_js.wasm
+          node test.js
