@@ -47,6 +47,7 @@ test module or command. Keep follow-up work open until there is evidence.
 
 - [x] P3 — Run the native convolution fixture and [Python ONNX Runtime and LiteRT tests](../bindings/python/tests/test_inference.py).
 - [x] P4 — Test KCF and CSRT variants, panorama seams, ICP, RGB-D odometry and sparse fusion. See [motion measurements](../reference/BENCHMARKS.md).
+- [x] Recover ChArUco corners on rotated and partly visible boards. Run `cargo test -p plimzi-objdetect --test charuco` and [lesson 22](tutorials/22-charuco.md).
 - [x] Decode local image and video files and compare frame counts to ffprobe. See [lesson 20](tutorials/20-local-media.md). Live camera capture remains unverified and outside these tests.
 - [x] P5 — Measure SIMD and Vulkan paths with [allocation, latency and transfer budgets](../reference/BENCHMARKS.md#host-to-host-backend-comparison).
 - [x] Verify [vendor worker](../adapters/README.md) transport on CPU, compile both vendor interfaces against pinned headers and run a [synthetic confidence sweep](../reference/RESEARCH.md).

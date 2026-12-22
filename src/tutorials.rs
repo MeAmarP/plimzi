@@ -70,3 +70,7 @@ pub mod backends {}
 #[cfg(all(feature = "contrib", feature = "photo"))]
 #[doc = include_str!("../docs/tutorials/21-detail.md")]
 pub mod detail {}
+
+#[cfg(feature = "objdetect")]
+#[doc = include_str!("../docs/tutorials/22-charuco.md")]
+pub mod charuco {}
