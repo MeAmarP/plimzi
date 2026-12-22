@@ -47,6 +47,8 @@ int main() {
     write(filtered);
     cv::equalizeHist(gray, filtered);
     write(filtered);
+    cv::createCLAHE(2.0, {2,2})->apply(gray, filtered);
+    write(filtered);
     cv::medianBlur(gray, filtered, 3);
     write(filtered);
     const auto cross = cv::getStructuringElement(cv::MORPH_CROSS, {3,3});

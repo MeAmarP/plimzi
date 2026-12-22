@@ -1,4 +1,5 @@
 //! Point operations and histogram transforms for strided Gray8 images.
+pub use crate::clahe::clahe;
 use crate::{filled, histogram, require_gray};
 use plimzi_core::{Image, ImageError, ImageView};
 
