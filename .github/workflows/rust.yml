@@ -19,6 +19,8 @@ jobs:
         if: runner.os == 'Linux'
       - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace
+      - name: Verify CPU segmentation, detection and tracking
+        run: cargo test --locked --no-default-features --features dnn,objdetect --test cpu_vision
       - run: cargo test --locked --workspace --all-features
       - run: cargo run --locked --features dnn --example confidence
         if: matrix.os == 'ubuntu-latest'
