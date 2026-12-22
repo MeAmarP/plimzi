@@ -128,9 +128,10 @@ These are open work items. No exclusion, ownership or hardware support is implie
 * The optional ONNX loader accepts a single default-domain opset 13 chain
   in IR versions 7 through 9. Input and output must be static float32
   `[1,N]` or `[1,C,H,W]` tensors. Supported nodes are MatMul with a constant right matrix,
-  vector Add, Relu, Sigmoid, row Softmax, Flatten (axis 1), 2D Conv with
+  vector Add, Relu, Sigmoid, single-axis Softmax, Flatten (axis 1), 2D Conv with
   optional bias, MaxPool, AveragePool and GlobalAveragePool. Spatial layers
-  allow explicit padding and strides, unit dilation, group one and at most
+  allow explicit padding and strides, unit dilation, grouped and depthwise
+  convolution and at most
   64 million aggregate kernel taps. The [generated edge model](reference/model.py)
   agrees with ONNX ReferenceEvaluator and ONNX Runtime within 1e-6.
   Initializers are embedded and consumed once. The limits are 1 MiB of

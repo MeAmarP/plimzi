@@ -56,7 +56,7 @@ enum Layer {
     Bias(Vec<f32>),
     Relu,
     Sigmoid,
-    Softmax,
+    Softmax { classes: usize, stride: usize },
 }
 
 pub struct Network {
@@ -166,8 +166,20 @@ impl Network {
                 node.op.as_str(),
                 "Conv" | "MaxPool" | "AveragePool" | "GlobalAveragePool"
             );
-            let axis = matches!(node.attributes.as_slice(),[a] if a.name=="axis" && a.kind==2 && a.integer==Some(1) && a.reference.is_empty() && matches!(node.op.as_str(),"Flatten"|"Softmax"));
-            if !node.domain.is_empty() || (!node.attributes.is_empty() && !spatial && !axis) {
+            let axis = match node.attributes.as_slice() {
+                [] => None,
+                _ if spatial => None,
+                [a] if matches!(node.op.as_str(), "Softmax" | "Flatten")
+                    && a.name == "axis"
+                    && a.kind == 2
+                    && a.ints.is_empty()
+                    && a.reference.is_empty() =>
+                {
+                    Some(a.integer.ok_or(InvalidModel)?)
+                }
+                _ => return Err(Unsupported),
+            };
+            if !node.domain.is_empty() {
                 return Err(Unsupported);
             }
             let [next] = node.outputs.as_slice() else {
@@ -190,11 +202,23 @@ impl Network {
             let layer = match (node.op.as_str(), node.inputs.as_slice()) {
                 ("Relu", [_]) => Layer::Relu,
                 ("Sigmoid", [_]) => Layer::Sigmoid,
-                ("Flatten", [_]) => {
+                ("Flatten", [_]) if axis.unwrap_or(1) == 1 => {
                     dims_now = vec![1, n];
                     continue;
                 }
-                ("Softmax", [_]) if dims_now.len() == 2 => Layer::Softmax,
+                ("Softmax", [_]) => {
+                    // Opset 13 normalizes one axis, defaulting to the last.
+                    let rank = dims_now.len() as i64;
+                    let axis = axis.unwrap_or(-1);
+                    if !(-rank..rank).contains(&axis) {
+                        return Err(InvalidModel);
+                    }
+                    let dim = axis.rem_euclid(rank) as usize;
+                    Layer::Softmax {
+                        classes: dims_now[dim],
+                        stride: dims_now[dim + 1..].iter().product(),
+                    }
+                }
                 ("MatMul", [_, key]) if dims_now.len() == 2 => {
                     let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
                     let [rows, cols] = dims.as_slice() else {
@@ -268,14 +292,24 @@ impl Network {
                         *v = 1. / (1. + (-*v).exp());
                     }
                 }
-                Layer::Softmax => {
-                    let max = x.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-                    for v in &mut x {
-                        *v = (*v - max).exp();
-                    }
-                    let sum = x.iter().sum::<f32>();
-                    for v in &mut x {
-                        *v /= sum;
+                Layer::Softmax { classes, stride } => {
+                    for group in x.chunks_exact_mut(classes * stride) {
+                        for offset in 0..*stride {
+                            let lane = &mut group[offset..];
+                            let max = lane
+                                .iter()
+                                .step_by(*stride)
+                                .copied()
+                                .fold(f32::NEG_INFINITY, f32::max);
+                            let mut sum = 0.;
+                            for v in lane.iter_mut().step_by(*stride) {
+                                *v = (*v - max).exp();
+                                sum += *v;
+                            }
+                            for v in lane.iter_mut().step_by(*stride) {
+                                *v /= sum;
+                            }
+                        }
                     }
                 }
             }

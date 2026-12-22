@@ -3,7 +3,11 @@ use super::{HashMap, ModelError, ModelError::*, wire};
 
 type Constants = HashMap<String, (Vec<i64>, Vec<f32>)>;
 enum Kernel {
-    Conv { weights: Vec<f32>, bias: Vec<f32> },
+    Conv {
+        weights: Vec<f32>,
+        bias: Vec<f32>,
+        groups: usize,
+    },
     Max,
     Average,
 }
@@ -41,6 +45,7 @@ impl Spatial {
         let &[1, c, h, w] = shape.as_slice() else {
             return Err(Unsupported);
         };
+        let mut groups = 1;
         let mut stride = [1, 1];
         let mut pads = [0; 4];
         let mut size = None;
@@ -54,7 +59,9 @@ impl Spatial {
                 ("pads", 7, None) => pads = array(&a.ints)?,
                 ("kernel_shape", 7, None) => size = Some(array(&a.ints)?),
                 ("dilations", 7, None) if a.ints == [1, 1] => {}
-                ("group", 2, Some(1)) if node.op == "Conv" => {}
+                ("group", 2, Some(n)) if node.op == "Conv" && a.ints.is_empty() => {
+                    groups = usize::try_from(n).map_err(|_| InvalidModel)?;
+                }
                 _ => return Err(Unsupported),
             }
         }
@@ -63,7 +70,10 @@ impl Spatial {
                 let (dims, weights) = constants.remove(key).ok_or(InvalidModel)?;
                 let [m, d, y, x] = array(&dims)?;
                 if m == 0
-                    || d != c
+                    || groups == 0
+                    || c % groups != 0
+                    || m % groups != 0
+                    || d != c / groups
                     || y == 0
                     || x == 0
                     || size.is_some_and(|s| s != [y, x])
@@ -84,7 +94,15 @@ impl Spatial {
                 } else {
                     vec![0.; m]
                 };
-                (Kernel::Conv { weights, bias }, m, c)
+                (
+                    Kernel::Conv {
+                        weights,
+                        bias,
+                        groups,
+                    },
+                    m,
+                    d,
+                )
             }
             ("MaxPool", [_]) => (Kernel::Max, c, 1),
             ("AveragePool", [_]) => (Kernel::Average, c, 1),
@@ -129,15 +147,23 @@ impl Spatial {
         let [kh, kw] = self.size;
         let mut out = Vec::with_capacity(channels * oh * ow);
         for m in 0..channels {
+            let (first, inputs) = match &self.kernel {
+                Kernel::Conv { groups, .. } => {
+                    let inputs = depth / groups;
+                    (m / (channels / groups) * inputs, inputs)
+                }
+                _ => (m, 1),
+            };
             for y in 0..oh {
                 for x in 0..ow {
-                    let (range, mut value) = match &self.kernel {
-                        Kernel::Conv { bias, .. } => (0..depth, bias[m]),
-                        Kernel::Max => (m..m + 1, f32::NEG_INFINITY),
-                        Kernel::Average => (m..m + 1, 0.),
+                    let mut value = match &self.kernel {
+                        Kernel::Conv { bias, .. } => bias[m],
+                        Kernel::Max => f32::NEG_INFINITY,
+                        Kernel::Average => 0.,
                     };
                     let mut count = 0usize;
-                    for c in range {
+                    for local in 0..inputs {
+                        let c = first + local;
                         for v in 0..kh {
                             let row = (y * self.stride[0] + v).wrapping_sub(self.pad[0]);
                             if row >= h {
@@ -151,8 +177,8 @@ impl Spatial {
                                 let pixel = src[(c * h + row) * w + col];
                                 match &self.kernel {
                                     Kernel::Conv { weights, .. } => {
-                                        value +=
-                                            pixel * weights[((m * depth + c) * kh + v) * kw + u]
+                                        value += pixel
+                                            * weights[((m * inputs + local) * kh + v) * kw + u]
                                     }
                                     Kernel::Max => value = value.max(pixel),
                                     Kernel::Average => {

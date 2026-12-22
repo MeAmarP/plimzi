@@ -307,3 +307,58 @@ fn matches_padded_keypoint_crops_by_unit_embedding() {
     );
     assert_eq!(net.descriptor(frame), Err(ModelError::InvalidInput));
 }
+
+#[test]
+fn grouped_convolution_uses_local_weights_and_separate_input_planes() {
+    let node = Node {
+        op: "Conv".into(),
+        inputs: vec!["x".into(), "w".into()],
+        attributes: vec![Attribute {
+            name: "group".into(),
+            kind: 2,
+            integer: Some(2),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let plan = |groups, channels, outputs| {
+        let mut node = node.clone();
+        node.attributes[0].integer = Some(groups);
+        let mut weights = HashMap::from([(
+            "w".into(),
+            (vec![outputs, 2, 1, 1], vec![1., 2., 3., 4., 5., 6., 7., 8.]),
+        )]);
+        spatial::Spatial::parse(&node, &mut vec![1, channels, 1, 1], &mut weights, &mut 8)
+    };
+    let conv = plan(2, 4, 4).unwrap();
+    assert_eq!(conv.apply(&[1., 2., 3., 4.]), [5., 11., 39., 53.]);
+    for (g, c, m) in [(0, 4, 4), (-1, 4, 4), (2, 3, 4), (1, 4, 4), (2, 4, 3)] {
+        assert!(matches!(plan(g, c, m), Err(InvalidModel)));
+    }
+}
+
+#[test]
+fn spatial_softmax_normalizes_only_the_selected_axis() {
+    let mut model = Model::decode(EDGES).unwrap();
+    let graph = model.graph.as_mut().unwrap();
+    graph.weights.clear();
+    graph.nodes.drain(..5);
+    graph.nodes[0].inputs = vec!["x".into()];
+    graph.outputs[0].kind = graph.inputs[0].kind.clone();
+    let values = [1000., 1000., 1000., 1000., -1000., -1000., -1000., -1000.];
+    let run = |m: &Model| Network::from_onnx(&m.encode_to_vec())?.run(&values);
+    assert_eq!(run(&model).unwrap(), [0.25; 8]);
+    for axis in [2, -2, 4, -5] {
+        model.graph.as_mut().unwrap().nodes[0].attributes = vec![Attribute {
+            name: "axis".into(),
+            kind: 2,
+            integer: Some(axis),
+            ..Default::default()
+        }];
+        if axis.abs() == 2 {
+            assert_eq!(run(&model).unwrap(), [1., 1., 1., 1., 0., 0., 0., 0.]);
+        } else {
+            assert_eq!(run(&model), Err(InvalidModel));
+        }
+    }
+}
