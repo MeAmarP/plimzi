@@ -44,6 +44,9 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [22. Recover ChArUco corners](tutorials/22-charuco.md) | Marker geometry, missing observations and stable corner IDs |
 | Advanced | [23. Track motion on the CPU](tutorials/23-cpu-vision.md) | ONNX segmentation, connected regions, detection boxes and multi-object tracking |
 | Intermediate | [24. Detect objects in a photograph](tutorials/24-cascade.md) | Integral images, LBP cascades, area averaging and window votes |
+| Beginner | [25. Improve contrast](tutorials/25-contrast.md) | Stretching, histogram equalization and entropy |
+| Intermediate | [26. Separate touching regions](tutorials/26-basins.md) | Watershed labels, centroids and photo segmentation |
+| Advanced | [27. Remove periodic stripes](tutorials/27-frequency.md) | Fourier filtering and signed reconstruction |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 

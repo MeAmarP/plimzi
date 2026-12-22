@@ -78,3 +78,12 @@ pub mod charuco {}
 #[cfg(all(feature = "dnn", feature = "objdetect"))]
 #[doc = include_str!("../docs/tutorials/23-cpu-vision.md")]
 pub mod cpu_vision {}
+
+#[doc = include_str!("../docs/tutorials/25-contrast.md")]
+pub mod contrast {}
+
+#[doc = include_str!("../docs/tutorials/26-basins.md")]
+pub mod basins {}
+
+#[doc = include_str!("../docs/tutorials/27-frequency.md")]
+pub mod frequency {}
