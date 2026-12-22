@@ -28,7 +28,7 @@ jobs:
         run: |
           rustup target add i686-unknown-linux-musl
           cargo test --locked --target i686-unknown-linux-musl --features dnn,objdetect --test cpu_vision
-          cargo test --locked --target i686-unknown-linux-musl -p plimzi-objdetect -p plimzi-imgproc -p plimzi-dnn -p plimzi-video --lib
+          cargo test --locked --target i686-unknown-linux-musl -p plimzi-core -p plimzi-objdetect -p plimzi-imgproc -p plimzi-dnn -p plimzi-video --lib
       - run: cargo test --locked --workspace --all-features
       - run: cargo run --locked --features dnn --example confidence
         if: matrix.os == 'ubuntu-latest'
