@@ -52,6 +52,10 @@ pub struct Spectrum {
 impl Spectrum {
     /// Pad the right and bottom to the next powers of two.
     pub fn forward(input: ImageView<'_>) -> Result<Self, ImageError> {
+        Self::map_input(input, f64::from)
+    }
+
+    fn map_input(input: ImageView<'_>, value: impl Fn(u8) -> f64) -> Result<Self, ImageError> {
         require_gray(input)?;
         let w = input
             .width()
@@ -67,7 +71,7 @@ impl Spectrum {
         )?;
         for y in 0..input.height() {
             for (dst, &p) in data[y * w..].iter_mut().zip(input.row(y).unwrap()) {
-                dst.0 = f64::from(p);
+                dst.0 = value(p);
             }
         }
         fft2(&mut data, w, false)?;
@@ -137,6 +141,36 @@ impl Spectrum {
             };
             *re *= gain;
             *im *= gain;
+        }
+        Ok(())
+    }
+
+    /// Reject a periodic pattern and its conjugate using paired Gaussian
+    /// notches. Center coordinates are signed cycles per pixel in −0.5..=0.5.
+    /// Distances wrap across the Nyquist boundary. A broad sigma also
+    /// attenuates nearby frequencies, including DC if close to the origin.
+    pub fn notch_reject(&mut self, [cx, cy]: [f64; 2], sigma: f64) -> Result<(), ImageError> {
+        let valid = -0.5..=0.5;
+        if !valid.contains(&cx) || !valid.contains(&cy) || !sigma.is_finite() || sigma <= 0. {
+            return Err(ImageError::InvalidParameter);
+        }
+        let [w, h] = self.shape();
+        let wrap = |d: f64| d - d.round();
+        let coincident = wrap(2. * cx) == 0. && wrap(2. * cy) == 0.;
+        for (i, (r, j)) in self.data.iter_mut().enumerate() {
+            let x = wrap((i % w) as f64 / w as f64);
+            let y = wrap((i / w) as f64 / h as f64);
+            let reject = |sign: f64| {
+                let distance = wrap(x - sign * cx).hypot(wrap(y - sign * cy));
+                -(-0.5 * (distance / sigma).powi(2)).exp_m1()
+            };
+            let gain = if coincident {
+                reject(1.)
+            } else {
+                reject(1.) * reject(-1.)
+            };
+            *r *= gain;
+            *j *= gain;
         }
         Ok(())
     }
@@ -212,6 +246,41 @@ impl Spectrum {
     }
 }
 
+/// Homomorphic enhancement. Transform log(1 + intensity), blend Gaussian
+/// low- and high-pass gains, then exponentiate and saturate to Gray8.
+/// The cutoff is in cycles per pixel. Gains must be finite and nonnegative.
+/// Reduce the low gain to compress illumination and raise the high gain
+/// to emphasize fine reflectance changes. Zero padding can affect borders.
+pub fn homomorphic(
+    input: ImageView<'_>,
+    cutoff: f64,
+    low: f64,
+    high: f64,
+) -> Result<Image, ImageError> {
+    if [low, high].iter().any(|&v| !v.is_finite() || v < 0.) || !cutoff.is_finite() || cutoff <= 0.
+    {
+        return Err(ImageError::InvalidParameter);
+    }
+    let mut spectrum = Spectrum::map_input(input, |p| f64::from(p).ln_1p())?;
+    let [w, h] = spectrum.shape();
+    for (i, (r, j)) in spectrum.data.iter_mut().enumerate() {
+        let (x, y) = (i % w, i / w);
+        let d = (x.min(w - x) as f64 / w as f64).hypot(y.min(h - y) as f64 / h as f64);
+        let smooth = (-0.5 * (d / cutoff).powi(2)).exp();
+        let gain = low * smooth + high * (1. - smooth);
+        *r *= gain;
+        *j *= gain;
+    }
+    let mut output = Image::zeros(input.width(), input.height(), input.format())?;
+    for (dst, x) in output.as_bytes_mut().iter_mut().zip(spectrum.inverse()?) {
+        if !x.is_finite() {
+            return Err(ImageError::InvalidParameter);
+        }
+        *dst = x.exp_m1().round() as u8;
+    }
+    Ok(output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -247,5 +316,39 @@ mod tests {
         net.wiener(&[0., 0., 1.], 3, 0.).unwrap();
         assert_eq!(net.image().unwrap().as_bytes(), [1, 2, 3, 4]);
         assert!(fft2(&mut [(0., 0.); 6], 2, false).is_err());
+    }
+
+    #[test]
+    fn paired_notches_remove_columns_and_retain_row_variation() {
+        let data = [
+            140, 120, 100, 120, 120, 100, 80, 100, 100, 80, 60, 80, 120, 100, 80, 100,
+        ];
+        let v = ImageView::from_bytes(4, 4, Gray8, 4, &data).unwrap();
+        let mut s = Spectrum::forward(v).unwrap();
+        assert!(s.notch_reject([0., 0.6], 0.02).is_err());
+        assert!(s.notch_reject([0., 0.25], 0.).is_err());
+        s.notch_reject([0.25, 0.], 0.02).unwrap();
+        for index in [1, 3] {
+            assert_eq!(s.coefficients()[index], (0., 0.));
+        }
+        assert_eq!(
+            s.image().unwrap().as_bytes(),
+            [
+                120, 120, 120, 120, 100, 100, 100, 100, 80, 80, 80, 80, 100, 100, 100, 100
+            ]
+        );
+    }
+    #[test]
+    fn homomorphic_identity_and_constant_brightness() {
+        let data = [0, 30, 255, 99, 98, 16, 233];
+        let v = ImageView::from_bytes(3, 2, Gray8, 4, &data).unwrap();
+        assert_eq!(
+            homomorphic(v, 0.1, 1., 1.).unwrap().as_bytes(),
+            [0, 30, 255, 98, 16, 233]
+        );
+        let flat = ImageView::from_bytes(2, 2, Gray8, 2, &[99; 4]).unwrap();
+        assert_eq!(homomorphic(flat, 0.1, 0.5, 1.5).unwrap().as_bytes(), [9; 4]);
+        assert!(homomorphic(v, 0., 1., 1.).is_err());
+        assert!(homomorphic(v, 0.1, -1., 1.).is_err());
     }
 }
