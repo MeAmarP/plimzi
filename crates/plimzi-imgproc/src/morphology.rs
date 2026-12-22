@@ -234,3 +234,109 @@ mod tests {
         assert!(reconstruct(b, m, Connectivity::Four).is_err());
     }
 }
+
+/// Non-flat Gray8 morphology using (dx, dy, height) triples including
+/// (0, 0, 0). Erosion subtracts heights and dilation adds them at reflected
+/// offsets. Ignore out-of-frame samples and clip only the final result.
+pub fn nonflat(
+    input: ImageView<'_>,
+    kernel: &[(isize, isize, i16)],
+    op: Operation,
+) -> Result<Image, ImageError> {
+    use Operation::*;
+    require_gray(input)?;
+    if !kernel.contains(&(0, 0, 0))
+        || kernel
+            .iter()
+            .any(|&(x, y, _)| x == isize::MIN || y == isize::MIN)
+    {
+        return Err(ImageError::InvalidParameter);
+    }
+    let (w, h) = (input.width(), input.height());
+    let mut src = filled(w * h, 0i32)?;
+    for (i, p) in src.iter_mut().enumerate() {
+        *p = i32::from(input.row(i / w).unwrap()[i % w]);
+    }
+    let pass = |v: &[i32], dilate: bool| -> Result<Vec<i32>, ImageError> {
+        let mut dst = filled(w * h, 0)?;
+        for (i, p) in dst.iter_mut().enumerate() {
+            *p = v[i];
+            for &(dx, dy, z) in kernel {
+                let x = (i % w).wrapping_add_signed(if dilate { -dx } else { dx });
+                let y = (i / w).wrapping_add_signed(if dilate { -dy } else { dy });
+                if x < w && y < h {
+                    let a = v[y * w + x];
+                    *p = if dilate {
+                        (*p).max(a + i32::from(z))
+                    } else {
+                        (*p).min(a - i32::from(z))
+                    };
+                }
+            }
+        }
+        Ok(dst)
+    };
+    let subtract = |mut a: Vec<i32>, b: &[i32]| {
+        for (p, q) in a.iter_mut().zip(b) {
+            *p -= q;
+        }
+        a
+    };
+    let values = match op {
+        Erode => pass(&src, false)?,
+        Dilate => pass(&src, true)?,
+        Gradient => subtract(pass(&src, true)?, &pass(&src, false)?),
+        InnerBoundary => {
+            let lo = pass(&src, false)?;
+            subtract(src, &lo)
+        }
+        Open | WhiteTopHat => {
+            let opened = pass(&pass(&src, false)?, true)?;
+            if matches!(op, Open) {
+                opened
+            } else {
+                subtract(src, &opened)
+            }
+        }
+        Close | BlackTopHat => {
+            let closed = pass(&pass(&src, true)?, false)?;
+            if matches!(op, Close) {
+                closed
+            } else {
+                subtract(closed, &src)
+            }
+        }
+    };
+    let mut out = Image::zeros(w, h, input.format())?;
+    for (p, v) in out.as_bytes_mut().iter_mut().zip(values) {
+        *p = v.clamp(0, 255) as u8;
+    }
+    Ok(out)
+}
+
+#[test]
+fn nonflat_preserves_signed_intermediates_and_reflects_offsets() {
+    use Operation::*;
+    let v = ImageView::from_bytes(3, 1, plimzi_core::PixelFormat::Gray8, 3, &[30, 5, 40]).unwrap();
+    let k = [(0, 0, 0), (1, 0, 20)];
+    assert_eq!(nonflat(v, &k, Dilate).unwrap().as_bytes(), [30, 50, 40]);
+    assert_eq!(nonflat(v, &k, Erode).unwrap().as_bytes(), [0, 5, 40]);
+    assert_eq!(nonflat(v, &k, Open).unwrap().as_bytes(), [0, 5, 40]);
+    assert!(nonflat(v, &[], Open).is_err());
+    for op in [
+        Erode,
+        Dilate,
+        Open,
+        Close,
+        Gradient,
+        InnerBoundary,
+        WhiteTopHat,
+        BlackTopHat,
+    ] {
+        let el = Element::new(vec![(0, 0), (1, 0)]).unwrap();
+        assert_eq!(
+            nonflat(v, &[(0, 0, 0), (1, 0, 0)], op).unwrap(),
+            el.apply(v, op).unwrap()
+        );
+    }
+}
