@@ -1,4 +1,7 @@
 #include <opencv2/imgproc.hpp>
+#if CV_VERSION_MAJOR >= 5
+#include <opencv2/geometry/2d.hpp>
+#endif
 #include <fstream>
 
 int main() {
@@ -42,5 +45,42 @@ int main() {
     cv::warpAffine(gray, filtered, inverse, {8,6}, cv::INTER_LINEAR | cv::WARP_INVERSE_MAP,
                    cv::BORDER_CONSTANT);
     write(filtered);
-    return input && expected && filters ? 0 : 1;
+    cv::equalizeHist(gray, filtered);
+    write(filtered);
+    cv::medianBlur(gray, filtered, 3);
+    write(filtered);
+    const auto cross = cv::getStructuringElement(cv::MORPH_CROSS, {3,3});
+    for (auto operation : {cv::MORPH_OPEN, cv::MORPH_CLOSE, cv::MORPH_GRADIENT,
+                           cv::MORPH_TOPHAT, cv::MORPH_BLACKHAT}) {
+        cv::morphologyEx(gray, filtered, operation, cross);
+        write(filtered);
+    }
+
+    // Write each numerical plane as little-endian binary64 on the Linux
+    // reference runner. Include both channels for complex output.
+    std::ofstream numeric("numeric.bin", std::ios::binary);
+    auto plane = [&](const cv::Mat& m) {
+        cv::Mat doubles;
+        m.convertTo(doubles, CV_64F);
+        for (int y = 0; y < m.rows; ++y)
+            numeric.write(reinterpret_cast<const char*>(doubles.ptr(y)),
+                          m.cols * m.channels() * sizeof(double));
+    };
+    cv::Laplacian(gray, filtered, CV_16S, 1, 1, 0, cv::BORDER_REPLICATE);
+    plane(filtered);
+    cv::Scharr(gray, filtered, CV_16S, 1, 0, 1, 0, cv::BORDER_REPLICATE);
+    plane(filtered);
+    cv::Mat mask;
+    cv::threshold(gray, mask, 65, 255, cv::THRESH_BINARY);
+    cv::distanceTransform(mask, filtered, cv::DIST_L2, cv::DIST_MASK_PRECISE);
+    plane(filtered);
+    cv::Mat samples;
+    gray.convertTo(samples, CV_64F);
+    cv::dct(samples, filtered);
+    plane(filtered);
+    cv::Mat padded;
+    cv::copyMakeBorder(samples, padded, 0, 2, 0, 0, cv::BORDER_CONSTANT);
+    cv::dft(padded, filtered, cv::DFT_COMPLEX_OUTPUT);
+    plane(filtered);
+    return input && expected && filters && numeric ? 0 : 1;
 }

@@ -30,7 +30,7 @@ cmake -S "$main" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCPU_DISPATCH= -DBUILD_SHARED_LIBS=ON
 cmake --build "$build" --target opencv_imgproc --parallel "${JOBS:-2}"
 c++ -std=c++17 reference/pipeline.cpp -I"$main/modules/core/include" \
-    -I"$main/modules/imgproc/include" -I"$build" -L"$build/lib" \
+    -I"$main/modules/imgproc/include" -I"$main/modules/geometry/include" -I"$build" -L"$build/lib" \
     -Wl,-rpath,"$build/lib" -lopencv_imgproc -lopencv_core -o "$build/reference"
 (cd "$build" && ./reference)
 cargo run --locked --example pipeline -- "$build/input.ppm" "$build/actual.pgm"
