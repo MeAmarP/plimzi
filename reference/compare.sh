@@ -52,3 +52,4 @@ echo "4666099d0f704e310047b2f0a5ec9f936cb76a7271de9a2e70a0c57f82ac82dc  $clip" |
 python3 reference/check_media.py --pinned "$photo" "$clip"
 cargo test --locked -p plimzi-video --features ffmpeg --lib local_reads -- --ignored
 bash reference/vendor.sh "$main" "$contrib" "$build"
+cargo run --locked --features contrib,photo,formats --example verify_detail -- "$photo"

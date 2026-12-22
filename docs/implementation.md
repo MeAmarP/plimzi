@@ -53,6 +53,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
 - [x] P6 — Add [bounded reader fuzzing](../fuzz/README.md), [stride properties](../crates/plimzi-core/tests/layout.rs), [FFI review](ffi.md) and opt-in 1080p regression budgets.
 - [x] Check tracking overlap and panorama reconstruction on a pinned photograph and ICP residuals on the pinned DynaFu sequence.
+- [x] Measure [subpixel alignment](../reference/BENCHMARKS.md#subpixel-registration) and [guided denoising](../reference/BENCHMARKS.md#edge-preserving-denoising) on both pinned photographs. Exercise superpixels in [lesson 21](tutorials/21-detail.md).
 - [ ] Extend per-capability evidence beyond the [measured workflows](../reference/BENCHMARKS.md).
 - [x] Document [development checks](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [reporting status](../SECURITY.md) and [release gates](release.md).
 - [ ] Assign module owners and private contacts. Approve the license, notices and contribution terms.

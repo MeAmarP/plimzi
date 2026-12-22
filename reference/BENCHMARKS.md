@@ -174,3 +174,22 @@ Euclidean error of 0.000393 pixels on Linux x86-64. Require less than
 0.01 pixels. Unit tests include shifts of either sign, padding and flat
 scenes. Both the generator and fitter assume constant lighting and bilinear
 sampling. This is a controlled translation test.
+
+## Edge-preserving denoising
+
+[verify_detail](detail.rs) takes a 192×128 crop at (86, 57) from the
+pinned Gray8 photograph. Starting at seed 71, add deterministic signed
+noise in the range −20 through 20 with saturation. Use the noisy image
+as both signal and guide. The clean image is reserved for scoring.
+
+| Method | Parameters | PSNR on Linux x86-64 |
+| --- | --- | ---: |
+| Noisy input | No filtering | 26.552 dB |
+| Guided | Radius 2, variance regularizer 180 | 30.761 dB |
+| Joint bilateral | Radius 3, spatial sigma 2, intensity sigma 25 | 32.542 dB |
+
+Require each filter to improve PSNR by more than 1 dB over this input.
+Superpixel partitioning of the original crop with grid step 16, compactness
+30 and five iterations produced 318 connected regions including small
+islands. The check requires a label for every pixel and no empty labels.
+This measures partition consistency, without a human segmentation target.

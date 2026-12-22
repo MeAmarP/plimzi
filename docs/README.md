@@ -40,6 +40,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [18. Fuse depth frames](tutorials/18-fusion.md) | RGB-D tracks, ICP and voxel colors |
 | Advanced | [19. Compare backends](tutorials/19-backends.md) | SIMD, GPU selection and transfer costs |
 | Beginner | [20. Analyze local images and videos](tutorials/20-local-media.md) | File decoding, foreground masks and checking timestamps |
+| Intermediate | [21. Smooth a noisy edge](tutorials/21-detail.md) | Guided filtering, PSNR and connected superpixels |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md), [Objective-C](../bindings/objc/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 

@@ -66,3 +66,7 @@ pub mod fusion {}
 #[cfg(all(feature = "simd", feature = "gpu", not(target_arch = "wasm32")))]
 #[doc = include_str!("../docs/tutorials/19-backends.md")]
 pub mod backends {}
+
+#[cfg(all(feature = "contrib", feature = "photo"))]
+#[doc = include_str!("../docs/tutorials/21-detail.md")]
+pub mod detail {}

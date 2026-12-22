@@ -142,3 +142,8 @@ required-features = ["vendor"]
 name = "confidence"
 path = "reference/confidence.rs"
 required-features = ["dnn"]
+
+[[example]]
+name = "verify_detail"
+path = "reference/detail.rs"
+required-features = ["contrib", "photo", "formats"]
