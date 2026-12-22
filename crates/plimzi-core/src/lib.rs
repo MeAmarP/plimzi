@@ -4,7 +4,7 @@
 use std::fmt;
 
 mod ops;
-pub use ops::{Statistics, add, statistics};
+pub use ops::{BinaryOp, Statistics, add, combine, statistics};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PixelFormat {
