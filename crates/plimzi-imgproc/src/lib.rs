@@ -1,6 +1,8 @@
 //! Scalar image processing operations on owned buffers or borrowed views.
 #![forbid(unsafe_code)]
 
+mod area;
+pub use area::resize_area;
 mod filter;
 pub use filter::{filter_2d, gaussian_blur, gaussian_plane};
 use plimzi_core::{Image, ImageError, ImageView, ImageViewMut, PixelFormat};
