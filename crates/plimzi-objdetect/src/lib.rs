@@ -1,4 +1,4 @@
-//! QR detection and decoding for Gray8 images.
+//! QR codes, barcodes, square markers, board corners and texture recognition.
 #![forbid(unsafe_code)]
 use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 
@@ -121,6 +121,7 @@ mod tests {
     }
 }
 
+pub mod charuco;
 pub mod markers;
 
 mod lbph;
