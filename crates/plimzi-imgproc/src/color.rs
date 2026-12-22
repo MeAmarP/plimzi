@@ -5,13 +5,13 @@ use std::f64::consts::PI;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Space {
-    /// Hue in degrees [0,360), saturation and value in [0,1].
+    /// Hue in degrees `[0,360)`, saturation and value in `[0,1]`.
     Hsv,
-    /// Hue in degrees [0,360), saturation and arithmetic intensity in [0,1].
+    /// Hue in degrees `[0,360)`, saturation and arithmetic intensity in `[0,1]`.
     Hsi,
-    /// Full-range BT.601 luma in [0,1], signed Cb and Cr in [−0.5,0.5].
+    /// Full-range BT.601 luma in `[0,1]`, signed Cb and Cr in `[−0.5,0.5]`.
     YCbCr,
-    /// Cyan, magenta and yellow in [0,1].
+    /// Cyan, magenta and yellow in `[0,1]`.
     Cmy,
 }
 
