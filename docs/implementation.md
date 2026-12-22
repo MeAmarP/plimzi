@@ -47,6 +47,7 @@ test module or command. Keep follow-up work open until there is evidence.
 
 - [x] P3 — Run the native convolution fixture and [Python ONNX Runtime and LiteRT tests](../bindings/python/tests/test_inference.py).
 - [x] Segment two frames, extract scored regions and predict multiple track IDs on CPU. Run `cargo test --locked --features dnn,objdetect --test cpu_vision` and [lesson 23](tutorials/23-cpu-vision.md).
+- [x] Check multiscale LBP detections on three external photographs with `reference/check_lbp.py`. See [lesson 24](tutorials/24-cascade.md).
 - [x] P4 — Test KCF and CSRT variants, panorama seams, ICP, RGB-D odometry and sparse fusion. See [motion measurements](../reference/BENCHMARKS.md).
 - [x] Recover ChArUco corners on rotated and partly visible boards. Run `cargo test -p plimzi-objdetect --test charuco` and [lesson 22](tutorials/22-charuco.md).
 - [x] Decode local image and video files and compare frame counts to ffprobe. See [lesson 20](tutorials/20-local-media.md). Live camera capture remains unverified and outside these tests.

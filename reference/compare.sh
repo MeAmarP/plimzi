@@ -53,3 +53,4 @@ python3 reference/check_media.py --pinned "$photo" "$clip"
 cargo test --locked -p plimzi-video --features ffmpeg --lib local_reads -- --ignored
 bash reference/vendor.sh "$main" "$contrib" "$build"
 cargo run --locked --features contrib,photo,formats --example verify_detail -- "$photo"
+python3 reference/check_lbp.py "$main"

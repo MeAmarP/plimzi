@@ -43,6 +43,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Intermediate | [21. Smooth a noisy edge](tutorials/21-detail.md) | Guided filtering, PSNR and connected superpixels |
 | Advanced | [22. Recover ChArUco corners](tutorials/22-charuco.md) | Marker geometry, missing observations and stable corner IDs |
 | Advanced | [23. Track motion on the CPU](tutorials/23-cpu-vision.md) | ONNX segmentation, connected regions, detection boxes and multi-object tracking |
+| Intermediate | [24. Detect objects in a photograph](tutorials/24-cascade.md) | Integral images, LBP cascades, area averaging and window votes |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 
