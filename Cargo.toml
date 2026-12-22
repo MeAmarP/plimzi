@@ -147,3 +147,7 @@ required-features = ["dnn"]
 name = "verify_detail"
 path = "reference/detail.rs"
 required-features = ["contrib", "photo", "formats"]
+
+[[example]]
+name = "track_motion"
+required-features = ["dnn", "objdetect", "ffmpeg"]

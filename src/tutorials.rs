@@ -74,3 +74,7 @@ pub mod detail {}
 #[cfg(feature = "objdetect")]
 #[doc = include_str!("../docs/tutorials/22-charuco.md")]
 pub mod charuco {}
+
+#[cfg(all(feature = "dnn", feature = "objdetect"))]
+#[doc = include_str!("../docs/tutorials/23-cpu-vision.md")]
+pub mod cpu_vision {}

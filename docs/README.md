@@ -42,6 +42,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Beginner | [20. Analyze local images and videos](tutorials/20-local-media.md) | File decoding, foreground masks and checking timestamps |
 | Intermediate | [21. Smooth a noisy edge](tutorials/21-detail.md) | Guided filtering, PSNR and connected superpixels |
 | Advanced | [22. Recover ChArUco corners](tutorials/22-charuco.md) | Marker geometry, missing observations and stable corner IDs |
+| Advanced | [23. Track motion on the CPU](tutorials/23-cpu-vision.md) | ONNX segmentation, connected regions, detection boxes and multi-object tracking |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 
