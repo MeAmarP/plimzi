@@ -29,7 +29,7 @@ Begin with scalar CPU implementations as the correctness reference. Add multithr
 | 3 | `photo`, `stitching` | Build denoising, inpainting, exposure fusion, and tone mapping. Compose feature matching, camera estimation, seams, and blending into a panorama pipeline. Report image quality and alignment error on fixed inputs. |
 | 4 | `ptcloud` and 5.1 3D capabilities | Add cloud I/O, normals, filtering, registration, RGB-D fusion, and mesh output. Stage visual odometry, visualization, and splat support behind tested interfaces. Validate synthetic ground truth and real sequences. |
 | 4 | `ml`, `gapi` | Preserve the 4.x main workflows. These modules moved to contrib in 5.x. Implement classical estimators with model interchange where feasible, plus typed graphs, scheduling, memory reuse, and streaming. Validate reference predictions and graph execution. |
-| 4+ | `world`, `ts`, `python`, `java`, `js`, `objc` | Use the Cargo facade and shared testing harness as counterparts to the aggregate and testing targets. Treat language and platform bindings as independently maintained packages with their own support matrix. |
+| 4+ | `world`, `ts`, `python`, `java`, `js` | Use the Cargo facade and shared testing harness as counterparts to the aggregate and testing targets. Treat language and platform bindings as independently maintained packages with their own support matrix. |
 
 ## Contrib implementation
 
@@ -60,7 +60,7 @@ Start contrib work once the underlying main algorithms have stable contracts. As
 
 For each capability, record the upstream tag and symbol, Rust entry point, dependencies, supported types and configuration, compatibility class, test fixtures, benchmark, owner, and release status. Use exact comparisons where outputs have exact semantics, numeric tolerances for floating-point operations, and quality metrics for estimators and model pipelines. Keep OpenCV reference jobs isolated from the shipped dependency graph and separately compare 4.x behavior where it differs.
 
-Run formatting, Clippy, tests, docs, and package checks for default and supported feature sets. Start with Linux x86-64, Windows x86-64, and macOS Apple silicon on stable Rust and the published minimum Rust version. Add Linux ARM64 and other targets as CI and hardware become available. Use property tests for shape and stride invariants, fuzz malformed codecs and model inputs with resource limits, and validate unsafe SIMD and FFI separately. Test backends on real devices for any capability advertised as supported.
+Run formatting, Clippy, tests, docs, and package checks for default and supported feature sets. Test Linux x86-64, Linux ARM64 and Windows x86-64 on stable Rust and the published minimum Rust version. macOS and Objective-C bindings are currently outside the project scope. Use property tests for shape and stride invariants, fuzz malformed codecs and model inputs with resource limits, and validate unsafe SIMD and FFI separately. Test backends on real devices for any capability advertised as supported.
 
 Publish latency, throughput, peak memory, and allocation counts for representative resolutions and CPU configurations. Measure scalar, optimized CPU, and hardware paths separately with warmup and setup rules published. Establish regression budgets once reference data is available. Require release candidates to meet the correctness matrix and their advertised performance budgets.
 

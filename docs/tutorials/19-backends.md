@@ -1,6 +1,6 @@
 # 19. Compare CPU and GPU results
 
-On a desktop run `cargo add plimzi --path ../plimzi --features simd,gpu`.
+On Linux or Windows run `cargo add plimzi --path ../plimzi --features simd,gpu`.
 This lesson always tests SIMD. It prints available hardware names and
 uses a GPU only if you select one with the `PLIMZI_GPU` environment variable.
 

@@ -38,7 +38,7 @@ repository.workspace = true
 all-features = true
 
 [dependencies]
-wgpu = { version = "25", default-features = false, features = ["vulkan", "metal", "dx12", "wgsl"], optional = true }
+wgpu = { version = "25", default-features = false, features = ["vulkan", "dx12", "wgsl"], optional = true }
 pollster = { version = "0.4", optional = true }
 plimzi-cuda = { workspace = true, optional = true }
 plimzi-contrib = { workspace = true, optional = true }

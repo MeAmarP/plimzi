@@ -10,7 +10,11 @@ by_tag = {
     for tag, release in inventory.items()
 }
 expected = set().union(*by_tag.values())
-sections = {"Migration map": set(), "Unsupported directories": set()}
+sections = {
+    "Migration map": set(),
+    "Unsupported directories": set(),
+    "Excluded directories": set(),
+}
 section = None
 coverage = (root / "COVERAGE.md").read_text(encoding="utf8")
 for row in coverage.splitlines():
@@ -22,13 +26,17 @@ for row in coverage.splitlines():
 
 mapped = sections["Migration map"]
 pending = sections["Unsupported directories"]
-listed = mapped | pending
-if mapped & pending:
-    raise SystemExit(f"Both mapped and unsupported {sorted(mapped & pending)}")
+excluded = sections["Excluded directories"]
+listed = mapped | pending | excluded
+overlap = (mapped & pending) | (mapped & excluded) | (pending & excluded)
+if overlap:
+    raise SystemExit(f"Directories listed in multiple sections {sorted(overlap)}")
 if expected != listed:
     raise SystemExit(f"Missing {sorted(expected-listed)}, unknown {sorted(listed-expected)}")
 if f"**{len(mapped)} of {len(expected)} distinct names**" not in coverage:
     raise SystemExit("Update the directory counts at the top of COVERAGE.md")
 for label, names in [*by_tag.items(), ("All distinct names", expected)]:
-    print(f"{label} — {len(names & mapped)} mapped, {len(names & pending)} unsupported, {len(names)} total")
+    print(f"{label} — {len(names & mapped)} mapped, {len(names & pending)} unsupported, "
+          f"{len(names & excluded)} excluded, {len(names)} total")
 print("Unsupported directories", ", ".join(sorted(pending)))
+print("Excluded directories", ", ".join(sorted(excluded)))

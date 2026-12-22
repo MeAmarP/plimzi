@@ -18,7 +18,7 @@ fn failure(e: impl std::fmt::Display) -> BackendError {
 
 fn adapters() -> impl Iterator<Item = (String, wgpu::Adapter)> {
     wgpu::Instance::default()
-        .enumerate_adapters(wgpu::Backends::PRIMARY)
+        .enumerate_adapters(wgpu::Backends::VULKAN | wgpu::Backends::DX12)
         .into_iter()
         .filter_map(|a| {
             let info = a.get_info();

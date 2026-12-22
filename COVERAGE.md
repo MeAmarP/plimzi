@@ -5,8 +5,9 @@ owners are unassigned. No capability has completed the release gates in
 [ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
 point. Only the listed operations are implemented.
 
-**85 of 88 distinct names** have a partial workflow or an explicit replacement.
-[Three remain unsupported](#unsupported-directories). Run
+**84 of 88 distinct names** have a partial workflow or an explicit replacement.
+[Three remain unsupported](#unsupported-directories) and
+[one is out of scope](#excluded-directories). Run
 `python3 reference/check_coverage.py` for counts by tag. This counts directory
 names, including support modules and bindings. It does not measure the
 fraction of OpenCV operations implemented. The MATLAB entry uses a MEX
@@ -32,11 +33,11 @@ compiles the bundled kernel at initialization. Native calls and kernel
 launches are isolated in plimzi-cuda. See the [device tutorial](docs/tutorials/07-cuda.md).
 
 The optional `simd` feature exposes `imgproc::backend::Simd` via `wide`.
-The `gpu` feature adds `gpu::Gpu` on native targets via `wgpu` and
+The `gpu` feature adds `gpu::Gpu` on Linux and Windows via `wgpu` and
 `pollster`. Enumerate hardware with `Gpu::devices()`, select a name with
 `Gpu::open` and reuse it for RGB8 or RGBA8. Transfers include padding up
-to four pixels. Vulkan passed on Linux hardware and Metal passed on an Apple
-paravirtual device in macOS CI. Physical Metal and DX12 checks remain open. See [measurements](reference/BENCHMARKS.md).
+to four pixels. Vulkan passed on Linux hardware. DX12 hardware validation
+remains open. See [measurements](reference/BENCHMARKS.md).
 
 ## Migration map
 
@@ -102,7 +103,6 @@ feature matching and calibration.
 | js | Node.js WebAssembly bindings | [wasm-bindgen package](bindings/js/README.md) | Packed RGB8 grayscale and Gray8 box blur tested on Linux with Node 22. No browser integration. |
 | julia | Julia array bindings | [Julia package](bindings/julia/README.md) | RGB8 and Gray8 arrays converted from column-major storage via the local C bridge. Linux CI target. |
 | java | JNI bindings | [Java tutorial](bindings/java/README.md) | Packed RGB8 conversion and Gray8 box blur. Local classes and shared libraries tested on Linux, OpenJDK 11. |
-| objc | Foundation adapter | [Objective-C tutorial](bindings/objc/README.md) | Gray8 blur and RGB8 conversion on NSData. Local macOS dynamic library. No iOS packaging. |
 | matlab | MEX adapter | [C MEX tutorial](bindings/matlab/README.md) | RGB8 and Gray8 arrays via the native bridge. Targets the MATLAB C API. GNU Octave CI only. MATLAB runtime unverified. |
 | python | CPython extension | [PyO3 and maturin](bindings/python/README.md) | Packed RGB8 grayscale and Gray8 box blur. Tested on Linux with CPython 3.13. Local builds only. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
@@ -116,6 +116,12 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | dnns_easily_fooled | [Confidence study](reference/RESEARCH.md) checked against ONNX Runtime on a synthetic fixture. Legacy Caffe and evolutionary research scope, ownership and approved models remain undecided. |
 | cannops | [Experimental worker](adapters/README.md) for saturated Gray8 addition. CPU contract and CANN headers checked. Needs Ascend hardware, SDK verification and a backend owner. |
 | fastcv | [Experimental worker](adapters/README.md) for Gaussian blur and half-size reduction. CPU contract and headers checked. Needs FastCV hardware, SDK verification and a backend owner. |
+
+## Excluded directories
+
+| Upstream directories | Reason |
+| --- | --- |
+| objc | macOS and Objective-C bindings are outside the current [roadmap](ROADMAP.md). |
 
 ## Models, dependencies and fixtures
 

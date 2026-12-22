@@ -12,7 +12,6 @@ which workflows could be advertised.
 | --- | --- | --- |
 | Linux x86-64 | Rust 1.85.1 and stable, default and all features, local package verification, nightly Miri and short fuzz run | Vulkan on Intel UHD and RTX A5000 Laptop, CUDA and video codecs on NVIDIA. V4L2 needs a selected device. |
 | Windows x86-64 | Rust 1.85.1 and stable, default and all features | DX12 device results pending |
-| macOS Apple silicon | Rust 1.85.1 and stable, default and all features, Objective-C bridge | [Metal passed on the Apple paravirtual device](https://github.com/MeAmarP/plimzi/actions/runs/50804769015/job/156787598670). Physical hardware still pending |
 | Linux ARM64 | Native Ubuntu ARM64 CI on Rust 1.85.1 and stable | [FastCV worker](../adapters/README.md) needs a separate SDK and supported device |
 | WebAssembly | JS bridge on Node | Native GPU and CUDA adapters excluded |
 
