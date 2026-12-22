@@ -163,3 +163,5 @@ pub use cascade::{ContrastStage, contrast_cascade};
 
 mod linear;
 pub use linear::{remap_bilinear, resize_bilinear, warp_affine, warp_bilinear};
+
+pub mod intensity;
