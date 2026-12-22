@@ -1,4 +1,4 @@
-//! Distance maps, region growing and seeded watershed segmentation.
+//! Distance maps, region growing, seeded watershed and active contours.
 use crate::{Connectivity, filled, morphology::neighbors, require_gray};
 use plimzi_core::{Image, ImageError, ImageView};
 use std::{cmp::Reverse, collections::BinaryHeap};
@@ -193,5 +193,117 @@ mod tests {
         );
         assert!(watershed(flat, &[0; 7], Connectivity::Four).is_err());
         assert!(watershed(flat, &seeds[..5], Connectivity::Four).is_err());
+    }
+}
+
+/// Two-phase Chan–Vese segmentation by discrete boundary descent on Gray8.
+///
+/// The initial mask must have both nonzero foreground and zero background.
+/// Each sweep estimates one mean per phase and visits boundary pixels in
+/// row-major order. A flip must reduce squared gray-level residuals plus
+/// `perimeter` times the number of unlike four-neighbor pairs, with means
+/// fixed during the sweep. Neither phase may disappear. No exterior penalty.
+/// Stops at a local minimum or after `sweeps` passes. Returns a 0/255 mask.
+pub fn chan_vese(
+    input: ImageView<'_>,
+    initial: ImageView<'_>,
+    perimeter: f64,
+    sweeps: usize,
+) -> Result<Image, ImageError> {
+    require_gray(input)?;
+    require_gray(initial)?;
+    let (w, h) = (input.width(), input.height());
+    if (w, h) != (initial.width(), initial.height()) {
+        return Err(ImageError::ShapeMismatch);
+    }
+    if !perimeter.is_finite() || perimeter < 0. || sweeps == 0 {
+        return Err(ImageError::InvalidParameter);
+    }
+    let mut mask = crate::threshold(initial, 0)?;
+    let labels = mask.as_bytes_mut();
+    let mut count = [0usize; 2];
+    let mut sum = [0.; 2];
+    let sample = |i: usize| f64::from(input.row(i / w).unwrap()[i % w]);
+    for (i, &label) in labels.iter().enumerate() {
+        let phase = usize::from(label != 0);
+        count[phase] += 1;
+        sum[phase] += sample(i);
+    }
+    if count.contains(&0) {
+        return Err(ImageError::InvalidParameter);
+    }
+    for _ in 0..sweeps {
+        let mean = [sum[0] / count[0] as f64, sum[1] / count[1] as f64];
+        let mut changed = false;
+        for i in 0..labels.len() {
+            let from = usize::from(labels[i] != 0);
+            if count[from] == 1 {
+                continue;
+            }
+            let to = 1 - from;
+            let (mut same, mut other) = (0, 0);
+            for j in neighbors(i, w, h, Connectivity::Four) {
+                if labels[i] == labels[j] {
+                    same += 1;
+                } else {
+                    other += 1;
+                }
+            }
+            if other == 0 {
+                continue;
+            }
+            let p = sample(i);
+            let cost = (p - mean[to]).powi(2) - (p - mean[from]).powi(2)
+                + perimeter * f64::from(same - other);
+            if cost < 0. {
+                labels[i] ^= 255;
+                count[from] -= 1;
+                count[to] += 1;
+                sum[from] -= p;
+                sum[to] += p;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    Ok(mask)
+}
+
+#[cfg(test)]
+mod contour_tests {
+    use super::*;
+    use plimzi_core::PixelFormat::Gray8;
+
+    #[test]
+    fn grows_inside_a_step_and_removes_an_isolated_defect() {
+        let pixels = [
+            10, 200, 200, 200, 10, 0, 10, 200, 10, 200, 10, 0, 10, 200, 200, 200, 10,
+        ];
+        let seed = [0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0];
+        let image = ImageView::from_bytes(5, 3, Gray8, 6, &pixels).unwrap();
+        let marker = ImageView::from_bytes(5, 3, Gray8, 6, &seed).unwrap();
+        let rough = chan_vese(image, marker, 0., 10).unwrap();
+        assert_eq!(rough.as_bytes()[7], 0);
+        let smooth = chan_vese(image, rough.view(), 10000., 10).unwrap();
+        assert_eq!(smooth.as_bytes(), [0, 255, 255, 255, 0].repeat(3));
+        assert_eq!(
+            chan_vese(image, smooth.view(), 10000., 1)
+                .unwrap()
+                .as_bytes(),
+            smooth.as_bytes()
+        );
+    }
+
+    #[test]
+    fn rejects_missing_phase_bad_dimensions_and_parameters() {
+        let v = ImageView::from_bytes(2, 1, Gray8, 2, &[0, 1]).unwrap();
+        let flat = ImageView::from_bytes(2, 1, Gray8, 2, &[1, 2]).unwrap();
+        let one = ImageView::from_bytes(1, 1, Gray8, 1, &[0]).unwrap();
+        assert!(chan_vese(v, flat, 0., 1).is_err());
+        assert!(chan_vese(v, one, 0., 1).is_err());
+        assert!(chan_vese(v, v, f64::NAN, 1).is_err());
+        assert!(chan_vese(v, v, 1., 0).is_err());
     }
 }
