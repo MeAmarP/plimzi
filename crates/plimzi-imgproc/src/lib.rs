@@ -170,4 +170,5 @@ pub mod frequency;
 pub mod intensity;
 pub mod morphology;
 pub mod regions;
+pub mod shape;
 pub mod spatial;
