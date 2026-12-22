@@ -44,6 +44,23 @@ impl<'a> Gray16<'a> {
             .take(self.height)
             .flat_map(move |r| r[..self.width].iter().copied())
     }
+    /// Write a packed floating-point channel directly into a model input.
+    /// Map black through white to 0 through 1 and clip outliers. Use the
+    /// same calibration across frames when detecting temporal differences.
+    pub fn normalize_into(self, dst: &mut [f32], black: u16, white: u16) -> Result<(), ImageError> {
+        if dst.len() != self.width * self.height {
+            return Err(ImageError::InvalidBufferLength);
+        }
+        if black >= white {
+            return Err(ImageError::InvalidParameter);
+        }
+        let range = f32::from(white - black);
+        for (v, x) in dst.iter_mut().zip(self.pixels()) {
+            *v = f32::from(x.clamp(black, white) - black) / range;
+        }
+        Ok(())
+    }
+
     /// Count all 65,536 possible gray levels.
     pub fn histogram(self) -> Result<Vec<usize>, ImageError> {
         let mut bins = filled(65536, 0)?;

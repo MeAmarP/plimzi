@@ -47,3 +47,53 @@ fn segments_and_tracks_both_contrast_polarities_after_occlusion() {
         assert_eq!(tracker.update(&detections).unwrap(), ids);
     }
 }
+
+#[test]
+fn tracks_low_bit_motion_from_padded_sensor_rows() {
+    use plimzi::imgproc::{contours, gray16::Gray16, shape::fourier_descriptor};
+    const W: usize = 160;
+    const H: usize = 96;
+    const STRIDE: usize = W + 4;
+    let net = Network::from_onnx(include_bytes!(
+        "../crates/plimzi-dnn/tests/data/motion.onnx"
+    ))
+    .unwrap();
+    let mut tracker = MultiTracker::new(0.25, 1).unwrap();
+    let mut input = vec![0.; 2 * W * H];
+    let mut raw = vec![u16::MAX; STRIDE * H];
+    for row in raw.chunks_exact_mut(STRIDE) {
+        row[..W].fill(32768);
+    }
+    let reference = Gray16::new(&raw, W, H, STRIDE).unwrap();
+    assert!(reference.normalize_into(&mut input, 32768, 32769).is_err());
+    assert!(
+        reference
+            .normalize_into(&mut input[..W * H], 32768, 32768)
+            .is_err()
+    );
+    reference
+        .normalize_into(&mut input[..W * H], 32768, 32769)
+        .unwrap();
+    let mut descriptors = Vec::new();
+    for left in [10, 14, 18] {
+        for row in raw.chunks_exact_mut(STRIDE).skip(20).take(10) {
+            row[..W].fill(32768);
+            row[left..left + 14].fill(32769);
+        }
+        let frame = Gray16::new(&raw, W, H, STRIDE).unwrap();
+        frame
+            .normalize_into(&mut input[W * H..], 32768, 32769)
+            .unwrap();
+        let mask = net.segment(&input, 0.75).unwrap();
+        let boxes = from_labels(mask.labels.view(), &mask.scores, Connectivity::Eight, 64).unwrap();
+        assert_eq!(tracker.update(&boxes).unwrap(), [1]);
+        assert_eq!(
+            boxes[0].bounds,
+            [(left - 1) as f32, 19., (left + 15) as f32, 31.]
+        );
+        let paths = contours(mask.labels.view()).unwrap();
+        assert_eq!(paths.len(), 1);
+        descriptors.push(fourier_descriptor(&paths[0], 64).unwrap());
+    }
+    assert!(descriptors.windows(2).all(|pair| pair[0] == pair[1]));
+}
