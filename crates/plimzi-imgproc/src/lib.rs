@@ -176,6 +176,7 @@ pub mod gray16;
 pub mod intensity;
 mod means;
 pub mod morphology;
+pub mod overlap;
 pub mod regions;
 pub mod shape;
 pub mod snake;

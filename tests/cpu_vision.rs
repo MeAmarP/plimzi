@@ -91,6 +91,14 @@ fn tracks_low_bit_motion_from_padded_sensor_rows() {
             boxes[0].bounds,
             [(left - 1) as f32, 19., (left + 15) as f32, 31.]
         );
+        let mut truth = frame.threshold(32768).unwrap();
+        for label in truth.as_bytes_mut() {
+            *label = u8::from(*label != 0);
+        }
+        let scores =
+            plimzi::imgproc::overlap::evaluate(mask.labels.view(), truth.view(), None).unwrap();
+        // The motion model's blur expands a 14×10 rectangle to 188 pixels.
+        assert_eq!(scores[1].iou(), Some(140. / 188.));
         let paths = contours(mask.labels.view()).unwrap();
         assert_eq!(paths.len(), 1);
         descriptors.push(fourier_descriptor(&paths[0], 64).unwrap());
