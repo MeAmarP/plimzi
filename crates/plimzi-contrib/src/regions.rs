@@ -1,6 +1,8 @@
 //! Hierarchical segmentation by merging neighboring pixels in order of contrast.
+mod slic;
 use super::gray;
 use plimzi_core::{ImageError, ImageView};
+pub use slic::superpixels;
 
 /// Packed row-major labels numbered from zero in first encounter order.
 #[derive(Debug, PartialEq, Eq)]
