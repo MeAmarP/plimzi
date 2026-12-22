@@ -135,6 +135,24 @@ pub fn connected_components(
     input: ImageView<'_>,
     connectivity: Connectivity,
 ) -> Result<Components, ImageError> {
+    components(input, connectivity, false)
+}
+
+/// Label connected runs of equal, nonzero class IDs in a Gray8 map.
+/// Adjacent pixels of different classes always belong to distinct regions.
+/// As in [connected_components], the output labels are unique region IDs.
+pub fn class_components(
+    input: ImageView<'_>,
+    connectivity: Connectivity,
+) -> Result<Components, ImageError> {
+    components(input, connectivity, true)
+}
+
+fn components(
+    input: ImageView<'_>,
+    connectivity: Connectivity,
+    by_class: bool,
+) -> Result<Components, ImageError> {
     require_gray(input)?;
     let (w, h) = (input.width(), input.height());
     let mut labels = filled(w * h, 0)?;
@@ -142,7 +160,8 @@ pub fn connected_components(
     let mut stack = Vec::new();
     for start in 0..labels.len() {
         let (sx, sy) = (start % w, start / w);
-        if labels[start] != 0 || input.row(sy).unwrap()[sx] == 0 {
+        let class = input.row(sy).unwrap()[sx];
+        if labels[start] != 0 || class == 0 {
             continue;
         }
         let label = regions.len() + 1;
@@ -169,7 +188,7 @@ pub fn connected_components(
                         continue;
                     }
                     let next = ny * w + nx;
-                    if labels[next] == 0 && value != 0 {
+                    if labels[next] == 0 && value != 0 && (!by_class || class == value) {
                         labels[next] = label;
                         stack
                             .try_reserve(1)
@@ -250,4 +269,27 @@ mod tests {
             Err(ImageError::ShapeMismatch)
         );
     }
+}
+
+#[test]
+fn preserves_boundaries_between_touching_classes() {
+    let labels =
+        ImageView::from_bytes(3, 2, PixelFormat::Gray8, 4, &[1, 2, 2, 42, 0, 1, 2]).unwrap();
+    assert_eq!(
+        connected_components(labels, Connectivity::Four)
+            .unwrap()
+            .regions
+            .len(),
+        1
+    );
+    assert_eq!(
+        class_components(labels, Connectivity::Four).unwrap().labels,
+        [1, 2, 2, 0, 3, 2]
+    );
+    assert_eq!(
+        class_components(labels, Connectivity::Eight)
+            .unwrap()
+            .labels,
+        [1, 2, 2, 0, 1, 2]
+    );
 }

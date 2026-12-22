@@ -123,8 +123,8 @@ pub fn resize_nearest_into(
 
 mod segmentation;
 pub use segmentation::{
-    Component, Components, Connectivity, connected_components, dilate_3x3, erode_3x3, histogram,
-    otsu_threshold, threshold, threshold_into,
+    Component, Components, Connectivity, class_components, connected_components, dilate_3x3,
+    erode_3x3, histogram, otsu_threshold, threshold, threshold_into,
 };
 
 fn require_gray(input: ImageView<'_>) -> Result<(), ImageError> {

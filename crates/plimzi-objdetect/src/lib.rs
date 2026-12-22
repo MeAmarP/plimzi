@@ -122,6 +122,8 @@ mod tests {
 }
 
 pub mod charuco;
+mod detection;
+pub use detection::{Detection, decode_boxes, from_labels, suppress};
 pub mod markers;
 
 mod lbph;
