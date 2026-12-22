@@ -172,6 +172,7 @@ pub mod coding;
 pub mod color;
 pub mod frequency;
 pub mod intensity;
+mod means;
 pub mod morphology;
 pub mod regions;
 pub mod shape;

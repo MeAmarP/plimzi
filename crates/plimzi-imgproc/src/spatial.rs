@@ -1,4 +1,5 @@
 //! Local enhancement, restoration and signed derivatives on Gray8 images.
+pub use crate::means::{Mean, mean_filter};
 use crate::{filled, gaussian_plane, require_gray};
 use plimzi_core::{Image, ImageError, ImageView};
 
