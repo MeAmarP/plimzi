@@ -42,3 +42,6 @@ pub use plimzi_cuda as cuda;
 
 #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
 pub mod gpu;
+
+#[cfg(all(feature = "vendor", target_os = "linux"))]
+pub mod vendor;

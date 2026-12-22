@@ -24,3 +24,8 @@ notices for every distributed artifact before release.
 | Images and animations | Local tests use generated samples. The inline APNG and animated WebP in [animation.rs](crates/plimzi-imgcodecs/src/formats/animation.rs) are synthetic Pillow 9 outputs. The fuzz seed generator uses local encoders. |
 | Fonts, models and camera media | Supplied at runtime by the caller. Check permissions for each intended use before sharing outputs or adding fixtures. No pretrained weights ship with Plimzi. |
 | Runtime and build tools | Review enabled [Python extras](bindings/python/pyproject.toml), JS tooling, language runtimes, FFmpeg build configuration, GPU drivers, CUDA and NVRTC separately. A Cargo dependency list does not cover them. |
+
+The [vendor workers](adapters/README.md) link separately to installed
+OpenCV core and the selected contrib module. Review redistribution terms
+for OpenCV, CANN or FastCV and the associated runtime on the target.
+No SDK, prebuilt worker or vendor library is bundled.

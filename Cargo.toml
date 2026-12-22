@@ -56,6 +56,7 @@ plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
 
 [features]
+vendor = []
 gpu = ["dep:wgpu", "dep:pollster"]
 simd = ["plimzi-imgproc/simd"]
 qr-model = ["objdetect", "dnn", "plimzi-objdetect/qr-model"]
@@ -131,3 +132,8 @@ required-features = ["geometry", "ptcloud", "formats"]
 [[example]]
 name = "local_media"
 required-features = ["formats", "ffmpeg"]
+
+[[example]]
+name = "verify_vendor"
+path = "reference/verify_vendor.rs"
+required-features = ["vendor"]

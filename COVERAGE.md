@@ -35,8 +35,8 @@ The optional `simd` feature exposes `imgproc::backend::Simd` via `wide`.
 The `gpu` feature adds `gpu::Gpu` on native targets via `wgpu` and
 `pollster`. Enumerate hardware with `Gpu::devices()`, select a name with
 `Gpu::open` and reuse it for RGB8 or RGBA8. Transfers include padding up
-to four pixels. Only Vulkan on Linux has device evidence. Metal and DX12
-are experimental. See [measurements](reference/BENCHMARKS.md).
+to four pixels. Vulkan passed on Linux hardware and Metal passed on an Apple
+paravirtual device in macOS CI. Physical Metal and DX12 checks remain open. See [measurements](reference/BENCHMARKS.md).
 
 ## Migration map
 
@@ -114,8 +114,8 @@ These are open work items. No exclusion, ownership or hardware support is implie
 | Upstream directories | Remaining work |
 | --- | --- |
 | dnns_easily_fooled | The pinned module provides Caffe experiments and scripts. Decide whether reproducing research results belongs in a separate project. No owner, supported inference workflow or approved model fixtures. |
-| cannops | Requires an Ascend device, compatible CANN runtime and backend owner. Validate arithmetic on padded inputs against scalar Rust and measure host transfers. |
-| fastcv | Requires an ARM target with FastCV and an owner. Compare filtering and resize borders and rounding with the CPU path and measure end-to-end time. |
+| cannops | [Experimental worker](adapters/README.md) for saturated Gray8 addition. CPU contract and CANN headers checked. Needs Ascend hardware, SDK verification and a backend owner. |
+| fastcv | [Experimental worker](adapters/README.md) for Gaussian blur and half-size reduction. CPU contract and headers checked. Needs FastCV hardware, SDK verification and a backend owner. |
 
 ## Models, dependencies and fixtures
 
