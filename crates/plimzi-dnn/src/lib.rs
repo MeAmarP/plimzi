@@ -1,5 +1,7 @@
 //! Bounded CPU inference for small, static float32 networks.
 #![forbid(unsafe_code)]
+mod segmentation;
+pub use segmentation::Segmentation;
 mod spatial;
 mod wire;
 
