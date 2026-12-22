@@ -178,3 +178,4 @@ pub mod regions;
 pub mod shape;
 pub mod spatial;
 pub mod tomography;
+pub mod wavelet;
