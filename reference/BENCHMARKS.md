@@ -164,3 +164,13 @@ were 93.26%, 94.10%, 93.18% and 94.90%. RMS distances on the final accepted
 pairs were 11.149, 12.590, 12.208 and 12.336 mm. These are local surface
 residuals. The sequence has no camera trajectory assertion. Synthetic pose
 tests separately check rotation and translation against known ground truth.
+
+## Subpixel registration
+
+The motion check resamples a 192×128 Gray8 crop of the pinned photograph
+at offset (86.25, 56.625) with bilinear interpolation. Starting from
+(86, 57), local Gauss–Newton refinement recovered the offset with a
+Euclidean error of 0.000393 pixels on Linux x86-64. Require less than
+0.01 pixels. Unit tests include shifts of either sign, padding and flat
+scenes. Both the generator and fitter assume constant lighting and bilinear
+sampling. This is a controlled translation test.

@@ -1,7 +1,9 @@
-//! Two-view registration for integer translation without perspective changes.
+//! Two-view registration for translation without perspective changes.
+mod refine;
 use plimzi_core::{Image, ImageError, ImageView};
 use plimzi_features::{Descriptor, Detector, brief, nearest};
 use plimzi_imgproc::grayscale;
+pub use refine::refine_translation;
 
 type Feature = ((isize, isize), Descriptor);
 fn describe(img: ImageView<'_>) -> Result<Vec<Feature>, ImageError> {

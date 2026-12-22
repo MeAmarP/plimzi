@@ -20,6 +20,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let b = view.crop(96, 0, w, view.height())?;
     assert_eq!(stitching::stitch(a, b)?.ok_or("no registration")?, image);
     let gray = grayscale(view)?;
+    let patch = plimzi::imgproc::remap_bilinear(gray.view(), 192, 128, |x, y| {
+        (x as f64 + 86.25, y as f64 + 56.625)
+    })?;
+    let [x, y] = stitching::refine_translation(gray.view(), patch.view(), [86., 57.])?
+        .ok_or("subpixel registration failed")?;
+    let error = (x - 86.25).hypot(y - 56.625);
+    println!("Subpixel alignment error {error:.6} pixels");
+    assert!(error < 0.01);
     let frame = |x| gray.view().crop(x, 12, 400, 300);
     for method in [Method::Kcf, Method::Csrt] {
         let mut tracker = Tracker::new(frame(0)?, [160, 110], 32, method)?;
