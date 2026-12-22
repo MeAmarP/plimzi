@@ -166,4 +166,5 @@ pub use linear::{remap_bilinear, resize_bilinear, warp_affine, warp_bilinear};
 
 pub mod intensity;
 pub mod morphology;
+pub mod regions;
 pub mod spatial;
