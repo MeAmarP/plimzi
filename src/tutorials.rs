@@ -87,3 +87,7 @@ pub mod basins {}
 
 #[doc = include_str!("../docs/tutorials/27-frequency.md")]
 pub mod frequency {}
+
+#[cfg(all(feature = "dnn", feature = "objdetect"))]
+#[doc = include_str!("../docs/tutorials/28-sensor.md")]
+pub mod sensor {}

@@ -23,7 +23,9 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Exercise gradients, edges, morphology, contours, components and drawing in plimzi-imgproc.
 - [x] Exercise [image processing fundamentals](fundamentals.md) including point operations, color, restoration, transform coding, reconstruction, shape and segmentation with `cargo test --locked -p plimzi-imgproc`.
 - [x] Compare CLAHE, global equalization, median, flat morphology, Laplacian, Scharr, distance, DFT and DCT against both reference tags. Check a local photograph mask with [lesson 26](tutorials/26-basins.md).
-- [ ] Extend the [topic checklist](fundamentals.md) with wider sample processing, additional wavelets and annotated segmentation evaluation.
+- [x] Test CDF 5/3 lifting, non-flat morphology, alternating blind restoration, parametric snakes and Fourier boundary descriptors in plimzi-imgproc.
+- [x] Track changes in padded 16-bit frames and check IoU against synthetic labels in `tests/cpu_vision.rs`. See [lesson 28](tutorials/28-sensor.md).
+- [ ] Evaluate segmentation on independently annotated real scenes and expand processing to interleaved 16-bit color.
 - [x] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
 - [x] Check bilinear resampling, affine and perspective maps at fractional coordinates.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
