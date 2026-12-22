@@ -165,6 +165,7 @@ mod linear;
 pub use linear::{remap_bilinear, resize_bilinear, warp_affine, warp_bilinear};
 
 pub mod color;
+pub mod frequency;
 pub mod intensity;
 pub mod morphology;
 pub mod regions;
