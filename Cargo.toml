@@ -81,6 +81,10 @@ name = "transcode"
 required-features = ["formats"]
 
 [[example]]
+name = "segment"
+required-features = ["formats"]
+
+[[example]]
 name = "measure"
 required-features = ["formats"]
 

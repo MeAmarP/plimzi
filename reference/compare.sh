@@ -40,6 +40,19 @@ cargo run --locked --example verify_filters -- "$build"
 
 photo="$main/samples/data/fruits.jpg"
 echo "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1  $photo" | sha256sum --check
+(
+    masks=$(mktemp -d)
+    trap 'rm -f "$masks/fruit.pgm" && rmdir "$masks"' EXIT
+    cargo run --locked --features formats --example segment -- "$photo" "$masks/fruit.pgm"
+    python3 - "$masks/fruit.pgm" <<'PYTHON'
+import pathlib, sys
+magic, size, depth, pixels = pathlib.Path(sys.argv[1]).read_bytes().split(b"\n", 3)
+if (magic, size, depth) != (b"P5", b"512 480", b"255") or len(pixels) != 512 * 480:
+    sys.exit("Unexpected mask layout")
+if set(pixels) != {0, 255} or pixels.count(255) != 113682:
+    sys.exit("Bright region mask changed on the pinned fruit photo")
+PYTHON
+)
 cargo run --locked --features video,photo,formats --example verify_motion -- "$photo"
 
 extra="$work/opencv_extra-$tag"
