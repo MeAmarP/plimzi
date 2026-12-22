@@ -4,7 +4,28 @@ use plimzi_core::{Image, ImageError, ImageView, PixelFormat};
 /// Signed (dx, dy) 3×3 Sobel derivatives, packed in raster order.
 /// Positive directions are right and down. Borders replicate the edge.
 pub fn sobel(input: ImageView<'_>) -> Result<Vec<(i16, i16)>, ImageError> {
+    gradient(input, Derivative::Sobel)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Derivative {
+    Roberts,
+    Prewitt,
+    Sobel,
+    Scharr,
+}
+
+/// Unscaled signed derivative pairs with replicated borders. Prewitt,
+/// Sobel and Scharr are oriented right and down. Roberts returns the two
+/// diagonals of the 2×2 square starting at each pixel, downward first.
+pub fn gradient(input: ImageView<'_>, kind: Derivative) -> Result<Vec<(i16, i16)>, ImageError> {
     require_gray(input)?;
+    let (side, center) = match kind {
+        Derivative::Prewitt => (1, 1),
+        Derivative::Sobel => (1, 2),
+        Derivative::Scharr => (3, 10),
+        Derivative::Roberts => (0, 0),
+    };
     let (w, h) = (input.width(), input.height());
     let mut gradients = filled(w * h, (0, 0))?;
     for y in 0..h {
@@ -13,9 +34,14 @@ pub fn sobel(input: ImageView<'_>) -> Result<Vec<(i16, i16)>, ImageError> {
             let l = x.saturating_sub(1);
             let r = (x + 1).min(w - 1);
             let diff = |p: u8, q: u8| i16::from(p) - i16::from(q);
-            let dx = diff(a[r], a[l]) + 2 * diff(b[r], b[l]) + diff(c[r], c[l]);
-            let dy = diff(c[l], a[l]) + 2 * diff(c[x], a[x]) + diff(c[r], a[r]);
-            gradients[y * w + x] = (dx, dy);
+            gradients[y * w + x] = if matches!(kind, Derivative::Roberts) {
+                (diff(c[r], b[x]), diff(c[x], b[r]))
+            } else {
+                (
+                    side * (diff(a[r], a[l]) + diff(c[r], c[l])) + center * diff(b[r], b[l]),
+                    side * (diff(c[l], a[l]) + diff(c[r], a[r])) + center * diff(c[x], a[x]),
+                )
+            };
         }
     }
     Ok(gradients)
@@ -118,4 +144,74 @@ fn steps_produce_signed_gradients_and_single_pixel_edges() {
             .as_bytes(),
         [0]
     );
+}
+
+/// Laplacian of a Gaussian-smoothed image. Mark crossings between
+/// opposite neighbors where the signed response changes by at least
+/// `contrast`. The outer pixel ring stays black.
+pub fn log_edges(input: ImageView<'_>, sigma: f64, contrast: f64) -> Result<Image, ImageError> {
+    require_gray(input)?;
+    if !contrast.is_finite() || contrast < 0. {
+        return Err(ImageError::InvalidParameter);
+    }
+    let (w, h) = (input.width(), input.height());
+    let mut lap = filled(w * h, 0.)?;
+    for (y, row) in lap.chunks_exact_mut(w).enumerate() {
+        for (v, &p) in row.iter_mut().zip(input.row(y).unwrap()) {
+            *v = f64::from(p);
+        }
+    }
+    let smooth = crate::gaussian_plane(&lap, w, sigma)?;
+    for (i, v) in lap.iter_mut().enumerate() {
+        let (x, y) = (i % w, i / w);
+        *v = smooth[i - usize::from(x > 0)]
+            + smooth[i + usize::from(x + 1 < w)]
+            + smooth[i - w * usize::from(y > 0)]
+            + smooth[i + w * usize::from(y + 1 < h)]
+            - 4. * smooth[i];
+    }
+    let mut edges = Image::zeros(w, h, PixelFormat::Gray8)?;
+    for y in 1..h - 1 {
+        for x in 1..w - 1 {
+            let i = y * w + x;
+            let crossing = [1, w, w - 1, w + 1].into_iter().any(|d| {
+                let (a, b) = (lap[i - d], lap[i + d]);
+                a * b < 0. && (a - b).abs() >= contrast
+            });
+            if crossing {
+                edges.as_bytes_mut()[i] = 255;
+            }
+        }
+    }
+    Ok(edges)
+}
+
+#[test]
+fn derivative_kernels_have_known_ramp_gains() {
+    let v =
+        ImageView::from_bytes(3, 3, PixelFormat::Gray8, 3, &[0, 1, 2, 0, 1, 2, 0, 1, 2]).unwrap();
+    use Derivative::*;
+    for (d, pair) in [
+        (Roberts, (1, -1)),
+        (Prewitt, (6, 0)),
+        (Sobel, (8, 0)),
+        (Scharr, (32, 0)),
+    ] {
+        assert_eq!(gradient(v, d).unwrap()[4], pair);
+    }
+    let v = ImageView::from_bytes(
+        6,
+        3,
+        PixelFormat::Gray8,
+        6,
+        &[
+            0, 0, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255,
+        ],
+    )
+    .unwrap();
+    assert_eq!(
+        log_edges(v, 0.7, 5.).unwrap().view().row(1).unwrap(),
+        [0, 0, 255, 255, 0, 0]
+    );
+    assert!(log_edges(v, 0., 1.).is_err());
 }
