@@ -2,6 +2,8 @@
 
 Start with three pixels you can check by hand. Later lessons cover reusable frame graphs, GPU execution and multi-camera geometry. Each lesson has a complete program, a result you can verify and an experiment.
 
+Use the [digital image processing guide](fundamentals.md) to find an algorithm by topic and check its limits.
+
 ## Set up once
 
 Use Rust 1.85 or newer. Run `rustc --version` and `cargo --version` to check your installation. Start in the root of this checkout. These commands create a sibling project so you can experiment without editing the library.

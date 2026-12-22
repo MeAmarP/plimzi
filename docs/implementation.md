@@ -21,6 +21,9 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Test transpose, inverse and least-squares residuals including rank-deficient input in `core::least_squares`.
 - [x] Compare the grayscale, blur and nearest resize pipeline against both pinned tags with `reference/compare.sh`.
 - [x] Exercise gradients, edges, morphology, contours, components and drawing in plimzi-imgproc.
+- [x] Exercise [image processing fundamentals](fundamentals.md) including point operations, color, restoration, transform coding, reconstruction, shape and segmentation with `cargo test --locked -p plimzi-imgproc`.
+- [x] Compare CLAHE, global equalization, median, flat morphology, Laplacian, Scharr, distance, DFT and DCT against both reference tags. Check a local photograph mask with [lesson 26](tutorials/26-basins.md).
+- [ ] Extend the [topic checklist](fundamentals.md) with wider sample processing, directional filters, additional wavelets and annotated segmentation evaluation.
 - [x] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
 - [x] Check bilinear resampling, affine and perspective maps at fractional coordinates.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.

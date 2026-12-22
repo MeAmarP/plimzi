@@ -14,6 +14,11 @@ on 32-bit Linux x86. Use generated scenes with known labels and local media.
 Keep optional accelerators, vendor adapters and live capture outside this
 work. Track accuracy and limits separately for each workflow.
 
+Use the [image processing checklist](docs/fundamentals.md) to track CPU
+coverage from sampling and intensity transforms through reconstruction,
+segmentation and recognition. Record the format, border rules and reference
+checks for each operator. Keep unsupported methods visible in the checklist.
+
 ## Architecture
 
 Start with a Cargo facade and core, image processing, and codec crates. Add domain crates when a phase requires them. Domain crates depend on core and reuse lower-level algorithms in one direction. The facade reexports the supported surface and enables optional crates through additive Cargo features. Rust algorithms and pure Rust dependencies are allowed in the default build. Default builds require no OpenCV installation or external SDK. Keep system codecs, device capture, graphics, vendor runtimes, and FFI in opt-in adapters.
