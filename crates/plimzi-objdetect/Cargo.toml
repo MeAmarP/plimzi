@@ -1,6 +1,6 @@
 [package]
 name = "plimzi-objdetect"
-description = "QR detection and decoding for Gray8 images."
+description = "CPU detectors, markers, segmentation regions and multi-object tracking."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +13,7 @@ plimzi-geometry.workspace = true
 plimzi-imgproc.workspace = true
 
 quircs = "0.10"
+roxmltree = { version = "0.20", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 qrcode = { version = "0.14", default-features = false }
