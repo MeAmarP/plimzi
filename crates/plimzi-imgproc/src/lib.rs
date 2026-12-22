@@ -123,6 +123,8 @@ pub fn resize_nearest_into(
     Ok(())
 }
 
+mod multilevel;
+pub use multilevel::multi_otsu;
 mod segmentation;
 pub use segmentation::{
     Component, Components, Connectivity, class_components, connected_components, dilate_3x3,
