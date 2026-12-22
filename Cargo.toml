@@ -137,3 +137,8 @@ required-features = ["formats", "ffmpeg"]
 name = "verify_vendor"
 path = "reference/verify_vendor.rs"
 required-features = ["vendor"]
+
+[[example]]
+name = "confidence"
+path = "reference/confidence.rs"
+required-features = ["dnn"]

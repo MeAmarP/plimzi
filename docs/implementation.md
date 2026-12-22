@@ -49,6 +49,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] P4 — Test KCF and CSRT variants, panorama seams, ICP, RGB-D odometry and sparse fusion. See [motion measurements](../reference/BENCHMARKS.md).
 - [x] Decode local image and video files and compare frame counts to ffprobe. See [lesson 20](tutorials/20-local-media.md). Live camera capture remains unverified and outside these tests.
 - [x] P5 — Measure SIMD and Vulkan paths with [allocation, latency and transfer budgets](../reference/BENCHMARKS.md#host-to-host-backend-comparison).
+- [x] Verify [vendor worker](../adapters/README.md) transport on CPU, compile both vendor interfaces against pinned headers and run a [synthetic confidence sweep](../reference/RESEARCH.md).
 - [ ] Resolve [unsupported directories](../COVERAGE.md#unsupported-directories) with owners and hardware evidence.
 - [x] P6 — Add [bounded reader fuzzing](../fuzz/README.md), [stride properties](../crates/plimzi-core/tests/layout.rs), [FFI review](ffi.md) and opt-in 1080p regression budgets.
 - [x] Check tracking overlap and panorama reconstruction on a pinned photograph and ICP residuals on the pinned DynaFu sequence.

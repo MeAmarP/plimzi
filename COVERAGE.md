@@ -113,7 +113,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Remaining work |
 | --- | --- |
-| dnns_easily_fooled | The pinned module provides Caffe experiments and scripts. Decide whether reproducing research results belongs in a separate project. No owner, supported inference workflow or approved model fixtures. |
+| dnns_easily_fooled | [Confidence study](reference/RESEARCH.md) checked against ONNX Runtime on a synthetic fixture. Legacy Caffe and evolutionary research scope, ownership and approved models remain undecided. |
 | cannops | [Experimental worker](adapters/README.md) for saturated Gray8 addition. CPU contract and CANN headers checked. Needs Ascend hardware, SDK verification and a backend owner. |
 | fastcv | [Experimental worker](adapters/README.md) for Gaussian blur and half-size reduction. CPU contract and headers checked. Needs FastCV hardware, SDK verification and a backend owner. |
 

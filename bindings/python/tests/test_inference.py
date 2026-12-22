@@ -32,3 +32,22 @@ class Inference(unittest.TestCase):
             session.run(x.astype(np.float64))
         with self.assertRaises(ValueError):
             session.run(x * np.nan)
+
+    @unittest.skipUnless(find_spec("onnxruntime"), "install onnx extra")
+    def test_exhaustive_binary_confidence_reference(self):
+        import numpy as np
+        from plimzi.inference import Onnx
+
+        path = HERE.parents[2] / "crates/plimzi-dnn/tests/data/edges.onnx"
+        session = Onnx(path.read_bytes())
+        inputs = ((np.arange(256)[:, None] >> np.arange(8)) & 1).astype(np.float32)
+        for scale, maxima, confident in (
+            (1, [0.5621765, 0.7772999], 0),
+            (8, [0.97702265, 0.99973875], 8),
+        ):
+            outputs = np.vstack([
+                session.run(row.reshape(1, 1, 2, 4)) for row in inputs * scale
+            ])
+            np.testing.assert_allclose(outputs.max(axis=0), maxima, atol=1e-6, rtol=0)
+            np.testing.assert_array_equal(outputs.argmax(axis=0), [72, 23])
+            self.assertEqual(np.count_nonzero(outputs.max(axis=1) >= 0.99), confident)
