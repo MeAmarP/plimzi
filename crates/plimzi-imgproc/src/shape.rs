@@ -206,3 +206,64 @@ mod tests {
         );
     }
 }
+
+/// Fourier magnitudes for a closed polygon such as a loop from `contours`.
+/// Sample uniformly by arc length using a power of two (at least four).
+/// Drop DC and normalize the remaining FFT bins to unit Euclidean norm.
+/// Preserves traversal direction. Rotation, translation, uniform scaling
+/// and integer sample shifts preserve magnitudes up to rounding.
+pub fn fourier_descriptor(path: &[(usize, usize)], samples: usize) -> Result<Vec<f64>, ImageError> {
+    if samples < 4 || !samples.is_power_of_two() || path.len() < 3 {
+        return Err(ImageError::InvalidParameter);
+    }
+    let edge = |i: usize| {
+        let (x, y) = path[i];
+        let (u, v) = path[(i + 1) % path.len()];
+        let dx = (u as i128 - x as i128) as f64;
+        let dy = (v as i128 - y as i128) as f64;
+        (dx, dy, dx.hypot(dy))
+    };
+    let length: f64 = (0..path.len()).map(|i| edge(i).2).sum();
+    if length == 0. {
+        return Err(ImageError::InvalidParameter);
+    }
+    let mut data = filled(samples, (0., 0.))?;
+    let (mut start, mut i) = (0., 0);
+    for (j, p) in data.iter_mut().enumerate() {
+        let d = length * (j as f64 / samples as f64);
+        while i + 1 < path.len() && start + edge(i).2 <= d {
+            start += edge(i).2;
+            i += 1;
+        }
+        let (dx, dy, len) = edge(i);
+        let t = if len == 0. { 0. } else { (d - start) / len };
+        *p = (
+            (path[i].0 as i128 - path[0].0 as i128) as f64 + t * dx,
+            (path[i].1 as i128 - path[0].1 as i128) as f64 + t * dy,
+        );
+    }
+    plimzi_core::numeric::fft(&mut data, false)?;
+    let mut out = filled(samples - 1, 0.)?;
+    for (v, &(x, y)) in out.iter_mut().zip(&data[1..]) {
+        *v = x.hypot(y);
+    }
+    let norm = out.iter().map(|x| x * x).sum::<f64>().sqrt();
+    if norm == 0. {
+        return Err(ImageError::InvalidParameter);
+    }
+    for v in &mut out {
+        *v /= norm;
+    }
+    Ok(out)
+}
+
+#[test]
+fn fourier_descriptor_ignores_pose_and_scale_but_distinguishes_aspect() {
+    let a = fourier_descriptor(&[(0, 0), (3, 0), (3, 1), (0, 1), (0, 0)], 32).unwrap();
+    let b = fourier_descriptor(&[(5, 8), (3, 8), (3, 2), (5, 2)], 32).unwrap();
+    let square = fourier_descriptor(&[(0, 0), (1, 0), (1, 1), (0, 1)], 32).unwrap();
+    assert!(a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12));
+    assert!(a.iter().zip(square).any(|(x, y)| (x - y).abs() > 0.1));
+    assert!(fourier_descriptor(&[(1, 1); 4], 32).is_err());
+    assert!(fourier_descriptor(&[(1, 1); 4], 7).is_err());
+}
