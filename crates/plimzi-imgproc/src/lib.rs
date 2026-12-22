@@ -172,6 +172,7 @@ mod clahe;
 pub mod coding;
 pub mod color;
 pub mod frequency;
+pub mod gray16;
 pub mod intensity;
 mod means;
 pub mod morphology;
