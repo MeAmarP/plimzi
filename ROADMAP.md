@@ -6,6 +6,14 @@ Use [OpenCV 5.1.0](https://github.com/opencv/opencv/releases/tag/5.1.0) as the p
 
 Use the [implementation checklist](docs/implementation.md) to track work by priority. For current implementation status and remaining gaps, see the [migration map](COVERAGE.md). Start with the [hands-on tutorials](docs/README.md) to try supported workflows. Run `python3 reference/check_coverage.py` to reconcile the map against both upstream inventories.
 
+## Current focus
+
+Prioritize portable CPU vision algorithms, inference, object detection,
+tracking and segmentation on x86-64 and ARM64. Exercise the same pipeline
+on 32-bit Linux x86. Use generated scenes with known labels and local media.
+Keep optional accelerators, vendor adapters and live capture outside this
+work. Track accuracy and limits separately for each workflow.
+
 ## Architecture
 
 Start with a Cargo facade and core, image processing, and codec crates. Add domain crates when a phase requires them. Domain crates depend on core and reuse lower-level algorithms in one direction. The facade reexports the supported surface and enables optional crates through additive Cargo features. Rust algorithms and pure Rust dependencies are allowed in the default build. Default builds require no OpenCV installation or external SDK. Keep system codecs, device capture, graphics, vendor runtimes, and FFI in opt-in adapters.
