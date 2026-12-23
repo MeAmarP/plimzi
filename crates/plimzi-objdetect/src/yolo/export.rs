@@ -8,6 +8,7 @@ use plimzi_core::ImageError;
 pub enum Export {
     /// Darknet YOLOv1 VOC vector: 49×20 class probabilities, 49×2
     /// confidences, then 98 center offsets and square-root sizes.
+    /// Scores from the linear output layer are clamped to [0, 1].
     VocGrid,
     /// Pre-NMS rows of center, size, objectness and class probabilities.
     /// Common in YOLOv5, YOLOv6 and YOLOv7 exports.
@@ -63,6 +64,9 @@ impl Input {
             return Err(ImageError::InvalidBufferLength);
         }
         let [w, h] = self.size.map(|v| v as f32);
+        // YOLOv1's final connected layer is linear, so confidences and class
+        // scores slightly overshoot [0, 1]. NaN survives `clamp` and is rejected.
+        let score = |v: f32| v.clamp(0., 1.);
         let mut rows = Vec::with_capacity(98 * 25);
         for (i, b) in values[1078..].chunks_exact(4).enumerate() {
             let cell = i / 2;
@@ -71,9 +75,9 @@ impl Input {
                 (b[1] + (cell / 7) as f32) * h / 7.,
                 b[2].powi(2) * w,
                 b[3].powi(2) * h,
-                values[980 + i],
+                score(values[980 + i]),
             ]);
-            rows.extend_from_slice(&values[cell * 20..cell * 20 + 20]);
+            rows.extend(values[cell * 20..cell * 20 + 20].iter().map(|&v| score(v)));
         }
         Ok(rows)
     }
@@ -146,6 +150,23 @@ mod tests {
                 .decode_export(&v[1..], Export::VocGrid, 0., 0.)
                 .is_err()
         );
+    }
+    #[test]
+    fn voc_clamps_linear_scores_and_rejects_nan() {
+        let mut v = [-0.03; 1470];
+        let cell = 10;
+        let index = 2 * cell;
+        v[cell * 20 + 7] = 1.2;
+        v[980 + index] = 0.9;
+        v[1078 + index * 4..1082 + index * 4].fill(0.5);
+        let b = input()
+            .decode_export(&v, Export::VocGrid, 0.5, 0.4)
+            .unwrap();
+        assert_eq!(b.len(), 1);
+        assert_eq!(b[0].class, 8);
+        assert_eq!(b[0].score, 0.9);
+        v[980] = f32::NAN;
+        assert!(input().decode_export(&v, Export::VocGrid, 0., 0.).is_err());
     }
     #[test]
     fn decodes_channel_first_boxes_without_objectness() {
