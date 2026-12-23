@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 mod segmentation;
 pub use segmentation::Segmentation;
+mod pointwise;
 mod spatial;
 mod wire;
 
@@ -55,7 +56,7 @@ use ModelError::*;
 enum Layer {
     Spatial(spatial::Spatial),
     Matrix(Vec<f32>, usize),
-    Bias(Vec<f32>),
+    Pointwise(pointwise::Plan),
     Relu,
     Sigmoid,
     Softmax { classes: usize, stride: usize },
@@ -168,11 +169,23 @@ impl Network {
                 node.op.as_str(),
                 "Conv" | "MaxPool" | "AveragePool" | "GlobalAveragePool"
             );
+            let pointwise = matches!(
+                node.op.as_str(),
+                "BatchNormalization"
+                    | "Identity"
+                    | "LeakyRelu"
+                    | "Tanh"
+                    | "Add"
+                    | "Sub"
+                    | "Div"
+                    | "Mul"
+            );
             let axis = match node.attributes.as_slice() {
                 [] => None,
-                _ if spatial => None,
+                _ if spatial || pointwise => None,
                 [a] if matches!(node.op.as_str(), "Softmax" | "Flatten")
                     && a.name == "axis"
+                    && a.float.is_none()
                     && a.kind == 2
                     && a.ints.is_empty()
                     && a.reference.is_empty() =>
@@ -194,6 +207,14 @@ impl Network {
                 return Err(InvalidModel);
             }
             current = next.clone();
+            if pointwise {
+                layers.push(Layer::Pointwise(pointwise::Plan::parse(
+                    &node,
+                    &dims_now,
+                    &mut constants,
+                )?));
+                continue;
+            }
             if spatial {
                 let plan =
                     spatial::Spatial::parse(&node, &mut dims_now, &mut constants, &mut budget)?;
@@ -236,13 +257,6 @@ impl Network {
                     dims_now = vec![1, n];
                     Layer::Matrix(data, n)
                 }
-                ("Add", [_, key]) if dims_now.len() == 2 => {
-                    let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
-                    if dims != [n as i64] || data.len() != n {
-                        return Err(InvalidModel);
-                    }
-                    Layer::Bias(data)
-                }
                 _ => return Err(Unsupported),
             };
             layers.push(layer);
@@ -279,11 +293,7 @@ impl Network {
                     }
                     x = y;
                 }
-                Layer::Bias(b) => {
-                    for (v, c) in x.iter_mut().zip(b) {
-                        *v += c;
-                    }
-                }
+                Layer::Pointwise(plan) => plan.apply(&mut x),
                 Layer::Relu => {
                     for v in &mut x {
                         *v = v.max(0.);

@@ -362,3 +362,78 @@ fn spatial_softmax_normalizes_only_the_selected_axis() {
         }
     }
 }
+
+#[test]
+fn applies_inference_normalization_and_activations() {
+    let mut model = fixture();
+    let g = model.graph.as_mut().unwrap();
+    g.weights = ["gamma", "bias", "mean", "var"]
+        .into_iter()
+        .zip([[2., 1.], [0., 1.], [1., 2.], [3., 8.]])
+        .map(|(name, v)| Weight {
+            name: name.into(),
+            dtype: 1,
+            dims: vec![2],
+            values: v.to_vec(),
+            ..Default::default()
+        })
+        .collect();
+    let attr = |name: &str, value| Attribute {
+        name: name.into(),
+        kind: 1,
+        float: Some(value),
+        ..Default::default()
+    };
+    g.nodes[0].op = "BatchNormalization".into();
+    g.nodes[0].inputs = ["x", "gamma", "bias", "mean", "var"]
+        .map(String::from)
+        .to_vec();
+    g.nodes[0].attributes = vec![attr("epsilon", 1.)];
+    g.nodes[1].inputs.pop();
+    g.nodes[1].op = "LeakyRelu".into();
+    g.nodes[1].attributes = vec![attr("alpha", 0.25)];
+    g.nodes[2].op = "Identity".into();
+    g.nodes[3].op = "Tanh".into();
+    let net = Network::from_onnx(&model.encode_to_vec()).unwrap();
+    assert_eq!(net.run(&[-3., 5.]).unwrap(), [(-1f32).tanh(), 2f32.tanh()]);
+    model.graph.as_mut().unwrap().weights[3].values[0] = -1.;
+    assert!(Network::from_onnx(&model.encode_to_vec()).is_err());
+}
+
+#[test]
+fn broadcasts_constants_on_matching_axes_only() {
+    for (op, dims, values, expected) in [
+        (
+            "Mul",
+            vec![2, 1, 1],
+            vec![2., 3.],
+            vec![2., 2., 2., 2., 3., 3., 3., 3.],
+        ),
+        (
+            "Add",
+            vec![2],
+            vec![2., 3.],
+            vec![3., 4., 3., 4., 3., 4., 3., 4.],
+        ),
+        ("Div", vec![], vec![2.], vec![0.5; 8]),
+        (
+            "Sub",
+            vec![2, 1],
+            vec![2., 3.],
+            vec![-1., -1., -2., -2., -1., -1., -2., -2.],
+        ),
+    ] {
+        let node = Node {
+            op: op.into(),
+            inputs: vec!["x".into(), "w".into()],
+            ..Default::default()
+        };
+        let mut weights = HashMap::from([("w".into(), (dims, values))]);
+        let plan = pointwise::Plan::parse(&node, &[1, 2, 2, 2], &mut weights).unwrap();
+        let mut data = [1.; 8];
+        plan.apply(&mut data);
+        assert_eq!(data.as_slice(), expected);
+        weights.insert("w".into(), (vec![3], vec![0.; 3]));
+        assert!(pointwise::Plan::parse(&node, &[1, 2, 2, 2], &mut weights).is_err());
+    }
+}

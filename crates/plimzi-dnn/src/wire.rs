@@ -98,6 +98,8 @@ pub struct Dimension {
 
 #[derive(Clone, PartialEq, Message)]
 pub struct Attribute {
+    #[prost(float, optional, tag = "2")]
+    pub float: Option<f32>,
     #[prost(string, tag = "1")]
     pub name: String,
     #[prost(int32, tag = "20")]

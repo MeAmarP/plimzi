@@ -51,7 +51,7 @@ impl Spatial {
         let mut size = None;
         let mut seen = std::collections::HashSet::new();
         for a in &node.attributes {
-            if !seen.insert(&a.name) || !a.reference.is_empty() {
+            if a.float.is_some() || !seen.insert(&a.name) || !a.reference.is_empty() {
                 return Err(InvalidModel);
             }
             match (a.name.as_str(), a.kind, a.integer) {
