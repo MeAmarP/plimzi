@@ -95,3 +95,7 @@ pub mod sensor {}
 #[cfg(feature = "objdetect")]
 #[doc = include_str!("../docs/tutorials/29-yolo.md")]
 pub mod yolo {}
+
+#[cfg(feature = "objdetect")]
+#[doc = include_str!("../docs/tutorials/30-yolo-family.md")]
+pub mod yolo_family {}

@@ -14,7 +14,7 @@ cargo run --locked --release --features formats,objdetect --example detect_yolo 
 
 The verified file is 35,434,956 bytes, with SHA-256
 `dccea06f59b781ec1234ddf8d1e94b9519a97f4245748a7d4db75d5b7080a42c`.
-Use trusted weights. The loader checks the header and layout. The file does not describe its class meanings. Other YOLO variants, custom configurations and ONNX graphs need separate loaders.
+Use trusted weights. The loader checks the header and layout. The file does not describe its class meanings. See lesson 30 for other YOLO variants and exported graphs.
 
 The output has one CSV row per surviving detection. The first input image is 0. Class IDs start at 1, with 1 for person and 3 for car. The name column gives the display label. Coordinates are pixels in the original decoded image. Subtract left from right to find the width. Right and bottom are exclusive. A frame without detections produces no rows.
 
