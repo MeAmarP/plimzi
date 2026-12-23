@@ -37,4 +37,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 **Try it.** Raise the score cutoff to 0.75. Even the strongest edge should disappear. Then restore 0.7 and use a stride of three. The window starting at column four is now skipped.
 
-For your own model, first check that it has a single chain of supported nodes and static float32 rows. Use a bounded read of at most 1 MiB plus one byte and reject excess input. `detect` divides Gray8 samples by 255 before inference. Do not normalize them twice. More than 4096 candidates returns `LimitExceeded` before suppression. Increase the stride or raise the score threshold if necessary.
+For your own model, first check that it has a topologically ordered graph of supported nodes and static float32 rows. Use a bounded read of at most 1 MiB plus one byte and reject excess input. `detect` divides Gray8 samples by 255 before inference. Do not normalize them twice. More than 4096 candidates returns `LimitExceeded` before suppression. Increase the stride or raise the score threshold if necessary.
+
+## Run a residual branch and a gated branch
+
+This second offline model takes two pixels in one channel. It computes
+`x * sigmoid(x)` and `relu(x) + x`, then concatenates those two planes
+with the original input along the channel axis. The negative pixel makes
+it easy to spot accidental overwrites of the shared input.
+
+```rust
+use plimzi::dnn::Network;
+let model = Network::from_onnx(&[
+    8,9,58,175,1,10,12,10,1,120,18,1,114,34,4,82,101,108,117,10,
+    15,10,1,120,18,1,115,34,7,83,105,103,109,111,105,100,10,14,10,1,
+    120,10,1,115,18,1,109,34,3,77,117,108,10,14,10,1,114,10,1,120,
+    18,1,97,34,3,65,100,100,10,42,10,1,109,10,1,97,10,1,120,18,
+    1,121,34,6,67,111,110,99,97,116,42,20,10,4,97,120,105,115,24,253,
+    255,255,255,255,255,255,255,255,1,160,1,2,18,8,98,114,97,110,99,104,
+    101,115,90,27,10,1,120,18,22,10,20,8,1,18,16,10,2,8,1,10,
+    2,8,1,10,2,8,1,10,2,8,2,98,27,10,1,121,18,22,10,20,
+    8,1,18,16,10,2,8,1,10,2,8,3,10,2,8,1,10,2,8,2,
+    66,4,10,0,16,13,
+])?;
+assert_eq!(model.output_shape(), &[1, 3, 1, 2]);
+let output = model.run(&[-1., 2.])?;
+// CPU ONNX Runtime reference, in channel order.
+for (a, b) in output.iter().zip([-0.26894143, 1.7615942, -1., 4., -1., 2.]) {
+    assert!((a - b).abs() < 1e-6);
+}
+# Ok::<(), plimzi::dnn::ModelError>(())
+```
+
+List producers before consumers and keep the sole output last. All nodes
+must contribute to it. Add, Sub, Mul and Div require identical activation
+shapes when both inputs vary. Only a constant right operand can broadcast.
+Concat accepts axis 1 or its negative equivalent for rows and NCHW.
+Each intermediate stays within 65,536 floats. Branches can keep several
+intermediates alive until their last consumer finishes.

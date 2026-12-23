@@ -437,3 +437,58 @@ fn broadcasts_constants_on_matching_axes_only() {
         assert!(pointwise::Plan::parse(&node, &[1, 2, 2, 2], &mut weights).is_err());
     }
 }
+
+#[test]
+fn reuses_activations_in_operand_order_and_rejects_invalid_edges() {
+    let mut model = fixture();
+    let g = model.graph.as_mut().unwrap();
+    g.weights.clear();
+    g.nodes.truncate(2);
+    g.nodes[0].op = "Mul".into();
+    g.nodes[0].inputs = vec!["x".into(), "x".into()];
+    g.nodes[1].op = "Sub".into();
+    g.nodes[1].inputs = vec!["x".into(), "a".into()];
+    g.nodes[1].outputs = vec!["y".into()];
+    let run = |m: &Model| Network::from_onnx(&m.encode_to_vec())?.run(&[-2., 3.]);
+    assert_eq!(run(&model).unwrap(), [-6., -6.]);
+    for bad in ["a", "y", "unknown"] {
+        let mut broken = model.clone();
+        broken.graph.as_mut().unwrap().nodes[0].inputs[1] = bad.into();
+        assert!(run(&broken).is_err());
+    }
+    model.graph.as_mut().unwrap().nodes[1].inputs[1] = "x".into();
+    assert_eq!(run(&model), Err(InvalidModel));
+}
+
+#[test]
+fn checks_branch_shapes_and_limits_before_execution() {
+    let mut model = Model::decode(EDGES).unwrap();
+    let g = model.graph.as_mut().unwrap();
+    g.weights.clear();
+    g.nodes.truncate(2);
+    g.nodes[0] = Node {
+        op: "Flatten".into(),
+        inputs: vec!["x".into()],
+        outputs: vec!["flat".into()],
+        ..Default::default()
+    };
+    g.nodes[1] = Node {
+        op: "Add".into(),
+        inputs: vec!["x".into(), "flat".into()],
+        outputs: vec![g.outputs[0].name.clone()],
+        ..Default::default()
+    };
+    let load = |m: &Model| Network::from_onnx(&m.encode_to_vec()).map(|_| ());
+    assert_eq!(load(&model), Err(Unsupported));
+    let join = &mut model.graph.as_mut().unwrap().nodes[1];
+    join.op = "Concat".into();
+    join.attributes = vec![Attribute {
+        name: "axis".into(),
+        kind: 2,
+        integer: Some(1),
+        ..Default::default()
+    }];
+    assert_eq!(load(&model), Err(InvalidModel));
+    model.graph.as_mut().unwrap().nodes[1].inputs = vec!["flat".into(); 8193];
+    assert_eq!(load(&model), Err(LimitExceeded));
+}

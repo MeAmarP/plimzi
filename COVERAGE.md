@@ -130,10 +130,10 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 ## Models, dependencies and fixtures
 
-* The optional ONNX loader accepts a single default-domain opset 13 chain
+* The optional ONNX loader accepts a topologically ordered default-domain opset 13 graph with one input and one final output
   in IR versions 7 through 9. Input and output must be static float32
   `[1,N]` or `[1,C,H,W]` tensors. Supported nodes are MatMul with a constant right matrix,
-  constant-right broadcast Add, Sub, Mul and Div, inference BatchNormalization,
+  equal-shape activation or constant-right broadcast Add, Sub, Mul and Div, channel Concat, inference BatchNormalization,
   Identity, Tanh, LeakyRelu, Relu, Sigmoid, single-axis Softmax, Flatten (axis 1), 2D Conv with
   optional bias, MaxPool, AveragePool and GlobalAveragePool. Spatial layers
   allow explicit padding and strides, unit dilation, grouped and depthwise

@@ -54,6 +54,9 @@ impl std::error::Error for ModelError {}
 use ModelError::*;
 
 enum Layer {
+    Merge(fn(f32, f32) -> f32),
+    Concat,
+
     Spatial(spatial::Spatial),
     Matrix(Vec<f32>, usize),
     Pointwise(pointwise::Plan),
@@ -66,7 +69,8 @@ pub struct Network {
     width: usize,
     input: Vec<usize>,
     output: Vec<usize>,
-    layers: Vec<Layer>,
+    layers: Vec<(Vec<usize>, Layer)>,
+    uses: Vec<usize>,
 }
 
 fn shape(value: &wire::Value) -> Result<Vec<usize>, ModelError> {
@@ -103,7 +107,7 @@ impl Network {
         &self.output
     }
 
-    /// Single-chain ONNX IR 7–9, default domain opset 13, batch one.
+    /// Topologically ordered single-input, single-output ONNX IR 7–9, default domain opset 13, batch one.
     /// Supports static float32 rows and NCHW tensors. Bounds are 1 MiB
     /// encoded, 128 nodes, 65536 values per activation and 64 million
     /// kernel taps across convolution and pooling layers.
@@ -130,15 +134,15 @@ impl Network {
         };
         let input_shape = shape(input)?;
         let initial = spatial::elements(&input_shape)?;
-        let mut dims_now = input_shape.clone();
+        let mut values = HashMap::from([(input.name.clone(), (0usize, input_shape.clone()))]);
         let mut budget = 64_000_000;
-        let mut n = initial;
+        let mut uses = vec![0; graph.nodes.len() + 1];
         let mut names = HashSet::new();
         if input.name.is_empty() {
             return Err(InvalidModel);
         }
         names.insert(input.name.clone());
-        let mut current = input.name.clone();
+
         let mut constants = HashMap::new();
         for w in graph.weights {
             if w.dtype != 1 || w.location != 0 || w.segment.is_some() || !w.external.is_empty() {
@@ -183,7 +187,7 @@ impl Network {
             let axis = match node.attributes.as_slice() {
                 [] => None,
                 _ if spatial || pointwise => None,
-                [a] if matches!(node.op.as_str(), "Softmax" | "Flatten")
+                [a] if matches!(node.op.as_str(), "Softmax" | "Flatten" | "Concat")
                     && a.name == "axis"
                     && a.float.is_none()
                     && a.kind == 2
@@ -200,71 +204,105 @@ impl Network {
             let [next] = node.outputs.as_slice() else {
                 return Err(Unsupported);
             };
-            if node.inputs.first() != Some(&current)
-                || next.is_empty()
-                || !names.insert(next.clone())
-            {
+            if next.is_empty() || !names.insert(next.clone()) {
                 return Err(InvalidModel);
             }
-            current = next.clone();
-            if pointwise {
-                layers.push(Layer::Pointwise(pointwise::Plan::parse(
-                    &node,
-                    &dims_now,
-                    &mut constants,
-                )?));
-                continue;
-            }
-            if spatial {
+            let first = node.inputs.first().ok_or(InvalidModel)?;
+            let (source, mut dims_now) = values.get(first).cloned().ok_or(InvalidModel)?;
+            let n = spatial::elements(&dims_now)?;
+            let mut sources = vec![source];
+            let layer = if node.op == "Concat" {
+                let rank = dims_now.len() as i64;
+                if !matches!(axis, Some(a) if a == 1 || a == 1 - rank) {
+                    return Err(Unsupported);
+                }
+                for name in &node.inputs[1..] {
+                    let (slot, dims) = values.get(name).ok_or(InvalidModel)?;
+                    if dims[2..] != dims_now[2..] {
+                        return Err(InvalidModel);
+                    }
+                    dims_now[1] += dims[1];
+                    spatial::elements(&dims_now)?;
+                    sources.push(*slot);
+                }
+                Layer::Concat
+            } else if matches!(node.op.as_str(), "Add" | "Sub" | "Mul" | "Div")
+                && node.inputs.len() == 2
+                && values.contains_key(&node.inputs[1])
+            {
+                let (slot, dims) = &values[&node.inputs[1]];
+                if !node.attributes.is_empty() || dims != &dims_now {
+                    return Err(Unsupported);
+                }
+                sources.push(*slot);
+                Layer::Merge(match node.op.as_str() {
+                    "Add" => |a, b| a + b,
+                    "Sub" => |a, b| a - b,
+                    "Mul" => |a, b| a * b,
+                    _ => |a, b| a / b,
+                })
+            } else if pointwise {
+                Layer::Pointwise(pointwise::Plan::parse(&node, &dims_now, &mut constants)?)
+            } else if spatial {
                 let plan =
                     spatial::Spatial::parse(&node, &mut dims_now, &mut constants, &mut budget)?;
-                n = spatial::elements(&dims_now)?;
-                layers.push(Layer::Spatial(plan));
-                continue;
-            }
-            let layer = match (node.op.as_str(), node.inputs.as_slice()) {
-                ("Relu", [_]) => Layer::Relu,
-                ("Sigmoid", [_]) => Layer::Sigmoid,
-                ("Flatten", [_]) if axis.unwrap_or(1) == 1 => {
-                    dims_now = vec![1, n];
-                    continue;
-                }
-                ("Softmax", [_]) => {
-                    // Opset 13 normalizes one axis, defaulting to the last.
-                    let rank = dims_now.len() as i64;
-                    let axis = axis.unwrap_or(-1);
-                    if !(-rank..rank).contains(&axis) {
-                        return Err(InvalidModel);
+                spatial::elements(&dims_now)?;
+                Layer::Spatial(plan)
+            } else {
+                match (node.op.as_str(), node.inputs.as_slice()) {
+                    ("Relu", [_]) => Layer::Relu,
+                    ("Sigmoid", [_]) => Layer::Sigmoid,
+                    ("Flatten", [_]) if axis.unwrap_or(1) == 1 => {
+                        dims_now = vec![1, n];
+                        Layer::Pointwise(pointwise::Plan::Identity)
                     }
-                    let dim = axis.rem_euclid(rank) as usize;
-                    Layer::Softmax {
-                        classes: dims_now[dim],
-                        stride: dims_now[dim + 1..].iter().product(),
+                    ("Softmax", [_]) => {
+                        // Opset 13 normalizes one axis, defaulting to the last.
+                        let rank = dims_now.len() as i64;
+                        let axis = axis.unwrap_or(-1);
+                        if !(-rank..rank).contains(&axis) {
+                            return Err(InvalidModel);
+                        }
+                        let dim = axis.rem_euclid(rank) as usize;
+                        Layer::Softmax {
+                            classes: dims_now[dim],
+                            stride: dims_now[dim + 1..].iter().product(),
+                        }
                     }
-                }
-                ("MatMul", [_, key]) if dims_now.len() == 2 => {
-                    let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
-                    let [rows, cols] = dims.as_slice() else {
-                        return Err(Unsupported);
-                    };
-                    if *rows != n as i64
-                        || !(1..=65536).contains(cols)
-                        || rows * cols != data.len() as i64
-                    {
-                        return Err(InvalidModel);
+                    ("MatMul", [_, key]) if dims_now.len() == 2 => {
+                        let (dims, data) = constants.remove(key).ok_or(Unsupported)?;
+                        let [rows, cols] = dims.as_slice() else {
+                            return Err(Unsupported);
+                        };
+                        if *rows != n as i64
+                            || !(1..=65536).contains(cols)
+                            || rows * cols != data.len() as i64
+                        {
+                            return Err(InvalidModel);
+                        }
+                        let n = *cols as usize;
+                        dims_now = vec![1, n];
+                        Layer::Matrix(data, n)
                     }
-                    n = *cols as usize;
-                    dims_now = vec![1, n];
-                    Layer::Matrix(data, n)
+                    _ => return Err(Unsupported),
                 }
-                _ => return Err(Unsupported),
             };
-            layers.push(layer);
+            for &id in &sources {
+                uses[id] += 1;
+            }
+            layers.push((sources, layer));
+            values.insert(next.clone(), (layers.len(), dims_now));
         }
-        if current != output.name || dims_now != shape(output)? || !constants.is_empty() {
+        let (last, dims_now) = values.remove(&output.name).ok_or(InvalidModel)?;
+        if last != layers.len()
+            || uses[..last].contains(&0)
+            || dims_now != shape(output)?
+            || !constants.is_empty()
+        {
             return Err(InvalidModel);
         }
         Ok(Self {
+            uses,
             width: initial,
             input: input_shape,
             output: dims_now,
@@ -280,9 +318,28 @@ impl Network {
         if !input.iter().all(|x| x.is_finite()) {
             return Err(NonFinite);
         }
-        let mut x = input.to_vec();
-        for layer in &self.layers {
+        let mut slots = vec![input.to_vec()];
+        let mut remaining = self.uses.clone();
+        for (sources, layer) in &self.layers {
+            // Move the final consumer's buffer. Earlier consumers need a private copy.
+            let first = sources[0];
+            remaining[first] -= 1;
+            let mut x = if remaining[first] == 0 {
+                std::mem::take(&mut slots[first])
+            } else {
+                slots[first].clone()
+            };
             match layer {
+                Layer::Merge(op) => {
+                    for (a, &b) in x.iter_mut().zip(&slots[sources[1]]) {
+                        *a = op(*a, b);
+                    }
+                }
+                Layer::Concat => {
+                    for &id in &sources[1..] {
+                        x.extend_from_slice(&slots[id]);
+                    }
+                }
                 Layer::Spatial(plan) => x = plan.apply(&x),
                 Layer::Matrix(w, n) => {
                     let mut y = vec![0.; *n];
@@ -328,8 +385,15 @@ impl Network {
             if !x.iter().all(|v| v.is_finite()) {
                 return Err(NonFinite);
             }
+            for &id in &sources[1..] {
+                remaining[id] -= 1;
+                if remaining[id] == 0 {
+                    slots[id] = Vec::new();
+                }
+            }
+            slots.push(x);
         }
-        Ok(x)
+        slots.pop().ok_or(InvalidModel)
     }
 }
 

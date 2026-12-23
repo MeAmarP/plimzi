@@ -55,7 +55,8 @@ mod tests {
             input: vec![1, 3, 1, 4],
             output: vec![1, 3, 1, 4],
             width: 12,
-            layers: vec![Layer::Relu],
+            layers: vec![(vec![0], Layer::Relu)],
+            uses: vec![1, 0],
         };
         let input = [0., 0., 0., 3., 1., 2., 0., 3., 0., 2., 4., 3.];
         let result = network.segment(&input, 2.).unwrap();
