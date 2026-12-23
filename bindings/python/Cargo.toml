@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "plimzi-python"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+plimzi = { path = "../.." }
+pyo3 = { version = "0.26", features = ["extension-module", "abi3-py310"] }

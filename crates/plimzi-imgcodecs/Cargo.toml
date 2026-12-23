@@ -1,9 +1,19 @@
 [package]
+description = "Netpbm and optional still image codecs for Plimzi"
 name = "plimzi-imgcodecs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [dependencies]
 plimzi-core.workspace = true
+image = { version = "0.25.9", optional = true, default-features = false, features = ["png", "jpeg", "gif", "tiff", "webp"] }
+
+[features]
+formats = ["dep:image"]

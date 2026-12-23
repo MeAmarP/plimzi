@@ -1,6 +1,12 @@
 [package]
+description = "Checked images, strided views and numeric primitives"
 name = "plimzi-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true

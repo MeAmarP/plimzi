@@ -1,26 +1,180 @@
 [workspace]
-members = [".", "crates/plimzi-core", "crates/plimzi-imgproc", "crates/plimzi-imgcodecs"]
+members = [".", "crates/plimzi-*"]
 resolver = "3"
 
 [workspace.package]
+repository = "https://github.com/MeAmarP/plimzi"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 publish = false
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["computer-vision", "image-processing", "opencv", "segmentation", "detection"]
+categories = ["computer-vision", "multimedia::images"]
 
 [workspace.dependencies]
+plimzi-cuda = { path = "crates/plimzi-cuda", version = "0.1.0" }
+plimzi-contrib = { path = "crates/plimzi-contrib", version = "0.1.0" }
+plimzi-gapi = { path = "crates/plimzi-gapi", version = "0.1.0" }
+plimzi-ml = { path = "crates/plimzi-ml", version = "0.1.0" }
+plimzi-ptcloud = { path = "crates/plimzi-ptcloud", version = "0.1.0" }
+plimzi-photo = { path = "crates/plimzi-photo", version = "0.1.0" }
+plimzi-dnn = { path = "crates/plimzi-dnn", version = "0.1.0" }
+plimzi-objdetect = { path = "crates/plimzi-objdetect", version = "0.1.0" }
+plimzi-video = { path = "crates/plimzi-video", version = "0.1.0" }
+plimzi-geometry = { path = "crates/plimzi-geometry", version = "0.1.0" }
+plimzi-features = { path = "crates/plimzi-features", version = "0.1.0" }
 plimzi-core = { path = "crates/plimzi-core", version = "0.1.0" }
 plimzi-imgproc = { path = "crates/plimzi-imgproc", version = "0.1.0" }
 plimzi-imgcodecs = { path = "crates/plimzi-imgcodecs", version = "0.1.0" }
 
 [package]
+description = "Native Rust computer vision workflows"
 name = "plimzi"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+# The Python binding, vendor adapters and CI configuration are versioned and
+# distributed separately from the Rust packages.
+exclude = ["/bindings", "/adapters", "/.github", "/AGENTS.md"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
+wgpu = { version = "25", default-features = false, features = ["vulkan", "dx12", "wgsl"], optional = true }
+pollster = { version = "0.4", optional = true }
+plimzi-cuda = { workspace = true, optional = true }
+plimzi-contrib = { workspace = true, optional = true }
+plimzi-gapi = { workspace = true, optional = true }
+plimzi-ml = { workspace = true, optional = true }
+plimzi-ptcloud = { workspace = true, optional = true }
+plimzi-photo = { workspace = true, optional = true }
+plimzi-dnn = { workspace = true, optional = true }
+plimzi-objdetect = { workspace = true, optional = true }
+plimzi-video = { workspace = true, optional = true }
+plimzi-geometry = { workspace = true, optional = true }
+plimzi-features = { workspace = true, optional = true }
 plimzi-core.workspace = true
 plimzi-imgproc.workspace = true
 plimzi-imgcodecs.workspace = true
+
+[features]
+vendor = []
+gpu = ["dep:wgpu", "dep:pollster"]
+simd = ["plimzi-imgproc/simd"]
+qr-model = ["objdetect", "dnn", "plimzi-objdetect/qr-model"]
+fonts = ["contrib", "plimzi-contrib/fonts"]
+ffmpeg = ["video", "plimzi-video/ffmpeg"]
+cuda = ["dep:plimzi-cuda", "plimzi-cuda/cuda"]
+parallel = ["plimzi-imgproc/parallel"]
+contrib = ["dep:plimzi-contrib"]
+gapi = ["dep:plimzi-gapi"]
+ml = ["dep:plimzi-ml"]
+ptcloud = ["dep:plimzi-ptcloud"]
+photo = ["dep:plimzi-photo"]
+dnn = ["dep:plimzi-dnn"]
+objdetect = ["dep:plimzi-objdetect"]
+video = ["dep:plimzi-video"]
+geometry = ["dep:plimzi-geometry"]
+features = ["dep:plimzi-features"]
+formats = ["plimzi-imgcodecs/formats"]
+
+[[example]]
+name = "transcode"
+required-features = ["formats"]
+
+[[example]]
+name = "segment"
+required-features = ["formats"]
+
+[[example]]
+name = "measure"
+required-features = ["formats"]
+
+[[example]]
+name = "playback"
+required-features = ["video"]
+
+[[bench]]
+name = "pipeline"
+harness = false
+required-features = ["gapi"]
+
+[[bench]]
+name = "grayscale"
+harness = false
+required-features = ["parallel"]
+
+[[bench]]
+name = "cuda"
+harness = false
+required-features = ["cuda"]
+
+[[example]]
+name = "h264"
+required-features = ["ffmpeg"]
+
+[[bench]]
+name = "vision"
+harness = false
+required-features = ["features", "geometry", "formats"]
+
+[[example]]
+name = "verify_filters"
+path = "reference/filters.rs"
+
+[[example]]
+name = "verify_motion"
+path = "reference/motion.rs"
+required-features = ["video", "photo", "formats"]
+
+[dev-dependencies]
+stats_alloc = "0.1"
+
+[[example]]
+name = "verify_depth"
+path = "reference/depth.rs"
+required-features = ["geometry", "ptcloud", "formats"]
+
+[[example]]
+name = "local_media"
+required-features = ["formats", "ffmpeg"]
+
+[[example]]
+name = "verify_vendor"
+path = "reference/verify_vendor.rs"
+required-features = ["vendor"]
+
+[[example]]
+name = "confidence"
+path = "reference/confidence.rs"
+required-features = ["dnn"]
+
+[[example]]
+name = "verify_detail"
+path = "reference/detail.rs"
+required-features = ["contrib", "photo", "formats"]
+
+[[example]]
+name = "track_motion"
+required-features = ["dnn", "objdetect", "ffmpeg"]
+
+[[example]]
+name = "detect_lbp"
+required-features = ["formats", "objdetect"]
+
+[[example]]
+name = "detect_yolo"
+required-features = ["formats", "objdetect"]
+
+[[example]]
+name = "segment_yolo"
+required-features = ["formats", "objdetect"]

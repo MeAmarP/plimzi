@@ -1,0 +1,16 @@
+[package]
+name = "plimzi-ptcloud"
+description = "Point clouds, RGB-D projection and triangular meshes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+plimzi-core.workspace = true
+plimzi-geometry.workspace = true

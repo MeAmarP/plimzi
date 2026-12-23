@@ -1,0 +1,23 @@
+name: Python bindings
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install 'maturin>=1.8,<2'
+          maturin develop --locked --extras hdf,onnx,lite
+          python -m unittest discover -s tests

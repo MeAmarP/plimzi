@@ -1,9 +1,20 @@
 [package]
+description = "Scalar image processing for Plimzi"
 name = "plimzi-imgproc"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [dependencies]
+wide = {version="0.7", optional=true}
 plimzi-core.workspace = true
+
+[features]
+simd = ["dep:wide"]
+parallel = []
