@@ -47,6 +47,13 @@ fn main() -> Result<(), Box<dyn Error>> {
             };
             let profile = args.next().ok_or(usage)?;
             let (format, coco) = match profile.to_str().ok_or(usage)? {
+                "v8" => (Export::Channels { classes: 80 }, true),
+                s if s.starts_with("channels:") => (
+                    Export::Channels {
+                        classes: s[9..].parse()?,
+                    },
+                    false,
+                ),
                 "voc" => (Export::VocGrid, false),
                 "maps" => (Export::V5Maps, true),
                 "coco" => (Export::Rows { classes: 80 }, true),

@@ -72,6 +72,9 @@ def infer(frame):
     shapes = [t.shape for t in outputs]
     if profile == "maps":
         valid = shapes == [(1, h // s, w // s, 255) for s in (8, 16, 32)]
+    elif profile == "channels":
+        valid = (len(outputs) == 1 and outputs[0].ndim == 3
+                 and shapes[0][:2] == (1, nc + 4))
     elif profile == "voc":
         valid = shapes == [(1, 1470)]
     else:

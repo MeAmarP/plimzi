@@ -12,6 +12,8 @@ pub enum Export {
     /// Pre-NMS rows of center, size, objectness and class probabilities.
     /// Common in YOLOv5, YOLOv6 and YOLOv7 exports.
     Rows { classes: usize },
+    /// Decoded [batch, coordinate and class channels, candidates] without objectness.
+    Channels { classes: usize },
     /// Three raw COCO YOLOv5 NHWC logit maps, packed in stride 8/16/32 order.
     V5Maps,
 }
@@ -28,6 +30,9 @@ impl Input {
     ) -> Result<Vec<Detection>, ImageError> {
         let rows;
         let (values, classes) = match format {
+            Export::Channels { classes } => {
+                return self.decode(values, classes, Layout::Channels, min_score, max_iou);
+            }
             Export::Rows { classes } => (values, classes),
             Export::VocGrid => {
                 rows = self.voc_rows(values)?;
@@ -135,6 +140,21 @@ mod tests {
                 .decode_export(&v[1..], Export::VocGrid, 0., 0.)
                 .is_err()
         );
+    }
+    #[test]
+    fn decodes_channel_first_boxes_without_objectness() {
+        let i = input();
+        let out = i
+            .decode_export(
+                &[16., 8., 12., 6., 0.1, 0.8],
+                Export::Channels { classes: 2 },
+                0.7,
+                0.5,
+            )
+            .unwrap();
+        assert_eq!(out[0].class, 2);
+        assert_eq!(out[0].bounds, [10., 5., 22., 11.]);
+        assert_eq!(out[0].score, 0.8);
     }
     #[test]
     fn raw_anchor_and_predecoded_row_agree() {

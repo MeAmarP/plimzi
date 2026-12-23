@@ -61,6 +61,7 @@ impl Session {
         }
         let (profile, classes) = match format {
             Export::VocGrid => ("voc", 20),
+            Export::Channels { classes } if (1..=4096).contains(&classes) => ("channels", classes),
             Export::Rows { classes } if (1..=4096).contains(&classes) => ("rows", classes),
             Export::V5Maps if size.iter().all(|n| n % 32 == 0) => ("maps", 80),
             _ => return Err(invalid()),
