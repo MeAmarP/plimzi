@@ -566,15 +566,26 @@ mod tests {
     }
 
     #[test]
-    fn synthetic_weights_run_both_scales_on_cpu() {
+    fn synthetic_weights_cover_all_tiny_graphs() {
+        for (graph, size, revision, count) in [
+            (V2.as_slice(), Tiny::MAX_BYTES, 0, 13 * 13),
+            (GRAPH.as_slice(), TinyV3::WEIGHT_BYTES, 0, 13 * 13 + 26 * 26),
+            (V4.as_slice(), 24_251_276, 5, 13 * 13 + 26 * 26),
+        ] {
+            verify_tiny(graph, size, revision, count);
+        }
+    }
+
+    fn verify_tiny(graph: &[(usize, usize, usize)], size: usize, revision: u8, count: usize) {
         use plimzi_core::PixelFormat;
-        let mut bytes = vec![0u8; TinyV3::WEIGHT_BYTES];
-        assert!(TinyV3::from_darknet(&bytes).is_err());
+        let mut bytes = vec![0u8; size];
+        assert!(Tiny::from_darknet(&bytes).is_err());
+        bytes[8] = revision;
         bytes[4] = 2;
         // Only the first anchor at each scale is confident. Each grid cell
         // gets a distinct center, and an IoU threshold of one retains all.
         let mut offset = 20;
-        for (ic, oc, k) in GRAPH {
+        for &(ic, oc, k) in graph {
             if linear(oc) {
                 for field in [4, 7] {
                     let start = offset + field * 4;
@@ -583,11 +594,11 @@ mod tests {
             }
             offset += 4 * oc * (ic * k * k + if linear(oc) { 1 } else { 4 });
         }
-        let net = TinyV3::from_darknet(&bytes).unwrap();
+        let net = Tiny::from_darknet(&bytes).unwrap();
         drop(bytes);
         let view = ImageView::from_bytes(1, 1, PixelFormat::Gray8, 1, &[42]).unwrap();
         let boxes = net.detect(view, 0.9, 1.).unwrap();
-        assert_eq!(boxes.len(), 13 * 13 + 26 * 26);
+        assert_eq!(boxes.len(), count);
         assert!(
             boxes
                 .iter()
