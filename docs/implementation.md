@@ -52,6 +52,8 @@ test module or command. Keep follow-up work open until there is evidence.
 ## Later work and release gates
 
 - [x] P3 — Run the native convolution fixture and [Python ONNX Runtime and LiteRT tests](../bindings/python/tests/test_inference.py).
+- [x] Run YOLOv8n detection and instance masks through the [Rust ONNX Runtime adapter](tutorials/31-vision-evaluation.md#run-the-same-models-directly-from-rust). Compare with the worker on four validation images.
+- [ ] Profile direct inference on ARM64 and compare memory and latency with x86-64.
 - [x] Segment two frames, extract scored regions and predict multiple track IDs on CPU. Run `cargo test --locked --features dnn,objdetect --test cpu_vision` and [lesson 23](tutorials/23-cpu-vision.md).
 - [x] Run both YOLOv3-tiny heads on CPU and verify detections against OpenCV 4.14 with `reference/check_yolo.py`. See [lesson 29](tutorials/29-yolo.md).
 - [x] Exercise [YOLO through v7](tutorials/30-yolo-family.md) with native tiny graph tests and local CPU workers. YOLOv1 uses a generated VOC output fixture.

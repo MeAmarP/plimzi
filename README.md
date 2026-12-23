@@ -59,6 +59,7 @@ Try [local file analysis](docs/tutorials/20-local-media.md) for JPEG and MP4 inp
 Follow [CPU motion tracking](docs/tutorials/23-cpu-vision.md) to convert a local clip into a CSV of tracked regions.
 For CPU object detection and tracking, try [YOLOv3-tiny on local images and video frames](docs/tutorials/29-yolo.md).
 See [YOLO support through v7](docs/tutorials/30-yolo-family.md) for native v2–v4 tiny models and optional PyTorch, ONNX and OpenCV CPU workers.
+See [direct Rust ONNX Runtime inference](docs/tutorials/31-vision-evaluation.md#run-the-same-models-directly-from-rust) for optional CPU detection and segmentation without Python.
 For still images, try [object detection with an LBP cascade](docs/tutorials/24-cascade.md).
 
 ## Validation

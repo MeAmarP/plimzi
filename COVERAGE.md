@@ -146,6 +146,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
   auto padding and quantized models are unsupported.
   The `blob` helper returns NCHW. Check `Network::input_shape` before passing
   its contiguous samples to `run`. The patch-based vision adapters expect Gray8.
+* The optional [Rust ONNX Runtime adapter](docs/tutorials/31-vision-evaluation.md#run-the-same-models-directly-from-rust) runs trusted YOLO exports with a dynamically loaded CPU library.
 * Optional [Python CPU runners](bindings/python/README.md#run-a-trusted-model) use ONNX Runtime and LiteRT for trusted static float32 models.
 * `formats` uses the pure Rust codecs in `image`. `objdetect` uses `roxmltree` for LBP XML, `quircs`
   for QR recognition and `qrcode` as a development-only fixture generator.
