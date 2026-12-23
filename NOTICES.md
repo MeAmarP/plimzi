@@ -1,7 +1,8 @@
 # Dependency and fixture review
 
-This inventory supports pre-release review. The project license and final
-distribution notices are pending owner approval.
+This inventory supports pre-release review. Plimzi is licensed under the
+[Apache License 2.0](LICENSE). Final distribution notices are pending owner
+approval.
 
 ## Rust sources
 

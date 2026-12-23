@@ -1,7 +1,10 @@
 # Release readiness
 
 The feature branch is pre-alpha. The 15 Rust packages inherit the repository
-URL, minimum Rust version and disabled publication setting. The facade requests
+URL, minimum Rust version, Apache-2.0 license, README, keywords, categories
+and disabled publication setting. Each crate directory carries a copy of
+[LICENSE](../LICENSE) so every archive includes the license text. Record
+changes in the [changelog](../CHANGELOG.md). The facade requests
 all features for generated API documentation. Use the [implementation
 checklist](implementation.md) and [coverage map](../COVERAGE.md) to decide
 which workflows could be advertised.
@@ -51,7 +54,8 @@ Octave exercises the MEX wrapper. MATLAB verification remains open.
 4. Confirm the public name and availability of every package immediately
    before publishing. A preliminary `cargo search plimzi` returned no
    matches on 2026-12-21. A search reserves no names.
-5. Obtain approval for the license, contribution terms and [notices](../NOTICES.md).
+5. The project license is [Apache-2.0](../LICENSE). Obtain approval for the
+   contribution terms and [notices](../NOTICES.md).
    Establish private reporting and conduct contacts. Record module owners
    and a downstream pilot for each supported backend.
 6. Record API compatibility, a changelog and rollback instructions. After

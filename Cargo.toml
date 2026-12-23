@@ -8,6 +8,10 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 publish = false
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["computer-vision", "image-processing", "opencv", "segmentation", "detection"]
+categories = ["computer-vision", "multimedia::images"]
 
 [workspace.dependencies]
 plimzi-cuda = { path = "crates/plimzi-cuda", version = "0.1.0" }
@@ -33,6 +37,13 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 repository.workspace = true
+license.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+# Language bindings, vendor adapters and CI configuration are versioned and
+# distributed separately from the Rust packages.
+exclude = ["/bindings", "/adapters", "/.github", "/AGENTS.md"]
 
 [package.metadata.docs.rs]
 all-features = true

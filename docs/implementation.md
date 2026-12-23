@@ -68,5 +68,6 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Measure [subpixel alignment](../reference/BENCHMARKS.md#subpixel-registration) and [guided denoising](../reference/BENCHMARKS.md#edge-preserving-denoising) on both pinned photographs. Exercise superpixels in [lesson 21](tutorials/21-detail.md).
 - [ ] Extend per-capability evidence beyond the [measured workflows](../reference/BENCHMARKS.md).
 - [x] Document [development checks](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [reporting status](../SECURITY.md) and [release gates](release.md).
-- [ ] Assign module owners and private contacts. Approve the license, notices and contribution terms.
+- [x] License every package under [Apache-2.0](../LICENSE) and ship the license text in each crate archive.
+- [ ] Assign module owners and private contacts. Approve the notices and contribution terms.
 - [ ] Verify remaining hardware, API stability, downstream pilots and registry publication readiness.

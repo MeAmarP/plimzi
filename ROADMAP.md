@@ -77,7 +77,7 @@ Run formatting, Clippy, tests, docs, and package checks for default and supporte
 
 Publish latency, throughput, peak memory, and allocation counts for representative resolutions and CPU configurations. Measure scalar, optimized CPU, and hardware paths separately with warmup and setup rules published. Establish regression budgets once reference data is available. Require release candidates to meet the correctness matrix and their advertised performance budgets.
 
-Choose a distinct public name and review crate availability before release. Apache-2.0 is the proposed project license. Record origins and notices for adapted code, dependencies, models, datasets, and fixtures. OpenCV publishes its license terms and licenses current releases under Apache-2.0. [OpenCV licensing](https://opencv.org/license/)
+Choose a distinct public name and review crate availability before release. Plimzi is licensed under [Apache-2.0](LICENSE). Record origins and notices for adapted code, dependencies, models, datasets, and fixtures. OpenCV publishes its license terms and licenses current releases under Apache-2.0. [OpenCV licensing](https://opencv.org/license/)
 
 Publish a contributor guide, code of conduct, security contact, contribution terms, and module maintainers before inviting contributions. Use small issue templates for porting requests and attach the acceptance tests and reference version. Version stable APIs with SemVer, publish migration notes and the platform matrix, and package on crates.io with generated Rust API docs. Treat pilot users and maintainers for optional backends as release requirements for the capabilities they support.
 

@@ -12,7 +12,7 @@ cargo run --example pipeline -- /tmp/plimzi-demo.ppm /tmp/plimzi-demo.pgm
 cargo test --workspace
 ```
 
-The [roadmap](ROADMAP.md) maps OpenCV's main and contrib modules to Rust implementation phases and defines the release criteria. The name and license are proposals for the eventual public release.
+The [roadmap](ROADMAP.md) maps OpenCV's main and contrib modules to Rust implementation phases and defines the release criteria. Plimzi is licensed under the [Apache License 2.0](LICENSE). The name remains a proposal for the eventual public release.
 
 Enable `formats` for pure Rust PNG, JPEG, TIFF, GIF and WebP via the
 `image` crate. Decode accepts the first frame as Gray8, RGB8 or straight
@@ -71,3 +71,8 @@ installation is required.
 
 See [development checks](CONTRIBUTING.md), [security reporting](SECURITY.md)
 and the [platform and release checklist](docs/release.md).
+
+## License
+
+Plimzi is licensed under the [Apache License, Version 2.0](LICENSE).
+See [NOTICES.md](NOTICES.md) for dependency, fixture and tool origins.
