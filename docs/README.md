@@ -50,6 +50,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Intermediate | [26. Separate touching regions](tutorials/26-basins.md) | Watershed labels, centroids and photo segmentation |
 | Advanced | [27. Remove periodic stripes](tutorials/27-frequency.md) | Fourier filtering and signed reconstruction |
 | Advanced | [28. Track subtle 16-bit changes](tutorials/28-sensor.md) | Fixed calibration, shape descriptors, IoU, Dice and track IDs |
+| Intermediate | [29. Detect and track objects with YOLOv3-tiny](tutorials/29-yolo.md) | COCO boxes, confidence, letterboxing and track IDs |
 
 For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
 

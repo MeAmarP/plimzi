@@ -91,3 +91,7 @@ pub mod frequency {}
 #[cfg(all(feature = "dnn", feature = "objdetect"))]
 #[doc = include_str!("../docs/tutorials/28-sensor.md")]
 pub mod sensor {}
+
+#[cfg(feature = "objdetect")]
+#[doc = include_str!("../docs/tutorials/29-yolo.md")]
+pub mod yolo {}

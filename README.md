@@ -55,6 +55,7 @@ ffmpeg -loglevel error -i input.mp4 -pix_fmt yuv420p -f yuv4mpegpipe - | cargo r
 
 Try [local file analysis](docs/tutorials/20-local-media.md) for JPEG and MP4 input with decoded frame-count checks.
 Follow [CPU motion tracking](docs/tutorials/23-cpu-vision.md) to convert a local clip into a CSV of tracked regions.
+For CPU object detection and tracking, try [YOLOv3-tiny on local images and video frames](docs/tutorials/29-yolo.md).
 For still images, try [object detection with an LBP cascade](docs/tutorials/24-cascade.md).
 
 ## Validation
