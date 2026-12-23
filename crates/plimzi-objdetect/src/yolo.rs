@@ -1,7 +1,9 @@
 //! CPU preparation and postprocessing for YOLO detectors.
+mod tiny;
 use crate::{Detection, detection::MAX_CANDIDATES, suppress};
 use plimzi_core::{ImageError, ImageView};
 use plimzi_imgproc::resize_bilinear;
+pub use tiny::TinyV3;
 
 /// One RGB input, channel-first in [0, 1], with a centered letterbox.
 /// The transform remembers the rounded resize and the exact left/top padding.
