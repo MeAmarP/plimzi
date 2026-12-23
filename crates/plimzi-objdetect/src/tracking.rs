@@ -64,6 +64,34 @@ impl MultiTracker {
     /// match. Up to 256 live tracks and 256 observations per frame. Evict
     /// the longest absent tracks first when full. Errors leave state intact.
     pub fn update(&mut self, detections: &[Detection]) -> Result<Vec<u64>, ImageError> {
+        self.associate(detections, f32::NEG_INFINITY, self.min_iou)
+    }
+
+    /// Match strong detections first, then recover unmatched tracks using
+    /// weaker detections. Filter background noise before calling this method.
+    /// Weak boxes never create tracks. Their returned ID is zero if unmatched.
+    /// Call once per frame, including empty frames. Errors leave state intact.
+    pub fn update_scored(
+        &mut self,
+        detections: &[Detection],
+        strong: f32,
+        recovery_iou: f64,
+    ) -> Result<Vec<u64>, ImageError> {
+        if !(0.0..=1.).contains(&strong)
+            || !(recovery_iou > 0. && recovery_iou <= 1.)
+            || detections.iter().any(|d| !(0.0..=1.).contains(&d.score))
+        {
+            return Err(ImageError::InvalidParameter);
+        }
+        self.associate(detections, strong, recovery_iou)
+    }
+
+    fn associate(
+        &mut self,
+        detections: &[Detection],
+        strong: f32,
+        recovery_iou: f64,
+    ) -> Result<Vec<u64>, ImageError> {
         if detections.len() > LIMIT || !detections.iter().all(|b| b.valid()) {
             return Err(ImageError::InvalidParameter);
         }
@@ -75,7 +103,7 @@ impl MultiTracker {
                 continue;
             }
             for (j, &d) in detections.iter().enumerate() {
-                if predicted.class == d.class {
+                if d.score >= strong && predicted.class == d.class {
                     let overlap = predicted.iou(d);
                     if overlap >= self.min_iou {
                         weights[i * n + j] = overlap;
@@ -84,12 +112,38 @@ impl MultiTracker {
             }
         }
 
-        let matches = if self.tracks.is_empty() || detections.is_empty() {
+        let mut matches = if self.tracks.is_empty() || detections.is_empty() {
             vec![None; self.tracks.len()]
         } else {
             assign(&weights, n)
         };
-        let new_count = detections.len() - matches.iter().flatten().count();
+        let new_count = detections.iter().filter(|d| d.score >= strong).count()
+            - matches.iter().flatten().count();
+        if matches.contains(&None) && detections.iter().any(|d| d.score < strong) {
+            weights.fill(0.);
+            for (i, track) in self.tracks.iter().enumerate() {
+                if matches[i].is_some() {
+                    continue;
+                }
+                let predicted = track.predict();
+                if !predicted.valid() {
+                    continue;
+                }
+                for (j, &d) in detections.iter().enumerate() {
+                    if d.score < strong && predicted.class == d.class {
+                        let overlap = predicted.iou(d);
+                        if overlap >= recovery_iou {
+                            weights[i * n + j] = overlap;
+                        }
+                    }
+                }
+            }
+            for (slot, recovered) in matches.iter_mut().zip(assign(&weights, n)) {
+                if slot.is_none() {
+                    *slot = recovered;
+                }
+            }
+        }
         self.next_id
             .checked_add(new_count as u64)
             .ok_or(ImageError::LayoutOverflow)?;
@@ -111,7 +165,7 @@ impl MultiTracker {
             next.truncate(LIMIT - new_count);
         }
         for (id, &last) in ids.iter_mut().zip(detections) {
-            if *id == 0 {
+            if *id == 0 && last.score >= strong {
                 *id = self.next_id;
                 self.next_id += 1;
                 next.push(Track {
@@ -206,6 +260,33 @@ mod tests {
     fn global_assignment_beats_greedy_and_ignores_forbidden_edges() {
         assert_eq!(assign(&[0.9, 0.8, 0.8, 0.], 2), [Some(1), Some(0)]);
         assert_eq!(assign(&[0., 0., 0., 0.7], 2), [None, Some(1)]);
+    }
+
+    #[test]
+    fn weak_matches_bridge_occlusion_without_starting_tracks() {
+        let weak = |x| Detection {
+            score: 0.3,
+            ..at(x)
+        };
+        let mut t = MultiTracker::new(0.5, 1).unwrap();
+        assert_eq!(t.update_scored(&[weak(0.)], 0.7, 0.2).unwrap(), [0]);
+        assert_eq!(t.update_scored(&[at(0.)], 0.7, 0.2).unwrap(), [1]);
+        t.update_scored(&[], 0.7, 0.2).unwrap();
+        assert!(t.update_scored(&[weak(4.)], 0.7, 0.).is_err());
+        assert_eq!(
+            t.update_scored(&[weak(4.), weak(40.)], 0.7, 0.2).unwrap(),
+            [1, 0]
+        );
+        assert_eq!(
+            t.update_scored(&[weak(6.), at(8.)], 0.7, 0.2).unwrap(),
+            [0, 1]
+        );
+        let other = Detection {
+            class: 2,
+            ..weak(10.)
+        };
+        assert_eq!(t.update_scored(&[other], 0.7, 0.2).unwrap(), [0]);
+        assert_eq!(t.update_scored(&[at(16.)], 0.7, 0.2).unwrap(), [1]);
     }
 
     #[test]

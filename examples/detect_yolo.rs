@@ -25,9 +25,10 @@ enum Detector {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
-    let usage = "expected [--track] [--runtime BACKEND PROFILE SIDE] MODEL IMAGE...";
+    let usage = "expected [--track|--recover] [--runtime BACKEND PROFILE SIDE] MODEL IMAGE...";
     let first = args.next().ok_or(usage)?;
-    let (path, mut tracker) = if first == "--track" {
+    let recover = first == "--recover";
+    let (path, mut tracker) = if recover || first == "--track" {
         (args.next().ok_or(usage)?, Some(MultiTracker::new(0.25, 2)?))
     } else {
         (first, None)
@@ -107,20 +108,28 @@ fn main() -> Result<(), Box<dyn Error>> {
             .read_to_end(&mut bytes)?;
         let image = decode(&bytes, limits)?;
         let size = (image.view().width(), image.view().height());
+        let min_score = if recover { 0.1 } else { 0.25 };
         let detections = match &mut model {
-            Detector::Native(net) => net.detect(image.view(), 0.25, 0.45)?,
+            Detector::Native(net) => net.detect(image.view(), min_score, 0.45)?,
             #[cfg(not(target_arch = "wasm32"))]
-            Detector::External(net) => net.detect(image.view(), 0.25, 0.45)?,
+            Detector::External(net) => net.detect(image.view(), min_score, 0.45)?,
         };
         let ids = if let Some(t) = &mut tracker {
             if previous.replace(size).is_some_and(|s| s != size) {
                 return Err("tracking requires equal frame sizes".into());
             }
-            t.update(&detections)?
+            if recover {
+                t.update_scored(&detections, 0.25, 0.2)?
+            } else {
+                t.update(&detections)?
+            }
         } else {
             Vec::new()
         };
         for (i, b) in detections.iter().enumerate() {
+            if ids.get(i) == Some(&0) {
+                continue;
+            }
             let [l, t, r, d] = b.bounds;
             let name = if coco {
                 TinyV3::class_name(b.class).ok_or("unknown COCO class")?
