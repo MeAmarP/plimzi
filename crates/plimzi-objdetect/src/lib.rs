@@ -135,3 +135,4 @@ pub use lbph::Lbph;
 mod small_qr;
 #[cfg(feature = "qr-model")]
 pub use small_qr::small_qr_codes;
+pub mod yolo;

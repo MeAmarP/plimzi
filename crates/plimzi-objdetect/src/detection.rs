@@ -64,7 +64,7 @@ pub fn from_labels(
         .collect())
 }
 
-const MAX_CANDIDATES: usize = 4096;
+pub(crate) const MAX_CANDIDATES: usize = 4096;
 
 /// Greedy class-wise non-maximum suppression in descending score order.
 /// Ties preserve input order. IoU equal to the threshold is retained.
