@@ -1,10 +1,15 @@
 //! CPU preparation and postprocessing for YOLO detectors.
 mod export;
+mod masks;
+pub use masks::{Instance, Instances};
 #[cfg(not(target_arch = "wasm32"))]
 pub mod runtime;
 pub use export::Export;
 mod tiny;
-use crate::{Detection, detection::MAX_CANDIDATES, suppress};
+use crate::{
+    Detection,
+    detection::{MAX_CANDIDATES, suppress_by},
+};
 use plimzi_core::{ImageError, ImageView};
 use plimzi_imgproc::resize_bilinear;
 pub use tiny::{Tiny, TinyV3};
@@ -83,6 +88,21 @@ impl Input {
         min_score: f32,
         max_iou: f64,
     ) -> Result<Vec<Detection>, ImageError> {
+        Ok(self
+            .indexed(output, classes, layout, min_score, max_iou)?
+            .into_iter()
+            .map(|(_, b)| b)
+            .collect())
+    }
+
+    fn indexed(
+        &self,
+        output: &[f32],
+        classes: usize,
+        layout: Layout,
+        min_score: f32,
+        max_iou: f64,
+    ) -> Result<Vec<(usize, Detection)>, ImageError> {
         let invalid = ImageError::InvalidParameter;
         let obj = matches!(layout, Layout::RowsWithObjectness);
         let first = 4 + usize::from(obj);
@@ -137,10 +157,10 @@ impl Input {
                 if boxes.len() == MAX_CANDIDATES {
                     return Err(invalid);
                 }
-                boxes.push(b);
+                boxes.push((i, b));
             }
         }
-        suppress(boxes, max_iou)
+        suppress_by(boxes, max_iou, |(_, b)| *b)
     }
 }
 

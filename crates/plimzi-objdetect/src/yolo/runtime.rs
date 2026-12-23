@@ -1,5 +1,5 @@
 //! Optional local inference through an isolated Python interpreter.
-use super::{Export, Input};
+use super::{Export, Input, Instances};
 use crate::Detection;
 use plimzi_core::ImageView;
 use std::{
@@ -61,6 +61,11 @@ impl Session {
         }
         let (profile, classes) = match format {
             Export::VocGrid => ("voc", 20),
+            Export::Segmentation { classes }
+                if (1..=255).contains(&classes) && size.iter().all(|n| n % 4 == 0) =>
+            {
+                ("segment", classes)
+            }
             Export::Channels { classes } if (1..=4096).contains(&classes) => ("channels", classes),
             Export::Rows { classes } if (1..=4096).contains(&classes) => ("rows", classes),
             Export::V5Maps if size.iter().all(|n| n % 32 == 0) => ("maps", 80),
@@ -116,6 +121,39 @@ impl Session {
         min_score: f32,
         max_iou: f64,
     ) -> io::Result<Vec<Detection>> {
+        let (input, values) = self.forward(image, min_score, max_iou)?;
+        input
+            .decode_export(&values, self.format, min_score, max_iou)
+            .map_err(io::Error::other)
+    }
+
+    /// Decode individual object masks. The byte limit covers the combined
+    /// full-resolution Gray8 mask rasters, excluding network scratch.
+    pub fn segment(
+        &mut self,
+        image: ImageView<'_>,
+        min_score: f32,
+        max_iou: f64,
+        max_bytes: usize,
+    ) -> io::Result<Instances> {
+        let Export::Segmentation { classes } = self.format else {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "expected a segmentation export",
+            ));
+        };
+        let (input, values) = self.forward(image, min_score, max_iou)?;
+        input
+            .instances(&values, classes, min_score, max_iou, max_bytes)
+            .map_err(io::Error::other)
+    }
+
+    fn forward(
+        &mut self,
+        image: ImageView<'_>,
+        min_score: f32,
+        max_iou: f64,
+    ) -> io::Result<(Input, Vec<f32>)> {
         if !self.ready {
             return Err(io::Error::other("YOLO worker unavailable"));
         }
@@ -153,9 +191,7 @@ impl Session {
             );
         }
         self.ready = true;
-        input
-            .decode_export(&values, self.format, min_score, max_iou)
-            .map_err(io::Error::other)
+        Ok((input, values))
     }
 }
 

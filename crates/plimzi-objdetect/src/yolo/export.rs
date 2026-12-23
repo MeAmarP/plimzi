@@ -14,6 +14,8 @@ pub enum Export {
     Rows { classes: usize },
     /// Decoded [batch, coordinate and class channels, candidates] without objectness.
     Channels { classes: usize },
+    /// YOLOv8 segmentation head with 32 quarter-resolution prototypes.
+    Segmentation { classes: usize },
     /// Three raw COCO YOLOv5 NHWC logit maps, packed in stride 8/16/32 order.
     V5Maps,
 }
@@ -30,6 +32,10 @@ impl Input {
     ) -> Result<Vec<Detection>, ImageError> {
         let rows;
         let (values, classes) = match format {
+            Export::Segmentation { classes } => {
+                let (boxes, _, _) = self.split_masks(values, classes)?;
+                return self.decode(boxes, classes, Layout::Channels, min_score, max_iou);
+            }
             Export::Channels { classes } => {
                 return self.decode(values, classes, Layout::Channels, min_score, max_iou);
             }

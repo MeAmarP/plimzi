@@ -69,19 +69,27 @@ pub(crate) const MAX_CANDIDATES: usize = 4096;
 /// Greedy class-wise non-maximum suppression in descending score order.
 /// Ties preserve input order. IoU equal to the threshold is retained.
 /// At most 4096 candidates are accepted before quadratic comparison.
-pub fn suppress(mut boxes: Vec<Detection>, max_iou: f64) -> Result<Vec<Detection>, ImageError> {
+pub fn suppress(boxes: Vec<Detection>, max_iou: f64) -> Result<Vec<Detection>, ImageError> {
+    suppress_by(boxes, max_iou, |b| *b)
+}
+
+pub(crate) fn suppress_by<T>(
+    mut boxes: Vec<T>,
+    max_iou: f64,
+    get: impl Fn(&T) -> Detection,
+) -> Result<Vec<T>, ImageError> {
     if !(0.0..=1.0).contains(&max_iou)
         || boxes.len() > MAX_CANDIDATES
-        || !boxes.iter().all(|b| b.valid())
+        || !boxes.iter().all(|b| get(b).valid())
     {
         return Err(ImageError::InvalidParameter);
     }
-    boxes.sort_by(|a, b| b.score.total_cmp(&a.score));
+    boxes.sort_by(|a, b| get(b).score.total_cmp(&get(a).score));
     let mut kept = Vec::new();
     for b in boxes {
         if !kept
             .iter()
-            .any(|a: &Detection| a.class == b.class && a.iou(b) > max_iou)
+            .any(|a| get(a).class == get(&b).class && get(a).iou(get(&b)) > max_iou)
         {
             kept.push(b);
         }

@@ -39,7 +39,7 @@ elif backend in ("torchscript", "torch"):
     def run(x):
         result = module(torch.from_numpy(x))
         if isinstance(result, (tuple, list)):
-            if profile != "maps":
+            if profile not in ("maps", "segment"):
                 result = result[:1]  # Some exports also return raw feature maps.
         else:
             result = [result]
@@ -72,6 +72,10 @@ def infer(frame):
     shapes = [t.shape for t in outputs]
     if profile == "maps":
         valid = shapes == [(1, h // s, w // s, 255) for s in (8, 16, 32)]
+    elif profile == "segment":
+        valid = (len(outputs) == 2 and outputs[0].ndim == 3
+                 and shapes[0][:2] == (1, nc + 36)
+                 and shapes[1] == (1, 32, h // 4, w // 4))
     elif profile == "channels":
         valid = (len(outputs) == 1 and outputs[0].ndim == 3
                  and shapes[0][:2] == (1, nc + 4))

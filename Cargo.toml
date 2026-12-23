@@ -163,3 +163,7 @@ required-features = ["formats", "objdetect"]
 [[example]]
 name = "detect_yolo"
 required-features = ["formats", "objdetect"]
+
+[[example]]
+name = "segment_yolo"
+required-features = ["formats", "objdetect"]
