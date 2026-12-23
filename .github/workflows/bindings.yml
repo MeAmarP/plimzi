@@ -1,4 +1,4 @@
-name: Language bindings
+name: Python bindings
 on: [push, pull_request]
 permissions:
   contents: read
@@ -21,70 +21,3 @@ jobs:
           python -m pip install 'maturin>=1.8,<2'
           maturin develop --locked --extras hdf,onnx,lite
           python -m unittest discover -s tests
-  javascript:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bindings/js
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: |
-          rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-          rustup override set 1.85.1
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo install --locked wasm-bindgen-cli --version 0.2.100 --bin wasm-bindgen
-      - run: |
-          cargo build --locked --target wasm32-unknown-unknown --release
-          wasm-bindgen --target nodejs --out-dir pkg target/wasm32-unknown-unknown/release/plimzi_js.wasm
-          node test.js
-  native:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bindings/native
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo fmt --check
-      - run: cargo test --locked
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo build --locked --release
-      - run: |
-          cc -std=c11 -Wall -Wextra -Werror test.c -Ltarget/release -lplimzi_native -o target/test
-          LD_LIBRARY_PATH=target/release target/test
-  julia:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bindings/julia
-    steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
-        with:
-          version: '1.10'
-      - run: cargo build --manifest-path ../native/Cargo.toml --locked --release
-      - run: julia --project=. test/runtests.jl
-  java:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '11'
-      - run: bash bindings/java/test.sh
-  mex:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bindings/matlab
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave-dev
-      - run: cargo build --manifest-path ../native/Cargo.toml --locked --release
-      - run: |
-          mkoctfile --mex plimzi_filter.c -L../native/target/release -lplimzi_native
-          LD_LIBRARY_PATH=../native/target/release octave-cli --quiet --eval 'test_plimzi'

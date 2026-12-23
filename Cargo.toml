@@ -41,7 +41,7 @@ license.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-# Language bindings, vendor adapters and CI configuration are versioned and
+# The Python binding, vendor adapters and CI configuration are versioned and
 # distributed separately from the Rust packages.
 exclude = ["/bindings", "/adapters", "/.github", "/AGENTS.md"]
 

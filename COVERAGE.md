@@ -5,13 +5,12 @@ owners are unassigned. No capability has completed the release gates in
 [ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
 point. Only the listed operations are implemented.
 
-**84 of 88 distinct names** have a partial workflow or an explicit replacement.
+**80 of 88 distinct names** have a partial workflow or an explicit replacement.
 [Three remain unsupported](#unsupported-directories) and
-[one is out of scope](#excluded-directories). Run
+[five are out of scope](#excluded-directories). Run
 `python3 reference/check_coverage.py` for counts by tag. This counts directory
 names, including support modules and bindings. It does not measure the
-fraction of OpenCV operations implemented. The MATLAB entry uses a MEX
-adapter with an Octave test and still needs a MATLAB runtime check.
+fraction of OpenCV operations implemented.
 
 [The inventory](reference/inventory.json) records the exact upstream commits
 and directory names for OpenCV 5.1.0 (23 main and 62 contrib) and 4.14.0
@@ -105,10 +104,6 @@ feature matching and calibration.
 | cudabgsegm, cudafeatures2d, cudaoptflow, cudastereo | GPU foreground, corners and block matching | `cuda::{Operation, decode_flow}` | Gray8 fixed-background masks, FAST-9 scores after suppression, 3×3 dense flow and stereo. Hardware tests compare each pixel with CPU results. Flow search radius ≤7 and disparity ≤254. |
 | cudaarithm, cudafilters, cudaimgproc, cudawarping | GPU arithmetic, blur, color and resize | `cuda::{Cuda, Operation}` | Saturating add, replicated box blur, luma, Gray8 threshold and nearest resize. Exact hardware tests on padded Gray8, RGB8 and RGBA8. Host copies each call. |
 | hdf | HDF5 grayscale and RGB storage | [Python hdf extra](bindings/python/README.md) with h5py and NumPy | Single uint8 dataset, bounded pixel count and exclusive creation. Tested with compressed data and invalid shapes. Python only. |
-| js | Node.js WebAssembly bindings | [wasm-bindgen package](bindings/js/README.md) | Packed RGB8 grayscale and Gray8 box blur tested on Linux with Node 22. No browser integration. |
-| julia | Julia array bindings | [Julia package](bindings/julia/README.md) | RGB8 and Gray8 arrays converted from column-major storage via the local C bridge. Linux CI target. |
-| java | JNI bindings | [Java tutorial](bindings/java/README.md) | Packed RGB8 conversion and Gray8 box blur. Local classes and shared libraries tested on Linux, OpenJDK 11. |
-| matlab | MEX adapter | [C MEX tutorial](bindings/matlab/README.md) | RGB8 and Gray8 arrays via the native bridge. Targets the MATLAB C API. GNU Octave CI only. MATLAB runtime unverified. |
 | python | CPython extension | [PyO3 and maturin](bindings/python/README.md) | Packed RGB8 grayscale and Gray8 box blur. Tested on Linux with CPython 3.13. Local builds only. |
 | world, ts | aggregate build and testing | Cargo facade, `cargo test --workspace --all-features` and [reference jobs](.github/workflows/reference.yml) | Rust workflow replacements. No OpenCV ABI. |
 
@@ -126,6 +121,7 @@ These are open work items. No exclusion, ownership or hardware support is implie
 
 | Upstream directories | Reason |
 | --- | --- |
+| java, js, julia, matlab | Python is the only maintained language binding. Other bindings are deferred to possible future releases. |
 | objc | macOS and Objective-C bindings are outside the current [roadmap](ROADMAP.md). |
 
 ## Models, dependencies and fixtures

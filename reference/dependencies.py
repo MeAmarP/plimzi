@@ -6,7 +6,7 @@ import subprocess
 
 def inventory():
     root = Path(__file__).resolve().parents[1]
-    for workspace in [".", "bindings/native", "bindings/js", "bindings/python", "fuzz"]:
+    for workspace in [".", "bindings/python", "fuzz"]:
         metadata = json.loads(subprocess.check_output(
             ["cargo", "metadata", "--format-version", "1", "--locked", "--all-features"],
             cwd=root / workspace,

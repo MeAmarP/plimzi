@@ -4,6 +4,8 @@
 
 Plimzi is an early native Rust computer vision library. The default build has no external dependencies. The first pipeline reads a binary 8-bit PPM or PGM image, converts it to grayscale, applies a 3×3 box blur, and saves it at half size as PGM. The example accepts up to 32 MiB of input and uses nearest-neighbor resizing.
 
+Python is the only maintained language binding. See the [Python installation and examples](bindings/python/README.md) for the optional PyO3 extension.
+
 With Rust 1.85 or newer, run the example from the workspace root.
 
 ```sh

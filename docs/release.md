@@ -13,17 +13,15 @@ which workflows could be advertised.
 
 | Target | Automated evidence | Additional verification |
 | --- | --- | --- |
-| Linux x86-64 | Rust 1.85.1 and stable, default and all features, local package verification, nightly Miri and short fuzz run | Vulkan on Intel UHD and RTX A5000 Laptop, CUDA and video codecs on NVIDIA. V4L2 needs a selected device. |
+| Linux x86-64 | Rust 1.85.1 and stable, default and all features, local package verification, short nightly fuzz run | Vulkan on Intel UHD and RTX A5000 Laptop, CUDA and video codecs on NVIDIA. V4L2 needs a selected device. |
 | Linux x86 (32-bit) | Rust 1.85.1 i686 musl binaries on an x86-64 host. CPU segmentation, detection and tracking integration plus image processing, DNN, detection and video unit tests | Other modules and legacy physical CPUs unverified |
 | Windows x86-64 | Rust 1.85.1 and stable, default and all features | DX12 device results pending |
 | Linux ARM64 | Native Ubuntu ARM64 CI on Rust 1.85.1 and stable | [FastCV worker](../adapters/README.md) needs a separate SDK and supported device |
-| WebAssembly | JS bridge on Node | Native GPU and CUDA adapters excluded |
 
 Stable CI also checks luma on each hardware adapter exposed by the runner.
 A runner with no GPU prints a skip message and supplies no hardware evidence.
 The mandatory release test still fails without a hardware adapter. See
-[bindings CI](../.github/workflows/bindings.yml) for runtime versions.
-Octave exercises the MEX wrapper. MATLAB verification remains open.
+[Python CI](../.github/workflows/bindings.yml) for runtime versions.
 
 ## Migration from earlier checkouts
 
@@ -34,7 +32,7 @@ Octave exercises the MEX wrapper. MATLAB verification remains open.
   different model set. See [model support](../COVERAGE.md#models-dependencies-and-fixtures).
 * Oversized GIF subframes can now return `CodecError::LimitExceeded`. Handle
   the error before displaying frames or retaining partial results.
-* Pin a revision and rebuild native wrappers together. Review signatures,
+* Pin a revision and rebuild the Python extension from it. Review signatures,
   serialized records, feature defaults, MSRV and numerical tolerances at
   each update. Before stabilizing an API, define its SemVer boundary and
   include migration steps with each breaking release.

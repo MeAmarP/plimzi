@@ -42,7 +42,7 @@ Begin with scalar CPU implementations as the correctness reference. Add multithr
 | 3 | `photo`, `stitching` | Build denoising, inpainting, exposure fusion, and tone mapping. Compose feature matching, camera estimation, seams, and blending into a panorama pipeline. Report image quality and alignment error on fixed inputs. |
 | 4 | `ptcloud` and 5.1 3D capabilities | Add cloud I/O, normals, filtering, registration, RGB-D fusion, and mesh output. Stage visual odometry, visualization, and splat support behind tested interfaces. Validate synthetic ground truth and real sequences. |
 | 4 | `ml`, `gapi` | Preserve the 4.x main workflows. These modules moved to contrib in 5.x. Implement classical estimators with model interchange where feasible, plus typed graphs, scheduling, memory reuse, and streaming. Validate reference predictions and graph execution. |
-| 4+ | `world`, `ts`, `python`, `java`, `js` | Use the Cargo facade and shared testing harness as counterparts to the aggregate and testing targets. Treat language and platform bindings as independently maintained packages with their own support matrix. |
+| 4+ | `world`, `ts`, `python` | Use the Cargo facade and shared testing harness as counterparts to the aggregate and testing targets. Maintain Python as the sole language binding. Reconsider other languages in future releases. |
 
 ## Contrib implementation
 
@@ -58,7 +58,7 @@ Start contrib work once the underlying main algorithms have stable contracts. As
 | Detection and models | `xobjdetect`, `dpm`, `face`, `text`, `wechat_qrcode`, `dnn_objdetect`, `dnn_superres`, `cnn_3dobj` | Native HOG, cascade inference, and classical face models, then reuse the model runner for scene text, QR variants, detection, super-resolution, and object pose. Record model and asset provenance. Assess legacy model-format import or offline conversion per workflow. |
 | Inference research | `dnns_easily_fooled` | Track as a research module. Evaluate scope, reference behavior, and ownership before committing to support. |
 | Graphs and learning | `gapi`, `ml` | Implement once in the main roadmap above and map both upstream versions to the same Rust API. |
-| Data and developer tools | `datasets`, `plot`, `cvv`, `viz`, `ovis`, `freetype`, `hdf`, `julia`, `matlab` | Publish dataset readers, plotting and inspection tools, and 3D visualization. Add optional font, HDF5, and language adapters with documented deployment requirements. |
+| Data and developer tools | `datasets`, `plot`, `cvv`, `viz`, `ovis`, `freetype`, `hdf` | Publish dataset readers, plotting and inspection tools, and 3D visualization. Add optional font and HDF5 adapters with documented deployment requirements. |
 | Acceleration | `cudaarithm`, `cudabgsegm`, `cudacodec`, `cudafeatures2d`, `cudafilters`, `cudaimgproc`, `cudalegacy`, `cudaobjdetect`, `cudaoptflow`, `cudastereo`, `cudawarping`, `cudev`, `cannops`, `fastcv` | Map workloads to shared public algorithms and backend capability tables. Prioritize CPU/SIMD, then a portable GPU backend. Add CUDA, hardware video codecs, Ascend, and FastCV adapters when hardware and owners are available. Validate results and benchmark with transfers included. |
 
 ## Milestones and completion criteria

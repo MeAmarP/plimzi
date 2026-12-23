@@ -52,8 +52,8 @@ the remaining gaps, and takes precedence over this summary.
   extended imaging and quality metrics.
 - **Optional backends.** SIMD, multithreading, wgpu, CUDA, FFmpeg and vendor
   workers. All are opt-in and outside the default build.
-- **Bindings.** Native C ABI, Python, WebAssembly and other language
-  wrappers under `bindings/`, versioned separately.
+- **Bindings.** Retain Python as the only language binding. Defer the C ABI,
+  Java, JavaScript, Julia and MATLAB wrappers to possible future releases.
 - **Documentation.** 31 runnable tutorials, an image processing checklist,
   the OpenCV migration map, benchmarks and release gates.
 - **License.** Every package is licensed under Apache-2.0 and ships the
@@ -69,7 +69,7 @@ the remaining gaps, and takes precedence over this summary.
 
 - Pretrained YOLOv1 accuracy, ID switches during occlusion, and masks on
   larger datasets remain unmeasured.
-- DX12 device results, MATLAB verification and live camera capture are
+- DX12 device results and live camera capture are
   unverified.
 - Module owners, private security and conduct contacts, contribution terms
   and final notices are pending.

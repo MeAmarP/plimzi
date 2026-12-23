@@ -54,7 +54,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Advanced | [30. Choose a YOLO detector through v7](tutorials/30-yolo-family.md) | Native tiny graphs, PyTorch and ONNX exports, output compatibility |
 | Advanced | [31. Evaluate YOLOv8 on annotated images](tutorials/31-vision-evaluation.md) | Recovery, instance masks, semantic maps and RGB16 |
 
-For the same first image in another language, try [Python](../bindings/python/README.md) or [JavaScript](../bindings/js/README.md). The [Julia](../bindings/julia/README.md), [Java](../bindings/java/README.md) and [MEX](../bindings/matlab/README.md) tutorials use the [native bridge](../bindings/native/README.md).
+For a Python example, see the [Python binding tutorial](../bindings/python/README.md).
 
 ## Troubleshooting
 
