@@ -1,5 +1,7 @@
 //! CPU preparation and postprocessing for YOLO detectors.
 mod export;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod runtime;
 pub use export::Export;
 mod tiny;
 use crate::{Detection, detection::MAX_CANDIDATES, suppress};
