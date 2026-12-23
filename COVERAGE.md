@@ -136,10 +136,14 @@ These are open work items. No exclusion, ownership or hardware support is implie
   convolution and at most
   64 million aggregate kernel taps. The [generated edge model](reference/model.py)
   agrees with ONNX ReferenceEvaluator and ONNX Runtime within 1e-6.
+  Reshape, Transpose, Squeeze and Unsqueeze support intermediate ranks
+  2–6 with leading dimension one. Shape and axes inputs are embedded
+  int64 vectors. The [layout fixture](reference/layout_model.py) checks
+  the resulting channel order against two ONNX CPU engines.
   Initializers are embedded and consumed once. The limits are 1 MiB of
   encoded protobuf, 128 nodes, 128 initializers and 65,536 elements per
   activation. Parser overhead is additional. External data, dynamic axes,
-  auto padding, branching and quantized models are unsupported.
+  auto padding and quantized models are unsupported.
   The `blob` helper returns NCHW. Check `Network::input_shape` before passing
   its contiguous samples to `run`. The patch-based vision adapters expect Gray8.
 * Optional [Python CPU runners](bindings/python/README.md#run-a-trusted-model) use ONNX Runtime and LiteRT for trusted static float32 models.

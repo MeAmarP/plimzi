@@ -492,3 +492,31 @@ fn checks_branch_shapes_and_limits_before_execution() {
     model.graph.as_mut().unwrap().nodes[1].inputs = vec!["flat".into(); 8193];
     assert_eq!(load(&model), Err(LimitExceeded));
 }
+
+const LAYOUT: &[u8] = include_bytes!("../tests/data/layout.onnx");
+
+#[test]
+fn reorders_planes_like_onnx_runtime() {
+    let net = Network::from_onnx(LAYOUT).unwrap();
+    assert_eq!(
+        net.run(&[0., 1., 2., 3., 4., 5.]).unwrap(),
+        [0., 3., 1., 4., 2., 5.]
+    );
+}
+
+#[test]
+fn rejects_invalid_shape_constants_and_axes() {
+    let reject = |change: fn(&mut Graph)| {
+        let mut model = Model::decode(LAYOUT).unwrap();
+        change(model.graph.as_mut().unwrap());
+        assert!(Network::from_onnx(&model.encode_to_vec()).is_err());
+    };
+    reject(|g| g.weights[0].raw.truncate(23));
+    reject(|g| g.weights[0].raw[8..16].copy_from_slice(&(-1i64).to_le_bytes()));
+    reject(|g| g.weights[0].raw[8..16].copy_from_slice(&4i64.to_le_bytes()));
+    reject(|g| g.weights[1].integers = vec![-1, 4]);
+    reject(|g| g.weights[1].integers = vec![-6, 2]);
+    reject(|g| g.weights[2].integers = vec![1, -1]);
+    reject(|g| g.nodes[2].attributes[0].ints[1] = 0);
+    reject(|g| g.nodes[2].attributes[0].ints[1] = 5);
+}
