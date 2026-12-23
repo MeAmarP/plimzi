@@ -7,7 +7,8 @@ fn main() {
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use plimzi::{
-        imgcodecs::{DecodeLimits, decode, encode_netpbm},
+        imgcodecs::{CodecError, DecodeLimits, decode, decode16, encode_netpbm},
+        imgproc::color16::Color16,
         objdetect::yolo::{
             Export,
             runtime::{Backend, Session},
@@ -47,7 +48,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         File::open(path)?
             .take(limits.input_bytes as u64 + 1)
             .read_to_end(&mut bytes)?;
-        let image = decode(&bytes, limits)?;
+        let image = match decode16(&bytes, limits) {
+            Ok(frame) => {
+                let w = frame.width as usize;
+                let c = usize::from(frame.channels);
+                Color16::new(&frame.samples, w, frame.height as usize, c, w * c)?.to_rgb8()?
+            }
+            Err(CodecError::UnsupportedFormat) => decode(&bytes, limits)?,
+            Err(err) => return Err(err.into()),
+        };
         let result = session.segment(image.view(), 0.25, 0.45, 128 << 20)?;
         encode_netpbm(
             result.semantic()?.view(),

@@ -171,6 +171,7 @@ pub mod blind;
 mod clahe;
 pub mod coding;
 pub mod color;
+pub mod color16;
 pub mod frequency;
 pub mod gray16;
 pub mod intensity;
