@@ -1,7 +1,10 @@
 //! Run the fixed COCO model on local photographs, loading weights once.
 use plimzi::{
     imgcodecs::{DecodeLimits, decode},
-    objdetect::{tracking::MultiTracker, yolo::TinyV3},
+    objdetect::{
+        tracking::MultiTracker,
+        yolo::{Tiny, TinyV3},
+    },
 };
 use std::{
     error::Error,
@@ -11,7 +14,7 @@ use std::{
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
-    let usage = "expected [--track] yolov3-tiny.weights and at least one local image";
+    let usage = "expected [--track] yolo-tiny.weights and at least one local image";
     let first = args.next().ok_or(usage)?;
     let (path, mut tracker) = if first == "--track" {
         (args.next().ok_or(usage)?, Some(MultiTracker::new(0.25, 2)?))
@@ -24,9 +27,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let mut weights = Vec::new();
     File::open(path)?
-        .take(TinyV3::WEIGHT_BYTES as u64 + 1)
+        .take(Tiny::MAX_BYTES as u64 + 1)
         .read_to_end(&mut weights)?;
-    let model = TinyV3::from_darknet(&weights)?;
+    let model = Tiny::from_darknet(&weights)?;
     drop(weights);
     let limits = DecodeLimits {
         input_bytes: 32 << 20,

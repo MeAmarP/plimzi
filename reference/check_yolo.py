@@ -1,4 +1,4 @@
-"""Compare native YOLOv3-tiny detections with OpenCV 4.x on local RGB PNGs."""
+"""Compare native YOLOv2–4 tiny detections with OpenCV 4.x on local RGB PNGs."""
 import argparse
 import csv
 import io
@@ -24,7 +24,25 @@ def resize(image, w, h):
     return np.floor(pixels + 0.5).astype(np.uint8)
 
 
-def reference(net, path):
+def region(net):
+    # Use the pre-Region output. OpenCV's Region layer can apply internal
+    # class-wise suppression before our clipping and thresholding steps.
+    raw = net.forward("permute_15").reshape(13, 13, 5, 85)
+    rows = np.empty_like(raw)
+    y, x = np.indices((13, 13))
+    rows[..., :2] = (1 / (1 + np.exp(-raw[..., :2])) +
+                     np.stack([x, y], axis=-1)[:, :, None, :]) / 13
+    anchors = [[0.57273, 0.677385], [1.87446, 2.06253], [3.33843, 5.47434],
+               [7.88282, 3.52778], [9.77052, 9.16828]]
+    rows[..., 2:4] = np.exp(raw[..., 2:4]) * anchors / 13
+    rows[..., 4] = 1 / (1 + np.exp(-raw[..., 4]))
+    logits = raw[..., 5:]
+    probs = np.exp(logits - logits.max(axis=-1, keepdims=True))
+    rows[..., 5:] = rows[..., 4:5] * probs / probs.sum(axis=-1, keepdims=True)
+    return rows.reshape(-1, 85)
+
+
+def reference(net, path, version):
     image = cv.imread(str(path), cv.IMREAD_COLOR | cv.IMREAD_IGNORE_ORIENTATION)
     h, w = image.shape[:2]
     scale = 416 / max(w, h)
@@ -33,7 +51,7 @@ def reference(net, path):
     canvas = np.full((416, 416, 3), 128, np.uint8)
     canvas[top:top + th, left:left + tw] = resize(image, tw, th)
     net.setInput(cv.dnn.blobFromImage(canvas, 1 / 255, swapRB=True))
-    rows = np.vstack(net.forward(net.getUnconnectedOutLayersNames()))
+    rows = region(net) if version == 2 else np.vstack(net.forward(net.getUnconnectedOutLayersNames()))
     boxes, scores, classes = [], [], []
     for row in rows[rows[:, 5:].max(axis=1) >= 0.25]:
         x, y, bw, bh = row[:4] * 416
@@ -59,9 +77,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("images", nargs="+", type=Path)
+    parser.add_argument("--version", choices=[2, 3, 4], type=int, default=3)
     args = parser.parse_args()
-    weights = args.directory / "yolov3-tiny.weights"
-    cfg = args.directory / "yolov3-tiny.cfg"
+    base = args.directory / f"yolov{args.version}-tiny"
+    weights = base.with_suffix(".weights")
+    cfg = base.with_suffix(".cfg")
     net = cv.dnn.readNetFromDarknet(str(cfg), str(weights))
     output = subprocess.check_output([
         "cargo", "run", "--locked", "--release", "--quiet", "--features",
@@ -71,7 +91,7 @@ def main():
     for row in csv.reader(io.StringIO(output.split("\n", 1)[1])):
         actual[int(row[0])].append(list(map(float, row[1:7])))
     for path, found in zip(args.images, actual):
-        expected = reference(net, path)
+        expected = reference(net, path, args.version)
         if len(found) != len(expected):
             raise ValueError(f"{path}: {len(found)} boxes vs {len(expected)}")
         if found:

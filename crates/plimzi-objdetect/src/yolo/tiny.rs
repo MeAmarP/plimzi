@@ -1,4 +1,4 @@
-//! Fixed Darknet YOLOv3-tiny COCO graph. All planes use CHW layout.
+//! Fixed Darknet YOLOv2–4 tiny COCO graph. All planes use CHW layout.
 use super::{Input, Layout};
 use crate::Detection;
 use plimzi_core::{ImageError, ImageView};
@@ -23,6 +23,45 @@ const GRAPH: [(usize, usize, usize); 13] = [
     (256, HEAD, 1),
 ];
 
+const V2: [(usize, usize, usize); 9] = [
+    (3, 16, 3),
+    (16, 32, 3),
+    (32, 64, 3),
+    (64, 128, 3),
+    (128, 256, 3),
+    (256, 512, 3),
+    (512, 1024, 3),
+    (1024, 512, 3),
+    (512, 425, 1),
+];
+const V4: [(usize, usize, usize); 21] = [
+    (3, 32, 3),
+    (32, 64, 3),
+    (64, 64, 3),
+    (32, 32, 3),
+    (32, 32, 3),
+    (64, 64, 1),
+    (128, 128, 3),
+    (64, 64, 3),
+    (64, 64, 3),
+    (128, 128, 1),
+    (256, 256, 3),
+    (128, 128, 3),
+    (128, 128, 3),
+    (256, 256, 1),
+    (512, 512, 3),
+    (512, 256, 1),
+    (256, 512, 3),
+    (512, HEAD, 1),
+    (256, 128, 1),
+    (384, 256, 3),
+    (256, HEAD, 1),
+];
+
+fn linear(oc: usize) -> bool {
+    matches!(oc, HEAD | 425)
+}
+
 struct Conv {
     weights: Vec<f32>,
     bias: Vec<f32>,
@@ -39,7 +78,7 @@ impl Conv {
             Ok::<_, ImageError>(head)
         };
         let mut bias = take(oc)?.to_vec();
-        let norm = if oc == HEAD {
+        let norm = if linear(oc) {
             None
         } else {
             Some((take(oc)?, take(oc)?, take(oc)?))
@@ -111,7 +150,7 @@ impl Conv {
                     *v += x * w;
                 }
             }
-            if self.bias.len() != HEAD {
+            if !linear(self.bias.len()) {
                 for v in dst {
                     if *v < 0. {
                         *v *= 0.1;
@@ -158,10 +197,11 @@ fn upsample(data: &[f32], side: usize) -> Vec<f32> {
     out
 }
 
-fn head(
+fn head<const N: usize>(
     data: &[f32],
     side: usize,
-    anchors: [[f32; 2]; 3],
+    anchors: [[f32; 2]; N],
+    scale: f32,
     rows: &mut Vec<f32>,
 ) -> Result<(), ImageError> {
     if !data.iter().all(|v| v.is_finite()) {
@@ -173,13 +213,23 @@ fn head(
     for i in 0..area {
         for (a, [w, h]) in anchors.iter().copied().enumerate() {
             let at = |j: usize| data[(a * FIELDS + j) * area + i];
+            let center = |v| sigmoid(v) * scale - (scale - 1.) * 0.5;
             rows.extend([
-                (sigmoid(at(0)) + (i % side) as f32) * stride,
-                (sigmoid(at(1)) + (i / side) as f32) * stride,
+                (center(at(0)) + (i % side) as f32) * stride,
+                (center(at(1)) + (i / side) as f32) * stride,
                 at(2).exp() * w,
                 at(3).exp() * h,
             ]);
-            rows.extend((4..FIELDS).map(|j| sigmoid(at(j))));
+            rows.push(sigmoid(at(4)));
+            if N == 5 {
+                // YOLOv2 Region uses a shared softmax over classes.
+                let peak = (5..FIELDS).map(at).fold(f32::NEG_INFINITY, f32::max);
+                let exp = |j| (at(j) - peak).exp();
+                let sum = (5..FIELDS).map(exp).sum::<f32>();
+                rows.extend((5..FIELDS).map(|j| exp(j) / sum));
+            } else {
+                rows.extend((5..FIELDS).map(|j| sigmoid(at(j))));
+            }
         }
     }
     Ok(())
@@ -285,25 +335,9 @@ impl TinyV3 {
     /// Accept a Darknet 0.2.0 header and the exact standard tiny graph.
     /// Architecture and class semantics are implicit in the weights format.
     pub fn from_darknet(bytes: &[u8]) -> Result<Self, ImageError> {
-        if bytes.len() != Self::WEIGHT_BYTES {
-            return Err(ImageError::InvalidBufferLength);
-        }
-        if bytes[..12] != [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0] {
-            return Err(ImageError::InvalidParameter);
-        }
-        let data: Vec<_> = bytes[20..]
-            .chunks_exact(4)
-            .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
-            .collect();
-        let mut values = &data[..];
-        let mut layers = Vec::with_capacity(GRAPH.len());
-        for spec in GRAPH {
-            layers.push(Conv::load(&mut values, spec)?);
-        }
-        if !values.is_empty() {
-            return Err(ImageError::InvalidBufferLength);
-        }
-        Ok(Self { layers })
+        Ok(Self {
+            layers: load(bytes, &GRAPH, Self::WEIGHT_BYTES, 0)?,
+        })
     }
 
     /// Run both scales on CPU. Scores are objectness times the best class
@@ -314,11 +348,113 @@ impl TinyV3 {
         min_score: f32,
         max_iou: f64,
     ) -> Result<Vec<Detection>, ImageError> {
-        if !(0.0..=1.0).contains(&min_score) || !(0.0..=1.0).contains(&max_iou) {
-            return Err(ImageError::InvalidParameter);
-        }
-        let input = Input::new(image, [SIDE, SIDE], 128)?;
-        let l = &self.layers;
+        infer(&self.layers, Variant::V3, image, min_score, max_iou)
+    }
+}
+
+fn load(
+    bytes: &[u8],
+    graph: &[(usize, usize, usize)],
+    len: usize,
+    revision: u8,
+) -> Result<Vec<Conv>, ImageError> {
+    if bytes.len() != len {
+        return Err(ImageError::InvalidBufferLength);
+    }
+    if bytes[..12] != [0, 0, 0, 0, 2, 0, 0, 0, revision, 0, 0, 0] {
+        return Err(ImageError::InvalidParameter);
+    }
+    let data: Vec<_> = bytes[20..]
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+        .collect();
+    let mut values = &data[..];
+    let mut layers = Vec::with_capacity(graph.len());
+    for &spec in graph {
+        layers.push(Conv::load(&mut values, spec)?);
+    }
+    if !values.is_empty() {
+        return Err(ImageError::InvalidBufferLength);
+    }
+    Ok(layers)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Variant {
+    V2,
+    V3,
+    V4,
+}
+
+/// Fixed COCO tiny graphs. Identify the graph by exact file length and
+/// validate the corresponding Darknet header. Custom architectures are unsupported.
+pub struct Tiny {
+    variant: Variant,
+    layers: Vec<Conv>,
+}
+impl Tiny {
+    pub const MAX_BYTES: usize = 44_948_600;
+    pub fn from_darknet(bytes: &[u8]) -> Result<Self, ImageError> {
+        let (variant, graph, revision) = match bytes.len() {
+            Self::MAX_BYTES => (Variant::V2, V2.as_slice(), 0),
+            TinyV3::WEIGHT_BYTES => (Variant::V3, GRAPH.as_slice(), 0),
+            24_251_276 => (Variant::V4, V4.as_slice(), 5),
+            _ => return Err(ImageError::InvalidBufferLength),
+        };
+        Ok(Self {
+            variant,
+            layers: load(bytes, graph, bytes.len(), revision)?,
+        })
+    }
+    pub fn detect(
+        &self,
+        image: ImageView<'_>,
+        min_score: f32,
+        max_iou: f64,
+    ) -> Result<Vec<Detection>, ImageError> {
+        infer(&self.layers, self.variant, image, min_score, max_iou)
+    }
+}
+
+// Stride-two convolution keeps the even output coordinates.
+fn down(layer: &Conv, x: &[f32], side: usize) -> Vec<f32> {
+    let full = layer.run(x, side);
+    full.chunks_exact(side)
+        .step_by(2)
+        .flat_map(|row| row.iter().step_by(2).copied())
+        .collect()
+}
+
+fn csp(l: &[Conv], input: &[f32], side: usize) -> (Vec<f32>, Vec<f32>) {
+    let mut bypass = l[0].run(input, side);
+    let branch = l[1].run(&bypass[bypass.len() / 2..], side);
+    let mut joined = l[2].run(&branch, side);
+    joined.extend(branch);
+    let route = l[3].run(&joined, side);
+    bypass.extend_from_slice(&route);
+    (pool(&bypass, side, 2), route)
+}
+
+fn infer(
+    l: &[Conv],
+    variant: Variant,
+    image: ImageView<'_>,
+    min_score: f32,
+    max_iou: f64,
+) -> Result<Vec<Detection>, ImageError> {
+    if !(0.0..=1.0).contains(&min_score) || !(0.0..=1.0).contains(&max_iou) {
+        return Err(ImageError::InvalidParameter);
+    }
+    let input = Input::new(image, [SIDE, SIDE], 128)?;
+
+    let (fine, route, l, scale) = if variant == Variant::V4 {
+        let x = down(&l[0], input.samples(), 416);
+        let x = down(&l[1], &x, 208);
+        let (x, _) = csp(&l[2..6], &x, 104);
+        let (x, _) = csp(&l[6..10], &x, 52);
+        let (x, fine) = csp(&l[10..14], &x, 26);
+        (fine, l[15].run(&l[14].run(&x, 13), 13), &l[16..], 1.05)
+    } else {
         let mut side = SIDE;
         let mut x = input.samples().to_vec();
         for layer in &l[..4] {
@@ -328,23 +464,48 @@ impl TinyV3 {
         let fine = l[4].run(&x, 26);
         let deep = pool(&l[5].run(&pool(&fine, 26, 2), 13), 13, 1);
         let route = l[7].run(&l[6].run(&deep, 13), 13);
-        let mut rows = Vec::with_capacity((13 * 13 + 26 * 26) * HEAD);
-        head(
-            &l[9].run(&l[8].run(&route, 13), 13),
-            13,
-            [[81., 82.], [135., 169.], [344., 319.]],
-            &mut rows,
-        )?;
-        let mut joined = upsample(&l[10].run(&route, 13), 13);
-        joined.extend(fine);
-        head(
-            &l[12].run(&l[11].run(&joined, 26), 26),
-            26,
-            [[10., 14.], [23., 27.], [37., 58.]],
-            &mut rows,
-        )?;
-        input.decode(&rows, 80, Layout::RowsWithObjectness, min_score, max_iou)
-    }
+        if variant == Variant::V2 {
+            let mut rows = Vec::new();
+            let anchors = [
+                [0.57273, 0.677385],
+                [1.87446, 2.06253],
+                [3.33843, 5.47434],
+                [7.88282, 3.52778],
+                [9.77052, 9.16828],
+            ];
+            head(
+                &l[8].run(&route, 13),
+                13,
+                anchors.map(|xy| xy.map(|v| v * 32.)),
+                1.,
+                &mut rows,
+            )?;
+            return input.decode(&rows, 80, Layout::RowsWithObjectness, min_score, max_iou);
+        }
+        (fine, route, &l[8..], 1.)
+    };
+    let mut rows = Vec::with_capacity((13 * 13 + 26 * 26) * HEAD);
+    head(
+        &l[1].run(&l[0].run(&route, 13), 13),
+        13,
+        [[81., 82.], [135., 169.], [344., 319.]],
+        scale,
+        &mut rows,
+    )?;
+    let mut joined = upsample(&l[2].run(&route, 13), 13);
+    joined.extend(fine);
+    head(
+        &l[4].run(&l[3].run(&joined, 26), 26),
+        26,
+        if variant == Variant::V4 {
+            [[23., 27.], [37., 58.], [81., 82.]]
+        } else {
+            [[10., 14.], [23., 27.], [37., 58.]]
+        },
+        scale,
+        &mut rows,
+    )?;
+    input.decode(&rows, 80, Layout::RowsWithObjectness, min_score, max_iou)
 }
 
 #[cfg(test)]
@@ -377,8 +538,31 @@ mod tests {
             [1., 1., 2., 2., 1., 1., 2., 2.]
         );
         let mut rows = Vec::new();
-        head(&[0.; HEAD * 4], 2, [[2., 4.]; 3], &mut rows).unwrap();
+        head(&[0.; HEAD * 4], 2, [[2., 4.]; 3], 1., &mut rows).unwrap();
         assert_eq!(&rows[HEAD..HEAD + 6], &[312., 104., 2., 4., 0.5, 0.5]);
+    }
+
+    #[test]
+    fn checks_new_graph_sizes_and_region_math() {
+        for (graph, size) in [
+            (V2.as_slice(), Tiny::MAX_BYTES),
+            (V4.as_slice(), 24_251_276),
+        ] {
+            let count: usize = graph
+                .iter()
+                .map(|&(i, o, k)| o * (i * k * k + if linear(o) { 1 } else { 4 }))
+                .sum();
+            assert_eq!(20 + 4 * count, size);
+        }
+        let mut rows = Vec::new();
+        head(&[0.; 425], 1, [[8., 9.]; 5], 1., &mut rows).unwrap();
+        assert_eq!(&rows[..6], &[208., 208., 8., 9., 0.5, 1. / 80.]);
+        let mut logits = [0.; HEAD];
+        logits[0] = 3f32.ln();
+        rows.clear();
+        head(&logits, 1, [[1., 1.]; 3], 1.05, &mut rows).unwrap();
+        assert!((rows[0] - 0.7625 * 416.).abs() < 1e-4);
+        assert!(Tiny::from_darknet(&[0; 20]).is_err());
     }
 
     #[test]
@@ -391,13 +575,13 @@ mod tests {
         // gets a distinct center, and an IoU threshold of one retains all.
         let mut offset = 20;
         for (ic, oc, k) in GRAPH {
-            if oc == HEAD {
+            if linear(oc) {
                 for field in [4, 7] {
                     let start = offset + field * 4;
                     bytes[start..start + 4].copy_from_slice(&8f32.to_le_bytes());
                 }
             }
-            offset += 4 * oc * (ic * k * k + if oc == HEAD { 1 } else { 4 });
+            offset += 4 * oc * (ic * k * k + if linear(oc) { 1 } else { 4 });
         }
         let net = TinyV3::from_darknet(&bytes).unwrap();
         drop(bytes);
