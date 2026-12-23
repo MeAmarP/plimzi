@@ -1,4 +1,6 @@
 //! CPU preparation and postprocessing for YOLO detectors.
+mod export;
+pub use export::Export;
 mod tiny;
 use crate::{Detection, detection::MAX_CANDIDATES, suppress};
 use plimzi_core::{ImageError, ImageView};
