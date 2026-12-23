@@ -77,9 +77,10 @@ impl MultiTracker {
         strong: f32,
         recovery_iou: f64,
     ) -> Result<Vec<u64>, ImageError> {
-        if !(0.0..=1.).contains(&strong)
-            || !(recovery_iou > 0. && recovery_iou <= 1.)
-            || detections.iter().any(|d| !(0.0..=1.).contains(&d.score))
+        if !((0.0..=1.).contains(&strong)
+            && recovery_iou > 0.
+            && recovery_iou <= 1.
+            && detections.iter().all(|d| (0.0..=1.).contains(&d.score)))
         {
             return Err(ImageError::InvalidParameter);
         }
