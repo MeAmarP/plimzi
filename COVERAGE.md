@@ -80,7 +80,7 @@ feature matching and calibration.
 | dpm | Deformable part localization | `contrib::parts::locate` | Single-scale HOG root and independent one-block parts with quadratic deformation costs. Synthetic displacement tests. No pretrained weights, model import or mixtures. |
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | wechat_qrcode | Upscale and decode small QR symbols | `objdetect::small_qr_codes` with feature `qr-model` | Caller-supplied tiled ONNX upsampler followed by quircs. Generated one-pixel modules, replication weights and original coordinates tested. No WeChat detector or Caffe models. |
-| objdetect | YOLO object detection | `objdetect::yolo::{Tiny, TinyV3, Input, Export, Layout}` and `yolo::runtime::Session` | Native 416 × 416 COCO tiny v2–v4. Optional Python CPU worker for Darknet via OpenCV, ONNX Runtime, torch.export and TorchScript. [Tested v1–v7 output contracts and limits](docs/tutorials/30-yolo-family.md). VOC grid tested with generated data only. |
+| objdetect | YOLO object detection | `objdetect::yolo::{Tiny, TinyV3, Input, Export, Layout}` and `yolo::runtime::Session` | Native 416 × 416 COCO tiny v2–v4. Optional Python CPU worker for Darknet via OpenCV, ONNX Runtime, torch.export and TorchScript. [Tested v1–v7 output contracts and limits](docs/tutorials/30-yolo-family.md). VOC grid tested with generated data only. [YOLOv8 boxes, recovery and masks](docs/tutorials/31-vision-evaluation.md). |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection, ChArUco | `objdetect::{qr_codes, ean13, markers, charuco::interpolate}` | Multi-scale BOOST/LBP XML stumps via `objdetect::cascade::LbpCascade` with area reduction and window voting. No Haar trees. Variable boxes via `objdetect::{from_labels, decode_boxes, suppress}` from class components or decoded center-size rows with objectness and class probabilities. Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. Two-marker corner interpolation on black-first boards with sequential IDs. Tested on rotated and partly visible synthetic boards. No built-in dictionaries or image-based corner refinement. |
 | cnn_3dobj | Object class and orientation retrieval | `dnn::{PoseIndex, ObjectView}` | Nearest labeled view in normalized ONNX embedding space. Tested with synthetic crops and quaternions. Discrete orientations only. No Caffe, training or pretrained assets. |
 | dnn | blobFromImage, readNetFromONNX, forward | `dnn::{blob, Network, Network::segment}` | Dense NCHW segmentation with 2–256 classes. See model contract below. Known classifier result and truncated protobuf tests. |
@@ -133,7 +133,8 @@ These are open work items. No exclusion, ownership or hardware support is implie
 * The optional ONNX loader accepts a single default-domain opset 13 chain
   in IR versions 7 through 9. Input and output must be static float32
   `[1,N]` or `[1,C,H,W]` tensors. Supported nodes are MatMul with a constant right matrix,
-  vector Add, Relu, Sigmoid, single-axis Softmax, Flatten (axis 1), 2D Conv with
+  constant-right broadcast Add, Sub, Mul and Div, inference BatchNormalization,
+  Identity, Tanh, LeakyRelu, Relu, Sigmoid, single-axis Softmax, Flatten (axis 1), 2D Conv with
   optional bias, MaxPool, AveragePool and GlobalAveragePool. Spatial layers
   allow explicit padding and strides, unit dilation, grouped and depthwise
   convolution and at most

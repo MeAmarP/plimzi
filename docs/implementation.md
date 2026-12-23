@@ -25,7 +25,8 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Compare CLAHE, global equalization, median, flat morphology, Laplacian, Scharr, distance, DFT and DCT against both reference tags. Check a local photograph mask with [lesson 26](tutorials/26-basins.md).
 - [x] Test CDF 5/3 lifting, non-flat morphology, alternating blind restoration, parametric snakes and Fourier boundary descriptors in plimzi-imgproc.
 - [x] Track changes in padded 16-bit frames and check IoU against synthetic labels in `tests/cpu_vision.rs`. See [lesson 28](tutorials/28-sensor.md).
-- [ ] Evaluate segmentation on independently annotated real scenes and expand processing to interleaved 16-bit color.
+- [x] Evaluate boxes and masks on four COCO8-seg validation images and process strided RGB16 and RGBA16. See [lesson 31](tutorials/31-vision-evaluation.md).
+- [ ] Measure ID switches during occlusion and test masks on larger datasets and native 16-bit sensor images.
 - [x] Check Gaussian smoothing and arbitrary kernel filtering at edges and on padded rows.
 - [x] Check bilinear resampling, affine and perspective maps at fractional coordinates.
 - [x] Exercise P5/P6 plus 8-bit PNG, JPEG, TIFF, WebP and GIF in plimzi-imgcodecs.
@@ -54,7 +55,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [x] Segment two frames, extract scored regions and predict multiple track IDs on CPU. Run `cargo test --locked --features dnn,objdetect --test cpu_vision` and [lesson 23](tutorials/23-cpu-vision.md).
 - [x] Run both YOLOv3-tiny heads on CPU and verify detections against OpenCV 4.14 with `reference/check_yolo.py`. See [lesson 29](tutorials/29-yolo.md).
 - [x] Exercise [YOLO through v7](tutorials/30-yolo-family.md) with native tiny graph tests and local CPU workers. YOLOv1 uses a generated VOC output fixture.
-- [ ] Validate a pretrained YOLOv1 export and measure detector precision and recall against annotated images.
+- [ ] Validate a pretrained YOLOv1 export and measure its precision and recall.
 - [x] Check multiscale LBP detections on three external photographs with `reference/check_lbp.py`. See [lesson 24](tutorials/24-cascade.md).
 - [x] P4 — Test KCF and CSRT variants, panorama seams, ICP, RGB-D odometry and sparse fusion. See [motion measurements](../reference/BENCHMARKS.md).
 - [x] Recover ChArUco corners on rotated and partly visible boards. Run `cargo test -p plimzi-objdetect --test charuco` and [lesson 22](tutorials/22-charuco.md).
