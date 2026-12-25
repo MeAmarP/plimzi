@@ -14,13 +14,13 @@ impl Counts {
     pub fn iou(self) -> Option<f64> {
         let tp = self.true_positive as f64;
         let union = tp + self.false_positive as f64 + self.false_negative as f64;
-        (union > 0.).then(|| tp / union)
+        (union > 0.).then_some(tp / union)
     }
     /// Sørensen–Dice coefficient, equivalent to pixel F1.
     pub fn dice(self) -> Option<f64> {
         let twice = 2. * self.true_positive as f64;
         let total = twice + self.false_positive as f64 + self.false_negative as f64;
-        (total > 0.).then(|| twice / total)
+        (total > 0.).then_some(twice / total)
     }
 }
 

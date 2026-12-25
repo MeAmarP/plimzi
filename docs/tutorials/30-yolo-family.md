@@ -16,13 +16,13 @@ The native path requires only the Rust features shown below. The external route 
 
 ## Run the native tiny models
 
-From the checkout root set `models` to the parent of your model directories. Run each command with your own photo. Weights stay outside the repository.
+From the checkout root set `models` to the parent of your model directories. Use the bundled cat photo or substitute your own image path. Weights stay outside the repository.
 
 ```sh
 models=/path/to/models
 for v in 2 3 4; do
   cargo run --release --locked --features formats,objdetect --example detect_yolo -- \
-    "$models/yolov$v/yolov$v-tiny.weights" photo.png
+    "$models/yolov$v/yolov$v-tiny.weights" docs/images/chelsea.png
 done
 ```
 
@@ -37,7 +37,7 @@ python3 -m venv ../plimzi-yolo-env
 export PLIMZI_PYTHON="$PWD/../plimzi-yolo-env/bin/python"
 "$PLIMZI_PYTHON" -m pip install numpy onnxruntime
 cargo run --release --locked --features formats,objdetect --example detect_yolo -- \
-  --runtime onnx coco 640 yolov7.onnx photo.png
+  --runtime onnx coco 640 yolov7.onnx docs/images/chelsea.png
 ```
 
 Replace `onnx coco 640 yolov7.onnx` with one of the following argument sequences. Install the indicated package in the same environment. Model files are caller supplied.
@@ -100,7 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Reproduce verification
 
-Run `cargo test --locked -p plimzi-objdetect yolo` for generated Rust checks. With NumPy, OpenCV 4.14 and the corresponding local cfg and weights, run `python3 reference/check_yolo.py --version 4 "$models/yolov4" photo.png`. Repeat for 2 and 3. For v2 the script decodes OpenCV's pre-Region tensor independently so both implementations filter at the same stage.
+Run `cargo test --locked -p plimzi-objdetect yolo` for generated Rust checks. With NumPy, OpenCV 4.14 and the corresponding local cfg and weights, run `python3 reference/check_yolo.py --version 4 "$models/yolov4" docs/images/chelsea.png`. Repeat for 2 and 3. For v2 the script decodes OpenCV's pre-Region tensor independently so both implementations filter at the same stage.
 
 Run `"$PLIMZI_PYTHON" reference/check_yolo_runtime.py` with NumPy, torch, onnx and onnxruntime installed. It checks two images per session, a generated VOC vector and rejection of incompatible outputs. The TorchScript part runs when tracing and loading are available.
 

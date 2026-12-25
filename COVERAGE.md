@@ -1,7 +1,8 @@
 # Plimzi workflow coverage
 
-This is a pre-alpha implementation. All entries are experimental. Module
-owners are unassigned. No capability has completed the release gates in
+This is a pre-alpha implementation. All entries are experimental.
+[@MeAmarP](https://github.com/MeAmarP) maintains all 15 Rust crates.
+No capability has completed the release gates in
 [ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
 point. Only the listed operations are implemented.
 
@@ -79,6 +80,7 @@ feature matching and calibration.
 | dpm | Deformable part localization | `contrib::parts::locate` | Single-scale HOG root and independent one-block parts with quadratic deformation costs. Synthetic displacement tests. No pretrained weights, model import or mixtures. |
 | face | Classical LBPH recognition | `objdetect::Lbph` | Eight square neighbors, spatial histograms and nearest-sample rejection. Aligned Gray8 crops only. Tested with synthetic textures. No trained assets or face accuracy claims. |
 | wechat_qrcode | Upscale and decode small QR symbols | `objdetect::small_qr_codes` with feature `qr-model` | Caller-supplied tiled ONNX upsampler followed by quircs. Generated one-pixel modules, replication weights and original coordinates tested. No WeChat detector or Caffe models. |
+| objdetect | SSD and RT-DETR postprocessing | `objdetect::{ssd, rtdetr}` | [SSD300 priors, normalized boxes and RT-DETR query ranking](docs/tutorials/32-detectors.md). Rust decodes probabilities. Optional Python CPU comparison against TorchVision and Transformers on two photos. |
 | objdetect | YOLO object detection | `objdetect::yolo::{Tiny, TinyV3, Input, Export, Layout}` and `yolo::runtime::Session` | Native 416 × 416 COCO tiny v2–v4. Optional Python CPU worker for Darknet via OpenCV, ONNX Runtime, torch.export and TorchScript. [Tested v1–v7 output contracts and limits](docs/tutorials/30-yolo-family.md). VOC grid tested with generated data only. [YOLOv8 boxes, recovery and masks](docs/tutorials/31-vision-evaluation.md). |
 | objdetect, aruco | QRCodeDetector, barcode, ArUco-style detection, ChArUco | `objdetect::{qr_codes, ean13, markers, charuco::interpolate}` | Multi-scale BOOST/LBP XML stumps via `objdetect::cascade::LbpCascade` with area reduction and window voting. No Haar trees. Variable boxes via `objdetect::{from_labels, decode_boxes, suppress}` from class components or decoded center-size rows with objectness and class probabilities. Gray8 QR, already sampled EAN-13, custom 4×4 dictionaries on square candidates. Generated QR at two scales, rotated markers, checksum and ambiguity tests. Two-marker corner interpolation on black-first boards with sequential IDs. Tested on rotated and partly visible synthetic boards. No built-in dictionaries or image-based corner refinement. |
 | cnn_3dobj | Object class and orientation retrieval | `dnn::{PoseIndex, ObjectView}` | Nearest labeled view in normalized ONNX embedding space. Tested with synthetic crops and quaternions. Discrete orientations only. No Caffe, training or pretrained assets. |
@@ -136,12 +138,17 @@ These are open work items. No exclusion, ownership or hardware support is implie
   convolution and at most
   64 million aggregate kernel taps. The [generated edge model](reference/model.py)
   agrees with ONNX ReferenceEvaluator and ONNX Runtime within 1e-6.
+  Reshape, Transpose, Squeeze and Unsqueeze support intermediate ranks
+  2–6 with leading dimension one. Shape and axes inputs are embedded
+  int64 vectors. The [layout fixture](reference/layout_model.py) checks
+  the resulting channel order against two ONNX CPU engines.
   Initializers are embedded and consumed once. The limits are 1 MiB of
   encoded protobuf, 128 nodes, 128 initializers and 65,536 elements per
   activation. Parser overhead is additional. External data, dynamic axes,
-  auto padding, branching and quantized models are unsupported.
+  auto padding and quantized models are unsupported.
   The `blob` helper returns NCHW. Check `Network::input_shape` before passing
   its contiguous samples to `run`. The patch-based vision adapters expect Gray8.
+* The optional [Rust ONNX Runtime adapter](docs/tutorials/31-vision-evaluation.md#run-the-same-models-directly-from-rust) runs trusted YOLO exports with a dynamically loaded CPU library.
 * Optional [Python CPU runners](bindings/python/README.md#run-a-trusted-model) use ONNX Runtime and LiteRT for trusted static float32 models.
 * `formats` uses the pure Rust codecs in `image`. `objdetect` uses `roxmltree` for LBP XML, `quircs`
   for QR recognition and `qrcode` as a development-only fixture generator.

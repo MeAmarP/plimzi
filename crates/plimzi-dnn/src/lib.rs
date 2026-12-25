@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 mod segmentation;
 pub use segmentation::Segmentation;
+mod layout;
 mod pointwise;
 mod spatial;
 mod wire;
@@ -56,6 +57,7 @@ use ModelError::*;
 enum Layer {
     Merge(fn(f32, f32) -> f32),
     Concat,
+    Transpose(Vec<(usize, usize)>),
 
     Spatial(spatial::Spatial),
     Matrix(Vec<f32>, usize),
@@ -144,12 +146,20 @@ impl Network {
         names.insert(input.name.clone());
 
         let mut constants = HashMap::new();
+        let mut params = HashMap::new();
         for w in graph.weights {
-            if w.dtype != 1 || w.location != 0 || w.segment.is_some() || !w.external.is_empty() {
+            if w.location != 0 || w.segment.is_some() || !w.external.is_empty() {
                 return Err(Unsupported);
             }
             if w.name.is_empty() || !names.insert(w.name.clone()) {
                 return Err(InvalidModel);
+            }
+            if w.dtype == 7 {
+                params.insert(w.name.clone(), layout::integers(w)?);
+                continue;
+            }
+            if w.dtype != 1 || !w.integers.is_empty() {
+                return Err(Unsupported);
             }
             let data = if w.raw.is_empty() {
                 w.values
@@ -186,7 +196,7 @@ impl Network {
             );
             let axis = match node.attributes.as_slice() {
                 [] => None,
-                _ if spatial || pointwise => None,
+                _ if spatial || pointwise || node.op == "Transpose" => None,
                 [a] if matches!(node.op.as_str(), "Softmax" | "Flatten" | "Concat")
                     && a.name == "axis"
                     && a.float.is_none()
@@ -211,7 +221,12 @@ impl Network {
             let (source, mut dims_now) = values.get(first).cloned().ok_or(InvalidModel)?;
             let n = spatial::elements(&dims_now)?;
             let mut sources = vec![source];
-            let layer = if node.op == "Concat" {
+            let layer = if matches!(
+                node.op.as_str(),
+                "Reshape" | "Transpose" | "Squeeze" | "Unsqueeze"
+            ) {
+                layout::parse(&node, &mut dims_now, &mut params)?
+            } else if node.op == "Concat" {
                 let rank = dims_now.len() as i64;
                 if !matches!(axis, Some(a) if a == 1 || a == 1 - rank) {
                     return Err(Unsupported);
@@ -298,6 +313,7 @@ impl Network {
             || uses[..last].contains(&0)
             || dims_now != shape(output)?
             || !constants.is_empty()
+            || !params.is_empty()
         {
             return Err(InvalidModel);
         }
@@ -335,6 +351,7 @@ impl Network {
                         *a = op(*a, b);
                     }
                 }
+                Layer::Transpose(axes) => x = layout::transpose(&x, axes),
                 Layer::Concat => {
                     for &id in &sources[1..] {
                         x.extend_from_slice(&slots[id]);

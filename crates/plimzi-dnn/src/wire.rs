@@ -47,6 +47,8 @@ pub struct Node {
 }
 #[derive(Clone, PartialEq, Message)]
 pub struct Weight {
+    #[prost(int64, repeated, tag = "7")]
+    pub integers: Vec<i64>,
     #[prost(int64, repeated, packed = "false", tag = "1")]
     pub dims: Vec<i64>,
     #[prost(int32, tag = "2")]

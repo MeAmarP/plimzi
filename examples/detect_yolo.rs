@@ -18,6 +18,8 @@ use std::{
 };
 
 enum Detector {
+    #[cfg(all(feature = "ort", not(target_arch = "wasm32")))]
+    Ort(Box<plimzi::onnx::Yolo>),
     Native(Tiny),
     #[cfg(not(target_arch = "wasm32"))]
     External(Session),
@@ -25,7 +27,7 @@ enum Detector {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
-    let usage = "expected [--track|--recover] [--runtime BACKEND PROFILE SIDE] MODEL IMAGE...";
+    let usage = "expected [--track|--recover] [--runtime BACKEND PROFILE SIDE|--ort PROFILE SIDE] MODEL IMAGE...";
     let first = args.next().ok_or(usage)?;
     let recover = first == "--recover";
     let (path, mut tracker) = if recover || first == "--track" {
@@ -34,7 +36,27 @@ fn main() -> Result<(), Box<dyn Error>> {
         (first, None)
     };
     let mut previous = None;
-    let (mut model, coco) = if path == "--runtime" {
+    let (mut model, coco) = if path == "--ort" {
+        #[cfg(not(all(feature = "ort", not(target_arch = "wasm32"))))]
+        return Err("--ort requires feature ort on a native platform".into());
+        #[cfg(all(feature = "ort", not(target_arch = "wasm32")))]
+        {
+            let profile = match args.next().as_deref().and_then(|s| s.to_str()) {
+                Some("v8") => Export::Channels { classes: 80 },
+                Some("coco") => Export::Rows { classes: 80 },
+                _ => return Err("expected --ort v8|coco SIDE MODEL IMAGE...".into()),
+            };
+            let side = args.next().ok_or(usage)?.to_str().ok_or(usage)?.parse()?;
+            (
+                Detector::Ort(Box::new(plimzi::onnx::Yolo::open(
+                    args.next().ok_or(usage)?,
+                    profile,
+                    [side, side],
+                )?)),
+                true,
+            )
+        }
+    } else if path == "--runtime" {
         #[cfg(target_arch = "wasm32")]
         return Err("external workers need a native platform".into());
         #[cfg(not(target_arch = "wasm32"))]
@@ -110,6 +132,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         let size = (image.view().width(), image.view().height());
         let min_score = if recover { 0.1 } else { 0.25 };
         let detections = match &mut model {
+            #[cfg(all(feature = "ort", not(target_arch = "wasm32")))]
+            Detector::Ort(net) => net.detect(image.view(), min_score, 0.45)?,
             Detector::Native(net) => net.detect(image.view(), min_score, 0.45)?,
             #[cfg(not(target_arch = "wasm32"))]
             Detector::External(net) => net.detect(image.view(), min_score, 0.45)?,

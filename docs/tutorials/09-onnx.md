@@ -75,3 +75,27 @@ shapes when both inputs vary. Only a constant right operand can broadcast.
 Concat accepts axis 1 or its negative equivalent for rows and NCHW.
 Each intermediate stays within 65,536 floats. Branches can keep several
 intermediates alive until their last consumer finishes.
+
+## Change tensor layout without mixing channels
+
+Run `cargo test -p plimzi-dnn reorders_planes_like_onnx_runtime` from
+the workspace root. The offline model in `crates/plimzi-dnn/tests/data/layout.onnx`
+starts with a row of six samples. Here is how to follow each transformation.
+
+| Operation | Shape | Effect |
+| --- | --- | --- |
+| Reshape with `[0,2,-1]` | `[1,2,3]` | Copy the batch size and infer three pixels per plane |
+| Unsqueeze at `[-1,2]` | `[1,2,1,3,1]` | Insert two unit dimensions |
+| Transpose with `[0,3,2,1,4]` | `[1,3,1,2,1]` | Place the two samples for each pixel together |
+| Squeeze at `[2,-1]` | `[1,3,2]` | Remove the two unit dimensions |
+| Flatten | `[1,6]` | Return the row in pixel order |
+
+Only Transpose moves samples. An input of `[0,1,2,3,4,5]` produces
+`[0,3,1,4,2,5]`. To regenerate the fixture, install NumPy, ONNX and
+ONNX Runtime in a Python environment and run `python reference/layout_model.py`.
+The script checks the expected values with both reference engines before writing.
+
+Keep the leading dimension at one and intermediate ranks between two and six.
+Use a separate constant int64 vector for each shape or axes input. Dynamic
+shape calculations are unsupported. External input and output still use rows
+or NCHW tensors.

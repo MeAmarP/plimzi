@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-dnn",
@@ -274,11 +274,11 @@ dependencies = [
 
 [[package]]
 name = "plimzi-core"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 
 [[package]]
 name = "plimzi-dnn"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "prost",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-imgcodecs"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "image",
  "plimzi-core",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-imgproc"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
 ]

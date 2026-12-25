@@ -2,13 +2,13 @@
 
 This lab reads a still and a clip from disk. It never requests camera input
 or writes pixels. Use trusted files and install FFmpeg and ffprobe on your
-PATH. Run from the Plimzi checkout. Replace the paths with your own files.
+PATH. Run from the Plimzi checkout. Use the bundled coffee photo and replace the clip path with your own. For still images alone, see [lesson 4](04-codecs.md).
 
 ## First run
 
 ```sh
 cargo run --locked --release --example local_media --features formats,ffmpeg -- \
-  "samples/photo.jpg" "samples/clip.mp4"
+  docs/images/coffee.jpg "samples/clip.mp4"
 ```
 
 The example converts the photo to grayscale and finds an Otsu threshold,
@@ -26,7 +26,7 @@ In Bash, expand the clip names with a wildcard. Python runs the Rust
 example and asks ffprobe to decode and count the video frames separately.
 
 ```sh
-python3 reference/check_media.py "samples/photo.jpg" samples/*.mp4
+python3 reference/check_media.py docs/images/coffee.jpg samples/*.mp4
 ```
 
 Each CSV row gives the clip name, image width, image height, threshold,

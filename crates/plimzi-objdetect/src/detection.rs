@@ -159,6 +159,95 @@ pub fn decode_boxes(
     suppress(boxes, max_iou)
 }
 
+pub(crate) fn split_predictions(
+    data: &[f32],
+    count: usize,
+    classes: usize,
+) -> Result<(&[f32], &[f32]), ImageError> {
+    let invalid = ImageError::InvalidParameter;
+    let len = classes
+        .checked_add(4)
+        .and_then(|stride| count.checked_mul(stride))
+        .ok_or(invalid)?;
+    if data.len() != len || count == 0 || classes == 0 {
+        return Err(invalid);
+    }
+    Ok(data.split_at(count * 4))
+}
+
+pub(crate) fn predictions<'a>(
+    boxes: &'a [f32],
+    scores: &'a [f32],
+    image: [usize; 2],
+    classes: usize,
+    min_score: f32,
+) -> Result<impl Iterator<Item = (&'a [f32], &'a [f32])>, ImageError> {
+    if image.contains(&0)
+        || classes == 0
+        || boxes.is_empty()
+        || boxes.len() % 4 != 0
+        || (boxes.len() / 4).checked_mul(classes) != Some(scores.len())
+        || !(0.0..=1.).contains(&min_score)
+        || !scores.iter().all(|p| (0.0..=1.).contains(p))
+    {
+        return Err(ImageError::InvalidParameter);
+    }
+    Ok(boxes.chunks_exact(4).zip(scores.chunks_exact(classes)))
+}
+
+pub(crate) fn normalized_bounds(
+    row: &[f32],
+    image: [usize; 2],
+) -> Result<Option<[f32; 4]>, ImageError> {
+    if !row.iter().all(|v| (0.0..=1.).contains(v)) {
+        return Err(ImageError::InvalidParameter);
+    }
+    let [w, h] = image.map(|d| d as f32);
+    clipped_bounds([row[0] * w, row[1] * h, row[2] * w, row[3] * h], image)
+}
+
+pub(crate) fn clipped_bounds(
+    [x, y, w, h]: [f32; 4],
+    image: [usize; 2],
+) -> Result<Option<[f32; 4]>, ImageError> {
+    if ![x, y, w, h].iter().all(|v| v.is_finite()) {
+        return Err(ImageError::InvalidParameter);
+    }
+    let bounds = [
+        (x - w * 0.5).max(0.),
+        (y - h * 0.5).max(0.),
+        (x + w * 0.5).min(image[0] as f32),
+        (y + h * 0.5).min(image[1] as f32),
+    ];
+    Ok((bounds[0] < bounds[2] && bounds[1] < bounds[3]).then_some(bounds))
+}
+
+// Keep the first class on ties. Callers pass only foreground probabilities.
+pub(crate) fn push_best(
+    out: &mut Vec<Detection>,
+    bounds: [f32; 4],
+    scores: &[f32],
+    min_score: f32,
+) -> Result<(), ImageError> {
+    let mut best = 0;
+    for i in 1..scores.len() {
+        if scores[i] > scores[best] {
+            best = i;
+        }
+    }
+    if scores[best] >= min_score {
+        if out.len() == MAX_CANDIDATES {
+            return Err(ImageError::InvalidParameter);
+        }
+        out.push(Detection {
+            bounds,
+            class: best + 1,
+            score: scores[best],
+        });
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
