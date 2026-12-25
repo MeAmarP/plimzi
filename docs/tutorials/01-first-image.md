@@ -2,6 +2,8 @@
 
 **Goal** — turn a row of red, green and blue pixels into a grayscale image, then save and read it in memory. This uses the default features.
 
+To start with a photo from disk, see [Load JPEG and PNG files](04-codecs.md).
+
 An image has a width, a height, a pixel format and some bytes. In RGB8 each pixel takes three bytes in red, green, blue order. A 3×1 row therefore needs nine bytes. `Image::from_vec` checks this and takes ownership of the vector. Passing `view()` lets a function read the pixels while you keep the image.
 
 ```rust

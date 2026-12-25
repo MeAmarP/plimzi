@@ -9,7 +9,7 @@ Supply the standard 80-class COCO YOLOv3-tiny Darknet weights. The native Rust d
 ```sh
 models=/path/to/models/yolov3
 cargo run --locked --release --features formats,objdetect --example detect_yolo -- \
-  "$models/yolov3-tiny.weights" photo.png
+  "$models/yolov3-tiny.weights" docs/images/chelsea.png
 ```
 
 The verified file is 35,434,956 bytes, with SHA-256

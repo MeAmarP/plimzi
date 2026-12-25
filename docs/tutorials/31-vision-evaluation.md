@@ -12,11 +12,11 @@ export PLIMZI_PYTHON=/tmp/plimzi-vision/bin/python
 "$PLIMZI_PYTHON" -m pip install numpy onnxruntime opencv-python-headless
 curl -fL https://huggingface.co/mobilint/YOLOv8n/resolve/d39c9254ebe3d8fc057e6f07e09f2b34ac5ce37d/yolov8n.onnx -o det.onnx
 curl -fL https://huggingface.co/mobilint/YOLOv8n-seg/resolve/c0a57c1c4851048fe39a0b0d6523e58c3b435953/yolov8n-seg.onnx -o seg.onnx
-cargo run --release --features formats,objdetect --example detect_yolo -- --runtime onnx v8 640 det.onnx photo.jpg
-cargo run --release --features formats,objdetect --example segment_yolo -- seg.onnx masks photo.jpg
+cargo run --release --features formats,objdetect --example detect_yolo -- --runtime onnx v8 640 det.onnx docs/images/chelsea.png
+cargo run --release --features formats,objdetect --example segment_yolo -- seg.onnx masks docs/images/chelsea.png
 ```
 
-Replace photo.jpg with your image path. Use a fresh output directory.
+Try the bundled cat photo first, then substitute your own image path. Use a fresh output directory.
 Open masks/0-0.pgm to see the highest confidence instance in white if one
 was detected. Read masks/0.pgm as integers. Zero means background and 1
 means person. Each pixel holds the highest scoring covering instance's
@@ -102,9 +102,9 @@ and use a fresh directory for masks.
 ```sh
 export ORT_DYLIB_PATH=/opt/onnxruntime/lib/libonnxruntime.so
 cargo test --locked --features ort --test ort -- --ignored
-cargo run --release --features formats,ort --example detect_yolo -- --ort v8 640 det.onnx photo.jpg
+cargo run --release --features formats,ort --example detect_yolo -- --ort v8 640 det.onnx docs/images/chelsea.png
 cargo run --release --features formats,ort --example detect_yolo -- --recover --ort v8 640 det.onnx frames/*.png
-cargo run --release --features formats,ort --example segment_yolo -- --ort seg.onnx rust-masks photo.jpg
+cargo run --release --features formats,ort --example segment_yolo -- --ort seg.onnx rust-masks docs/images/chelsea.png
 ```
 
 The smoke test uses tests/brightness.onnx, a two-pixel-by-two-pixel model

@@ -25,8 +25,11 @@ APNG and animated WebP frames. `encode_gif` accepts RGBA8 and 10 ms delay
 increments. Still decoding retains stored orientation and color values. JPEG drops precision and rejects alpha. GIF can quantize colors.
 Use RGB or RGBA for GIF and WebP output.
 
+[Load a JPEG or PNG in Rust](docs/tutorials/04-codecs.md) or try the bundled CC0 photos from the workspace root. Each command writes a grayscale PNG and overwrites an existing output of the same name.
+
 ```sh
-cargo run --features formats --example transcode -- input.jpg gray.png
+cargo run --features formats --example transcode -- docs/images/coffee.jpg coffee-gray.png
+cargo run --features formats --example transcode -- docs/images/chelsea.png cat-gray.png
 cargo test --workspace --all-features
 ```
 

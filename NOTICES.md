@@ -19,6 +19,7 @@ notices for every distributed artifact before release.
 
 | Material | Origin and distribution |
 | --- | --- |
+| Tutorial photos | Both photographers released their images under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). In `docs/images/`, `coffee.jpg` is a JPEG conversion of Rachel Michetti’s [coffee](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) and `chelsea.png` is Stefan van der Walt’s [Chelsea](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea). [Original PNGs in scikit-image v0.24.0](https://github.com/scikit-image/scikit-image/tree/v0.24.0/skimage/data). |
 | OpenCV comparison | [Pinned source and data revisions](reference/inventory.json). The photograph `samples/data/fruits.jpg`, clip `samples/data/tree.avi` and DynaFu depth frames from `opencv_extra/testdata/cv/rgbd/dynafu/depth` stay in external checkouts. [The comparison script](reference/compare.sh) verifies the media hashes and source revisions. |
 | LBP cascades | The [CPU detector](crates/plimzi-objdetect/src/cascade.rs) interprets the OpenCV XML stump format and clockwise bit order. The OpenCV Java test cascade and sample photographs stay in external pinned source trees. XML parsing uses `roxmltree` 0.20. |
 | Protobuf mappings | The supported field numbers in [wire.rs](crates/plimzi-dnn/src/wire.rs) were checked against the OpenCV 5.1.0 ONNX schema. The Rust parser uses prost. |
