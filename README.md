@@ -6,7 +6,7 @@ Plimzi is an early native Rust computer vision library. The default build has no
 
 Python is the only maintained language binding. See the [Python installation and examples](bindings/python/README.md) for the optional PyO3 extension.
 
-With Rust 1.85 or newer, run the example from the workspace root.
+With Rust 1.85.1 or newer, run the example from the workspace root.
 
 ```sh
 printf 'P6\n2 1\n255\n\377\000\000\000\377\000' > /tmp/plimzi-demo.ppm
@@ -39,7 +39,10 @@ See the [coverage table](COVERAGE.md) for supported types, model limits,
 test evidence and gaps. Optional domains are additive Cargo features.
 Enable only the ones your application uses. For example, use
 `features = ["features", "geometry"]` for corner detection and planar pose.
-The repository is pre-alpha and Cargo publication is disabled.
+The first Rust alpha, `0.1.0-alpha.1`, is in preparation. Cargo publication
+is disabled. Try the CPU image workflows from a checkout using the commands
+above. See the [proposed alpha scope](docs/release.md#alpha-scope) for the
+supported input formats and experimental features.
 
 ```sh
 cargo run --features formats --example measure -- input.jpg

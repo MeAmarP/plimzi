@@ -2,9 +2,12 @@
 
 Plimzi is pre-alpha and licensed under the [Apache License 2.0](LICENSE).
 Under section 5 of that license, a contribution you submit is licensed on
-the same terms unless you state otherwise. Any additional contribution
-terms, reporting contacts and maintainer assignments remain open. This guide describes development in a
-checkout. Review the [conduct guidelines](CODE_OF_CONDUCT.md) and
+the same terms unless you state otherwise. The owner approved these terms
+for the `0.1.0-alpha.1` source release.
+
+[@MeAmarP](https://github.com/MeAmarP) maintains the `plimzi` facade and
+all 14 Rust crates under `crates/`. A confidential conduct contact is
+pending. Review the [conduct guidelines](CODE_OF_CONDUCT.md) and
 [security reporting status](SECURITY.md) before sharing material.
 
 ## Scope a change

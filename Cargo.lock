@@ -656,7 +656,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plimzi"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "ort",
  "plimzi-contrib",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-contrib"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "ab_glyph",
  "plimzi-core",
@@ -689,11 +689,11 @@ dependencies = [
 
 [[package]]
 name = "plimzi-core"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 
 [[package]]
 name = "plimzi-cuda"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "cudarc",
  "plimzi-core",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-dnn"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "prost",
@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-features"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-imgproc",
@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-gapi"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-imgproc",
@@ -729,7 +729,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-geometry"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-imgproc",
@@ -737,7 +737,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-imgcodecs"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "image",
  "plimzi-core",
@@ -745,7 +745,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-imgproc"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "wide",
@@ -753,14 +753,14 @@ dependencies = [
 
 [[package]]
 name = "plimzi-ml"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
 ]
 
 [[package]]
 name = "plimzi-objdetect"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-dnn",
@@ -773,7 +773,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-photo"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-features",
@@ -782,7 +782,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-ptcloud"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-geometry",
@@ -790,7 +790,7 @@ dependencies = [
 
 [[package]]
 name = "plimzi-video"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "plimzi-core",
  "plimzi-imgcodecs",

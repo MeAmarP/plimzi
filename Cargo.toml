@@ -4,9 +4,9 @@ resolver = "3"
 
 [workspace.package]
 repository = "https://github.com/MeAmarP/plimzi"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.85.1"
 publish = false
 license = "Apache-2.0"
 readme = "README.md"
@@ -14,20 +14,20 @@ keywords = ["computer-vision", "image-processing", "opencv", "segmentation", "de
 categories = ["computer-vision", "multimedia::images"]
 
 [workspace.dependencies]
-plimzi-cuda = { path = "crates/plimzi-cuda", version = "0.1.0" }
-plimzi-contrib = { path = "crates/plimzi-contrib", version = "0.1.0" }
-plimzi-gapi = { path = "crates/plimzi-gapi", version = "0.1.0" }
-plimzi-ml = { path = "crates/plimzi-ml", version = "0.1.0" }
-plimzi-ptcloud = { path = "crates/plimzi-ptcloud", version = "0.1.0" }
-plimzi-photo = { path = "crates/plimzi-photo", version = "0.1.0" }
-plimzi-dnn = { path = "crates/plimzi-dnn", version = "0.1.0" }
-plimzi-objdetect = { path = "crates/plimzi-objdetect", version = "0.1.0" }
-plimzi-video = { path = "crates/plimzi-video", version = "0.1.0" }
-plimzi-geometry = { path = "crates/plimzi-geometry", version = "0.1.0" }
-plimzi-features = { path = "crates/plimzi-features", version = "0.1.0" }
-plimzi-core = { path = "crates/plimzi-core", version = "0.1.0" }
-plimzi-imgproc = { path = "crates/plimzi-imgproc", version = "0.1.0" }
-plimzi-imgcodecs = { path = "crates/plimzi-imgcodecs", version = "0.1.0" }
+plimzi-cuda = { path = "crates/plimzi-cuda", version = "=0.1.0-alpha.1" }
+plimzi-contrib = { path = "crates/plimzi-contrib", version = "=0.1.0-alpha.1" }
+plimzi-gapi = { path = "crates/plimzi-gapi", version = "=0.1.0-alpha.1" }
+plimzi-ml = { path = "crates/plimzi-ml", version = "=0.1.0-alpha.1" }
+plimzi-ptcloud = { path = "crates/plimzi-ptcloud", version = "=0.1.0-alpha.1" }
+plimzi-photo = { path = "crates/plimzi-photo", version = "=0.1.0-alpha.1" }
+plimzi-dnn = { path = "crates/plimzi-dnn", version = "=0.1.0-alpha.1" }
+plimzi-objdetect = { path = "crates/plimzi-objdetect", version = "=0.1.0-alpha.1" }
+plimzi-video = { path = "crates/plimzi-video", version = "=0.1.0-alpha.1" }
+plimzi-geometry = { path = "crates/plimzi-geometry", version = "=0.1.0-alpha.1" }
+plimzi-features = { path = "crates/plimzi-features", version = "=0.1.0-alpha.1" }
+plimzi-core = { path = "crates/plimzi-core", version = "=0.1.0-alpha.1" }
+plimzi-imgproc = { path = "crates/plimzi-imgproc", version = "=0.1.0-alpha.1" }
+plimzi-imgcodecs = { path = "crates/plimzi-imgcodecs", version = "=0.1.0-alpha.1" }
 
 [package]
 description = "Native Rust computer vision workflows"

@@ -1,6 +1,6 @@
 # Try Plimzi from Python
 
-This experimental PyO3 package builds separately from the root workspace. Use Rust 1.85 or newer and CPython 3.10 or newer. Tested on x86-64 Linux with CPython 3.13. From `bindings/python` in the checkout, create a virtual environment and build the extension locally.
+This experimental PyO3 package builds separately from the root workspace. Use Rust 1.85.1 or newer and CPython 3.10 or newer. Tested on x86-64 Linux with CPython 3.13. From `bindings/python` in the checkout, create a virtual environment and build the extension locally.
 
 ```sh
 python3 -m venv .venv

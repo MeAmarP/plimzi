@@ -1,7 +1,8 @@
 # Plimzi workflow coverage
 
-This is a pre-alpha implementation. All entries are experimental. Module
-owners are unassigned. No capability has completed the release gates in
+This is a pre-alpha implementation. All entries are experimental.
+[@MeAmarP](https://github.com/MeAmarP) maintains all 15 Rust crates.
+No capability has completed the release gates in
 [ROADMAP.md](ROADMAP.md). A module name below indicates a migration starting
 point. Only the listed operations are implemented.
 

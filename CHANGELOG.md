@@ -7,17 +7,20 @@ Before 1.0, any minor release may break the public API.
 
 ## [Unreleased]
 
-Draft notes for the first public alpha, `0.1.0`. Nothing is published yet,
-and every package keeps `publish = false` until the
-[release checklist](docs/release.md) is complete. The
-[coverage map](COVERAGE.md) lists the supported workflows, their limits and
-the remaining gaps, and takes precedence over this summary.
+### 0.1.0-alpha.1 (in preparation)
 
-### Added
+The first Rust alpha targets CPU image processing, including the
+`transcode` and `measure` examples. See the [alpha scope](docs/release.md#alpha-scope)
+for the exact workflows. Other modules and backends below are experimental.
+All 15 Rust crates use the same prerelease version. Pin the exact version
+when migrating between alphas, since APIs and numerical behavior may change.
+Publication is disabled pending the [release checklist](docs/release.md#candidate-checklist).
+
+#### Added
 
 - **Workspace.** A `plimzi` facade over 14 crates. The default build has no
   external dependencies, and optional crates are enabled through additive
-  Cargo features. The minimum Rust version is 1.85.
+  Cargo features. The minimum Rust version is 1.85.1.
 - **`plimzi-core`.** Owned images and borrowed strided views with checked
   geometry and zero-copy regions of interest, including Gray16, RGB16 and
   RGBA16 data. Arithmetic, blending and bitwise operations, reductions,
@@ -60,19 +63,18 @@ the remaining gaps, and takes precedence over this summary.
 - **License.** Every package is licensed under Apache-2.0 and ships the
   license text.
 
-### Fixed
+#### Fixed
 
 - `Export::VocGrid` clamps YOLOv1 confidences and class scores to [0, 1].
   It previously rejected whole frames, because the linear output layer
   slightly overshoots that range.
 
-### Known limitations
+#### Known limitations
 
 - Pretrained YOLOv1 accuracy, ID switches during occlusion, and masks on
   larger datasets remain unmeasured.
 - DX12 device results and live camera capture are
   unverified.
-- Module owners, private security and conduct contacts, contribution terms
-  and final notices are pending.
+- A confidential conduct contact and review process are pending.
 
 [Unreleased]: https://github.com/MeAmarP/plimzi/commits/main

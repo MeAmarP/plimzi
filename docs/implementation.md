@@ -71,5 +71,7 @@ test module or command. Keep follow-up work open until there is evidence.
 - [ ] Extend per-capability evidence beyond the [measured workflows](../reference/BENCHMARKS.md).
 - [x] Document [development checks](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [reporting status](../SECURITY.md) and [release gates](release.md).
 - [x] License every package under [Apache-2.0](../LICENSE) and ship the license text in each crate archive.
-- [ ] Assign module owners and private contacts. Approve the notices and contribution terms.
+- [x] Assign [@MeAmarP](../CONTRIBUTING.md) to all 15 Rust crates and enable [private vulnerability reporting](../SECURITY.md).
+- [x] Obtain owner approval of the [notices](../NOTICES.md) and [contribution terms](../CONTRIBUTING.md) for the `0.1.0-alpha.1` source release.
+- [ ] Designate a confidential [conduct contact and review process](../CODE_OF_CONDUCT.md).
 - [ ] Verify remaining hardware, API stability, downstream pilots and registry publication readiness.
