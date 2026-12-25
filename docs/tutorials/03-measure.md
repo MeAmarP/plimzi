@@ -30,4 +30,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 **Check your result.** The two groups touch at a corner. Four-connectivity permits steps up, down, left and right. Eight-connectivity also permits diagonal steps and merges the groups. Pixel centers use zero-based coordinates, so the first centroid lies halfway between columns 0 and 1.
 
-**Try it.** Replace the 10 in row 1, column 1 with 200. Predict the effect on both region counts, then update the assertions. To measure a real photo, run `cargo run --features formats --example measure -- path/to/photo.jpg` in the Plimzi checkout. That example also removes small foreground features with erosion followed by dilation.
+**Try it.** Replace the 10 in row 1, column 1 with 200. Predict the effect on both region counts, then update the assertions. To measure a real photo, run `cargo run --features formats --example measure -- docs/images/coffee.jpg` in the Plimzi checkout. Expect a cutoff of 105 and 118 regions. These are connected patches of bright pixels, so a single cup can contain many regions. The example also removes small foreground features with erosion followed by dilation.

@@ -102,3 +102,7 @@ pub mod yolo_family {}
 
 #[doc = include_str!("../docs/tutorials/31-vision-evaluation.md")]
 pub mod vision_evaluation {}
+
+#[cfg(feature = "objdetect")]
+#[doc = include_str!("../docs/tutorials/32-detectors.md")]
+pub mod detectors {}

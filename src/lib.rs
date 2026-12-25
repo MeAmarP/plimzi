@@ -45,3 +45,6 @@ pub mod gpu;
 
 #[cfg(all(feature = "vendor", target_os = "linux"))]
 pub mod vendor;
+
+#[cfg(all(feature = "ort", not(target_arch = "wasm32")))]
+pub mod onnx;

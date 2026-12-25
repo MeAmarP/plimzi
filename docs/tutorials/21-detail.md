@@ -42,11 +42,11 @@ two blocks. On a real photograph with no separate guide, pass the noisy
 image twice. The [noise experiment](../../reference/BENCHMARKS.md#edge-preserving-denoising)
 does this and reserves clean pixels for scoring.
 
-From the checkout root, point the example at the pinned OpenCV sample.
+From the checkout root, try the bundled cat photo. The guided filter should improve PSNR from about 26.6 to 29.6 dB. Use the pinned OpenCV photograph for the benchmark comparison.
 
 ```sh
 cargo run --locked --features contrib,photo,formats --example verify_detail -- \
-  "$work/opencv-5.1.0/samples/data/fruits.jpg"
+  docs/images/chelsea.png
 ```
 
 For a fractional crop, see [the registration check](../../reference/motion.rs).

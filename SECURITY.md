@@ -1,13 +1,13 @@
 # Security reporting
 
-Plimzi is pre-alpha. There is no supported release line or response-time
-commitment. Private vulnerability reporting was disabled when this policy
-was drafted. A monitored private contact is required before public release.
+Use [GitHub private vulnerability reporting](https://github.com/MeAmarP/plimzi/security/advisories/new)
+for security issues in any of the 15 Rust crates. [@MeAmarP](https://github.com/MeAmarP)
+monitors these reports. Plimzi is preparing its first alpha and has no
+supported release line or response-time commitment.
 
 Keep sensitive input files, crash artifacts and reproduction details out
-of public issues, logs and pull requests. If the repository Security tab
-offers a private reporting form, use it. Otherwise ask the repository
-owner for a confidential channel without disclosing technical details.
+of public issues, logs and pull requests. If the form is unavailable, ask
+the repository owner for a confidential channel without disclosing technical details.
 Include the affected revision, platform, enabled features and observed
 impact in the private report. Remove personal information first.
 

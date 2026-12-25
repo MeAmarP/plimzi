@@ -21,21 +21,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let mut args = std::env::args_os().skip(1);
-    let usage = "expected MODEL.onnx NEW_OUTPUT_DIR IMAGE...";
-    let model = args.next().ok_or(usage)?;
+    let usage = "expected [--ort] MODEL.onnx NEW_OUTPUT_DIR IMAGE...";
+    let first = args.next().ok_or(usage)?;
+    let direct = first == "--ort";
+    let model = if direct {
+        args.next().ok_or(usage)?
+    } else {
+        first
+    };
     let dir = PathBuf::from(args.next().ok_or(usage)?);
     if args.len() == 0 {
         return Err(usage.into());
     }
-    let python = std::env::var_os("PLIMZI_PYTHON").unwrap_or_else(|| "python3".into());
-    let mut session = Session::open(
-        python,
-        Backend::Onnx,
-        model,
-        Export::Segmentation { classes: 80 },
-        [640, 640],
-        114,
-    )?;
+    let format = Export::Segmentation { classes: 80 };
+    enum Runner {
+        Worker(Session),
+        #[cfg(feature = "ort")]
+        Direct(Box<plimzi::onnx::Yolo>),
+    }
+    let mut session = if direct {
+        #[cfg(not(feature = "ort"))]
+        return Err("--ort requires feature ort".into());
+        #[cfg(feature = "ort")]
+        Runner::Direct(Box::new(plimzi::onnx::Yolo::open(
+            model,
+            format,
+            [640, 640],
+        )?))
+    } else {
+        let python = std::env::var_os("PLIMZI_PYTHON").unwrap_or_else(|| "python3".into());
+        Runner::Worker(Session::open(
+            python,
+            Backend::Onnx,
+            model,
+            format,
+            [640, 640],
+            114,
+        )?)
+    };
     fs::create_dir(&dir)?;
     let limits = DecodeLimits {
         input_bytes: 32 << 20,
@@ -57,7 +80,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Err(CodecError::UnsupportedFormat) => decode(&bytes, limits)?,
             Err(err) => return Err(err.into()),
         };
-        let result = session.segment(image.view(), 0.25, 0.45, 128 << 20)?;
+        let result = match &mut session {
+            Runner::Worker(net) => net.segment(image.view(), 0.25, 0.45, 128 << 20)?,
+            #[cfg(feature = "ort")]
+            Runner::Direct(net) => net.segment(image.view(), 0.25, 0.45, 128 << 20)?,
+        };
         encode_netpbm(
             result.semantic()?.view(),
             File::create_new(dir.join(format!("{i}.pgm")))?,

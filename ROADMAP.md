@@ -19,6 +19,23 @@ coverage from sampling and intensity transforms through reconstruction,
 segmentation and recognition. Record the format, border rules and reference
 checks for each operator. Keep unsupported methods visible in the checklist.
 
+### Vision delivery order
+
+1. Keep preprocessing, postprocessing, tracking and classical algorithms in
+   Rust. Retain the bounded native DNN engine for small static graphs. Add
+   operators when a target model needs them and include a numerical fixture.
+2. Offer an opt-in CPU ONNX Runtime backend directly from Rust for larger
+   trusted models. Start with YOLO detection and instance segmentation.
+   Reuse the same Rust decoders and compare outputs on labeled local files.
+   Keep the default build independent of Python and ONNX Runtime. Require
+   explicit backend selection and report failures without silent fallback.
+3. Measure detection and segmentation on larger labeled sets, then evaluate
+   tracker ID switches under occlusion. Extend semantic segmentation, face
+   landmarks, pose and optical flow according to measured gaps.
+4. Profile latency and peak memory on x86-64 and ARM64 before optimizing.
+   Track Python as the only maintained language binding. Keep Python model
+   workers available for existing workflows.
+
 ## Architecture
 
 Start with a Cargo facade and core, image processing, and codec crates. Add domain crates when a phase requires them. Domain crates depend on core and reuse lower-level algorithms in one direction. The facade reexports the supported surface and enables optional crates through additive Cargo features. Rust algorithms and pure Rust dependencies are allowed in the default build. Default builds require no OpenCV installation or external SDK. Keep system codecs, device capture, graphics, vendor runtimes, and FFI in opt-in adapters.

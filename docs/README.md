@@ -4,9 +4,11 @@ Start with three pixels you can check by hand. Later lessons cover reusable fram
 
 Use the [digital image processing guide](fundamentals.md) to find an algorithm by topic and check its limits.
 
+To open a photo right away, jump to [Load JPEG and PNG files](tutorials/04-codecs.md). Both sample photos are included in the checkout.
+
 ## Set up once
 
-Use Rust 1.85 or newer. Run `rustc --version` and `cargo --version` to check your installation. Start in the root of this checkout. These commands create a sibling project so you can experiment without editing the library.
+Use Rust 1.85.1 or newer. Run `rustc --version` and `cargo --version` to check your installation. Start in the root of this checkout. These commands create a sibling project so you can experiment without editing the library.
 
 ```sh
 cargo new ../plimzi-lab
@@ -25,7 +27,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Beginner | [1. Your first image](tutorials/01-first-image.md) | RGB ordering, grayscale and a binary file round trip |
 | Beginner | [2. Crop a padded image](tutorials/02-views.md) | Borrowing, byte strides and safe in-place edits |
 | Beginner | [3. Count bright objects](tutorials/03-measure.md) | Thresholds, connected regions and centroids |
-| Intermediate | [4. Work with PNG](tutorials/04-codecs.md) | Decoding limits, alpha and lossless encoding |
+| Beginner | [4. Load JPEG and PNG files](tutorials/04-codecs.md) | File input, pixel formats, decoding limits and PNG transparency |
 | Intermediate | [5. Estimate a soft mask](tutorials/05-matting.md) | Foreground seeds, uncertain pixels and contrast |
 | Advanced | [6. Process a frame stream](tutorials/06-streaming.md) | Graph scheduling, shape checks and reuse |
 | Advanced | [7. Choose a device](tutorials/07-cuda.md) | CUDA correctness, fallback and measured transfer costs |
@@ -53,6 +55,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Intermediate | [29. Detect and track objects with YOLOv3-tiny](tutorials/29-yolo.md) | COCO boxes, confidence, letterboxing and track IDs |
 | Advanced | [30. Choose a YOLO detector through v7](tutorials/30-yolo-family.md) | Native tiny graphs, PyTorch and ONNX exports, output compatibility |
 | Advanced | [31. Evaluate YOLOv8 on annotated images](tutorials/31-vision-evaluation.md) | Recovery, instance masks, semantic maps and RGB16 |
+| Intermediate | [32. Decode SSD and RT-DETR predictions](tutorials/32-detectors.md) | Anchors, query ranking, suppression and pretrained CPU comparisons |
 
 For a Python example, see the [Python binding tutorial](../bindings/python/README.md).
 
