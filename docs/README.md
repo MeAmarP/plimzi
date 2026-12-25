@@ -55,6 +55,7 @@ For each lesson, replace the contents of **plimzi-lab/src/main.rs** with one Rus
 | Intermediate | [29. Detect and track objects with YOLOv3-tiny](tutorials/29-yolo.md) | COCO boxes, confidence, letterboxing and track IDs |
 | Advanced | [30. Choose a YOLO detector through v7](tutorials/30-yolo-family.md) | Native tiny graphs, PyTorch and ONNX exports, output compatibility |
 | Advanced | [31. Evaluate YOLOv8 on annotated images](tutorials/31-vision-evaluation.md) | Recovery, instance masks, semantic maps and RGB16 |
+| Intermediate | [32. Decode SSD and RT-DETR predictions](tutorials/32-detectors.md) | Anchors, query ranking, suppression and pretrained CPU comparisons |
 
 For a Python example, see the [Python binding tutorial](../bindings/python/README.md).
 

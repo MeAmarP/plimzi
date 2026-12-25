@@ -41,6 +41,7 @@ the remaining gaps, and takes precedence over this summary.
   subset. Supports branched graphs with residual arithmetic and channel
   concatenation, within load-time element and compute budgets.
 - **`plimzi-objdetect`.** QR, ArUco and ChArUco markers and LBP cascades.
+  SSD300 anchor decoding and RT-DETR query ranking with optional class-wise suppression.
   YOLO input preparation and decoding for YOLOv1 to YOLOv8 output layouts,
   including YOLOv8 instance masks. Native YOLOv2-tiny, YOLOv3-tiny and
   YOLOv4-tiny Darknet graphs. A CPU worker for PyTorch, ONNX and Darknet
